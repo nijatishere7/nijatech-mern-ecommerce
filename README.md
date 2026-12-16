@@ -2,17 +2,11 @@
 
 Full-stack MERN e-commerce store for laptops, monitors and PC accessories, with a role-based admin dashboard.
 
-**[Live demo](https://nijatech.vercel.app)** · **[API](https://nijatech.onrender.com/api/products)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Operations](docs/OPERATIONS.md)**
-
-![Nijatech product catalog](docs/screenshots/products.png)
-
 ## Project Overview
 
 **Nijatech** is a technology store where shoppers browse a catalog of 27 products, filter by category and specs, and place orders after signing in. Admins manage the catalog, orders and users from a separate dashboard with sales charts.
 
 This project was designed and developed end-to-end, including the frontend architecture, the REST API, the database models, JWT authentication, the password-reset email flow and deployment.
-
-> The storefront UI is in Azerbaijani. The API runs on Render's free tier, so the first request after idle can take ~30 s.
 
 ## Tech Stack
 
@@ -42,8 +36,6 @@ This project was designed and developed end-to-end, including the frontend archi
 1. Shoppers browse and search products without an account; cart and wishlist are saved in the browser.
 2. Checkout requires sign-in: the API issues a JWT, and the order is stored with the shipping address and phone.
 3. Admins (`role: "admin"`) see every order in `/admin`, move it through `processing → shipped → delivered`, and manage products and users.
-
-Details: [auth flow, order lifecycle and admin workflows](docs/ARCHITECTURE.md).
 
 ## Platform Features
 
@@ -109,4 +101,4 @@ Environment variables, deployment (Vercel, Render, Atlas, Gmail SMTP) and admin 
 
 ## Author
 
-**Nicat Allahverdiyev** — Full-stack developer (MERN, TypeScript) · [GitHub](https://github.com/nijatishere7)
+**Nijat Allahverdiyev** — Full Stack Developer 
