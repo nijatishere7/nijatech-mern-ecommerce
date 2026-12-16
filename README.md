@@ -1,106 +1,112 @@
-# Nijatech: MERN Tech E-Commerce
+# Nijatech
 
-Full-stack e-commerce store for laptops, monitors and PC accessories, with a role-based admin dashboard.
+Full-stack MERN e-commerce store for laptops, monitors and PC accessories, with a role-based admin dashboard.
 
-**[Live demo](https://nijatech.vercel.app)** · **[API](https://nijatech.onrender.com/api/products)**
+**[Live demo](https://nijatech.vercel.app)** · **[API](https://nijatech.onrender.com/api/products)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Operations](docs/OPERATIONS.md)**
 
 ![Nijatech product catalog](docs/screenshots/products.png)
 
-> The storefront UI is in Azerbaijani. The API is hosted on Render's free tier, so the first request after idle can take ~30 s.
+## Project Overview
 
-## Features
+**Nijatech** is a technology store where shoppers browse a catalog of 27 products, filter by category and specs, and place orders after signing in. Admins manage the catalog, orders and users from a separate dashboard with sales charts.
 
-**Shop**
-- Product catalog with category filters, search and sorting
-- Product pages with specs (CPU, RAM, screen, storage, VRAM)
-- Cart, wishlist, checkout and order success page
-- Order history; cancel an order before it is delivered
+This project was designed and developed end-to-end, including the frontend architecture, the REST API, the database models, JWT authentication, the password-reset email flow and deployment.
 
-**Accounts**
-- Register / login with JWT, passwords hashed with bcrypt
-- Profile edit with avatar upload (Cloudinary)
-- Forgot / reset password by email (Nodemailer, expiring token)
-- Delete account
+> The storefront UI is in Azerbaijani. The API runs on Render's free tier, so the first request after idle can take ~30 s.
 
-**Admin dashboard** (`admin` role only)
-- Sales and order stats with charts (Recharts)
-- Product CRUD with image upload
-- Order list and status updates
-- User list, role changes, user delete
+## Tech Stack
 
-## Tech stack
+### Frontend
+- React 19
+- Vite
+- Tailwind CSS v4
+- Redux Toolkit + RTK Query
+- React Router 7
+- Recharts, Swiper
 
-| Layer | Tools |
-|---|---|
-| Frontend | React 19, Vite, Tailwind CSS v4, Redux Toolkit, React Router, Axios, Swiper, Recharts |
-| Backend | Node.js, Express 5, MongoDB, Mongoose |
-| Auth | JWT, bcryptjs, role middleware (`protect`, `isAdmin`) |
-| Files & email | Cloudinary + Multer, Nodemailer |
-| Hosting | Vercel (client), Render (API), MongoDB Atlas |
+### Backend
+- Node.js
+- Express 5
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Bcrypt
+- Cloudinary + Multer (avatar uploads)
+- Nodemailer (password-reset email)
 
-## Project structure
+### Hosting
+- Vercel (client) · Render (API) · MongoDB Atlas
 
-```
-client/                 React + Vite app
-  src/api/              Axios instance
-  src/redux/            store, slices, services
-  src/pages/public/     shop, cart, checkout, profile, auth pages
-  src/pages/admin/      dashboard, products, orders, users
-  src/components/       layouts and shared UI
-server/                 Express API (MVC)
-  config/               MongoDB + Cloudinary setup
-  models/               User, Product, Order
-  controllers/          route logic
-  routes/               /api/auth, /users, /products, /orders
-  middlewares/          JWT + admin guards
-  seeder.js             loads sample products
-```
+## How It Works
 
-## API
+1. Shoppers browse and search products without an account; cart and wishlist are saved in the browser.
+2. Checkout requires sign-in: the API issues a JWT, and the order is stored with the shipping address and phone.
+3. Admins (`role: "admin"`) see every order in `/admin`, move it through `processing → shipped → delivered`, and manage products and users.
 
-| Method | Route | Access |
-|---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login` | Public |
-| POST | `/api/auth/forgot-password`, `/api/auth/reset-password/:token` | Public |
-| GET / PUT / DELETE | `/api/auth/profile` | User |
-| PUT | `/api/auth/profile/avatar` | User |
-| GET | `/api/products`, `/api/products/:id`, `/api/products/category-counts` | Public |
-| POST / PUT / DELETE | `/api/products`, `/api/products/:id` | Admin |
-| POST | `/api/orders` | User |
-| GET | `/api/orders/myorders` | User |
-| DELETE | `/api/orders/:id` | User (cancel) |
-| GET | `/api/orders` | Admin |
-| PUT | `/api/orders/:id` | Admin (status) |
-| GET | `/api/users` | Admin |
-| PUT / DELETE | `/api/users/:id` | Admin |
+Details: [auth flow, order lifecycle and admin workflows](docs/ARCHITECTURE.md).
 
-## Run locally
+## Platform Features
 
-Needs Node.js 20+, a MongoDB database and a Cloudinary account.
+### Shopping
+- Catalog with category filters, search and sorting
+- Product pages with specs (CPU, RAM, screen, storage, VRAM, weight)
+- Cart (per user) and wishlist, saved in the browser
+- Checkout with address and phone; order success page
+- Order history and cancellation until an order is delivered
 
-```bash
-git clone https://github.com/nijatishere7/mern-ecommerce-nijatech.git
-cd mern-ecommerce-nijatech
+### Accounts & Security
+- Register and login with JWT (30-day token), passwords hashed with bcrypt
+- Profile edit; a password change requires the current password
+- Avatar upload to Cloudinary
+- Forgot password by email: SHA-256-hashed reset token, valid for 1 hour
+- Route guards on the API (`protect`, `isAdmin`) and the client (`/admin` is admin-only)
 
-# API
+### Admin Dashboard
+- Revenue, order and user stats with charts
+- Product create, edit and delete (specs, prices, discounts, image URLs)
+- Order list, details and status updates
+- User list, admin/user role toggle, delete users (admins are protected)
+
+## Main Pages
+
+### Store
+- `/` — Home with offers and categories
+- `/products` — Catalog with filters
+- `/product/:id` — Product details
+- `/brands`, `/faq`, `/warranty`, `/delivery-payment` — Info pages
+
+### Account
+- `/auth` — Login / sign up
+- `/forgot-password`, `/reset-password/:token` — Password recovery
+- `/profile` — Profile, avatar, password, order history
+- `/cart`, `/wishlist`, `/checkout`, `/order-success`
+
+### Admin
+- `/admin` — Dashboard
+- `/admin/products`, `/admin/orders`, `/admin/users`
+- `/admin/settings`, `/admin/notifications`, `/admin/help-center`
+
+## Quick Start
+
+Requires **Node.js 20+**, a MongoDB database and a Cloudinary account.
+
+```powershell
+# Backend
 cd server
-cp .env.example .env      # fill in your values
 npm install
-node seeder.js            # optional: load sample products
-npm run dev               # http://localhost:5000
+copy .env.example .env   # fill in your values
+node seeder.js           # optional: load the sample catalog
+npm run dev              # http://localhost:5000
 
-# Client (new terminal)
-cd client
-cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
+# Frontend
+cd ../client
 npm install
-npm run dev               # http://localhost:5173
+copy .env.example .env   # VITE_API_URL=http://localhost:5000/api
+npm run dev              # http://localhost:5173
 ```
 
-Set `FRONTEND_URL=http://localhost:5173` in `server/.env`: it is the CORS origin and the base of password-reset links.
-Without `.env` files, the client uses the deployed API and the server allows only the Vercel site.
-
-Environment variables: [`server/.env.example`](server/.env.example), [`client/.env.example`](client/.env.example).
+Environment variables, deployment (Vercel, Render, Atlas, Gmail SMTP) and admin setup: see [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Author
 
-**Nicat Allahverdiyev**: full-stack developer (MERN, TypeScript) · [GitHub](https://github.com/nijatishere7)
+**Nicat Allahverdiyev** — Full-stack developer (MERN, TypeScript) · [GitHub](https://github.com/nijatishere7)

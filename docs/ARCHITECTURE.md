@@ -1,0 +1,107 @@
+# Nijatech Architecture
+
+How the client, API and database fit together, and how the main flows work. For the project overview, see the [README](../README.md); for setup and deployment, see [OPERATIONS.md](OPERATIONS.md).
+
+## System
+
+```mermaid
+flowchart LR
+  B[Browser<br/>React + Redux] -->|HTTPS, JWT in Authorization header| A[Express API<br/>Render]
+  A --> M[(MongoDB Atlas)]
+  A -->|avatar uploads| C[Cloudinary]
+  A -->|reset emails| G[Gmail SMTP]
+  V[Vercel] -->|serves static build| B
+```
+
+- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both read the base URL from `src/api/config.js` (`VITE_API_URL`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
+- **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
+- **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
+
+## Data model
+
+| Model | Key fields |
+|---|---|
+| `User` | `name`, `email` (unique), `password` (bcrypt), `role` (`user` / `admin`), `phone`, `address`, `avatar`, `resetPasswordToken`, `resetPasswordExpires` |
+| `Product` | `title`, `brand`, `category`, `price`, `discountedPrice`, `discountPercentage`, `rating`, `images[]`, specs (`processor`, `ram`, `screen`, `memory`, `vram`, `weight`) |
+| `Order` | `user` (ref), `orderItems[]` (`product` ref + `name`, `price`, `qty`, `image` snapshot), `totalPrice`, `status`, `address`, `phone`, `isPaid`, `isDelivered`, `deliveredAt` |
+
+Order items keep a **snapshot** of name, price and image, so past orders stay correct after a product is edited or deleted.
+
+## Auth & JWT
+
+```mermaid
+sequenceDiagram
+  participant U as Browser
+  participant A as API
+  participant D as MongoDB
+  U->>A: POST /api/auth/login {email, password}
+  A->>D: find user by email
+  A->>A: bcrypt.compare(password, hash)
+  A-->>U: user profile + JWT (HS256, 30 days)
+  U->>U: save userInfo in localStorage
+  U->>A: GET /api/orders/myorders<br/>Authorization: Bearer <jwt>
+  A->>A: protect: jwt.verify → load user (no password)
+  A-->>U: 200 orders
+```
+
+- **Register** (`POST /api/auth/register`): rejects a duplicate email; the `pre("save")` hook hashes the password with bcrypt (10 salt rounds); the response includes a token, so the user is signed in at once.
+- **`protect`** reads `Authorization: Bearer <token>`, verifies it with `JWT_SECRET` and attaches `req.user`. A missing or bad token returns `401`.
+- **`isAdmin`** runs after `protect` and returns `403` unless `req.user.role === "admin"`.
+- **Client guard**: `AdminRouter` redirects anyone who is not signed in as an admin away from `/admin/*`. The API checks again, so hiding the UI is not the only protection.
+- **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response carries a fresh token.
+
+### Password reset
+
+1. `POST /api/auth/forgot-password {email}` creates 32 random bytes and stores only their **SHA-256 hash** with a 1-hour expiry.
+2. The user gets a Gmail SMTP email with `FRONTEND_URL/reset-password/<raw token>`.
+3. `POST /api/auth/reset-password/:token {password}` hashes the token, finds a user with a matching, unexpired hash, sets the new password and clears the token.
+
+A leaked database row cannot be used to reset a password, because only the hash is stored.
+
+## Order lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> processing: customer checks out
+  processing --> shipped: admin
+  shipped --> delivered: admin (sets isDelivered, deliveredAt)
+  processing --> cancelled: admin
+  processing --> [*]: customer cancels (order deleted)
+  shipped --> [*]: customer cancels (order deleted)
+  delivered --> [*]
+```
+
+| Step | Who | Endpoint | Rule |
+|---|---|---|---|
+| Place order | Signed-in user | `POST /api/orders` | Empty cart → `400`; status starts as `processing` |
+| My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
+| Cancel | Signed-in user | `DELETE /api/orders/:id` | Refused once `isDelivered` is true |
+| All orders | Admin | `GET /api/orders` | Includes customer name, email, phone |
+| Change status | Admin | `PUT /api/orders/:id {status}` | `delivered` also sets `isDelivered` + `deliveredAt` |
+
+Checkout shows card and cash options, but there is no payment gateway: the order stores no payment method and `isPaid` stays `false`.
+
+## Admin workflows
+
+### Products
+- **Create / edit** (`POST /api/products`, `PUT /api/products/:id`): the admin modal sends title, brand, category, prices, discount, rating, specs and a list of **image URLs**. Updates run Mongoose validators.
+- **Delete** (`DELETE /api/products/:id`): invalid ids return `400`. Past orders are unaffected thanks to the item snapshot.
+- **Catalog counts**: `GET /api/products/category-counts` groups products by category for the filter sidebar.
+- **Bulk load**: `node seeder.js` replaces the whole product collection with `server/products.js`.
+- **Stock**: there is no stock or inventory field; every product is always orderable.
+
+### Users
+- `GET /api/users` lists all users.
+- `PUT /api/users/:id` toggles the role between `user` and `admin`.
+- `DELETE /api/users/:id` deletes a user; admin accounts cannot be deleted.
+
+### Dashboard
+Stats are computed in the browser from the admin order, product and user lists: total revenue (sum of `totalPrice`), order and user counts, plus sales and traffic charts (Recharts).
+
+## Known limits / next steps
+
+- No stock tracking or low-stock alerts.
+- No payment provider; `isPaid` is never set.
+- Product images are URLs, not uploads.
+- No automated tests yet.
+- The JWT is stored in `localStorage` (simple, but readable by any XSS); an httpOnly cookie would be safer.
