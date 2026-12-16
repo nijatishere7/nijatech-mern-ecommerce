@@ -97,8 +97,6 @@ copy .env.example .env   # VITE_API_URL=http://localhost:5000/api
 npm run dev              # http://localhost:5173
 ```
 
-Environment variables, deployment (Vercel, Render, Atlas, Gmail SMTP) and admin setup: see [docs/OPERATIONS.md](docs/OPERATIONS.md).
-
 ## Author
 
 **Nijat Allahverdiyev** — Full Stack Developer 
