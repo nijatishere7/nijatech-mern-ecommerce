@@ -1,10 +1,11 @@
 // Redux
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { API_URL } from "../../api/config";
 
 export const productApi = createApi({
   reducerPath: "productApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL || "http://localhost:3000/api",
+    baseUrl: API_URL,
     prepareHeaders: (headers) => {
       const userInfo = JSON.parse(localStorage.getItem("userInfo"));
       if (userInfo?.token) {

@@ -21,7 +21,7 @@ const __dirname = path.resolve();
 
 app.use(
   cors({
-    origin: "https://nijatech.vercel.app",
+    origin: (process.env.FRONTEND_URL || "https://nijatech.vercel.app").replace(/\/$/, ""),
     credentials: true,
   }),
 );

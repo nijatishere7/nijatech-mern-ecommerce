@@ -91,13 +91,15 @@ npm run dev               # http://localhost:5000
 
 # Client (new terminal)
 cd client
+cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
 npm install
 npm run dev               # http://localhost:5173
 ```
 
-> The client calls the deployed API (`client/src/api/axios.js`) and the server only allows the Vercel origin (CORS in `server/app.js`). To run fully local, change both to `localhost`.
+Set `FRONTEND_URL=http://localhost:5173` in `server/.env`: it is the CORS origin and the base of password-reset links.
+Without `.env` files, the client uses the deployed API and the server allows only the Vercel site.
 
-Environment variables are listed in [`server/.env.example`](server/.env.example).
+Environment variables: [`server/.env.example`](server/.env.example), [`client/.env.example`](client/.env.example).
 
 ## Author
 

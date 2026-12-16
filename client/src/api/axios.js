@@ -1,8 +1,9 @@
 // Packages
 import axios from "axios";
+import { API_URL } from "./config";
 
 const API = axios.create({
-  baseURL: "https://nijatech.onrender.com/api",
+  baseURL: API_URL,
 });
 
 API.interceptors.request.use((config) => {
