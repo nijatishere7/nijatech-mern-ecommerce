@@ -1,147 +1,104 @@
-**🚀 Nijatech – Full Stack Technology E-Commerce Platform**  
+# Nijatech: MERN Tech E-Commerce
 
-**📌 Project Overview**  
-**Nijatech** is a full-stack MERN-based technology e-commerce platform built from scratch.  
-The platform allows users to explore and purchase laptops, computers, monitors, keyboards, and various tech accessories.
+Full-stack e-commerce store for laptops, monitors and PC accessories, with a role-based admin dashboard.
 
-Authentication is required for placing orders, and the system includes a fully functional role-based admin dashboard for managing products, users, and orders.
+**[Live demo](https://nijatech.vercel.app)** · **[API](https://nijatech.onrender.com/api/products)**
 
-This project was designed and developed entirely by me — including frontend architecture, backend API, database design, authentication system, and admin panel.
+![Nijatech product catalog](docs/screenshots/products.png)
 
-**🛠 Tech Stack**
+> The storefront UI is in Azerbaijani. The API is hosted on Render's free tier, so the first request after idle can take ~30 s.
 
-**🎨 Frontend**
-* React
-* Tailwind CSS
-* React Router
-* Redux Toolkit
-* React Redux
-* Axios
-* Swiper
-* Recharts
-* Canvas Confetti
-* React Hot Toast
-* SweetAlert2
-* Lucide React
+## Features
 
-**⚙ Backend**
-* Node.js
-* Express.js
-* MongoDB
-* Mongoose
-* JWT Authentication
-* Bcrypt.js
-* Multer (Image Upload)
-* Nodemailer (Email System)
-* Crypto (Password Reset Tokens)
-* CORS
-* Dotenv
+**Shop**
+- Product catalog with category filters, search and sorting
+- Product pages with specs (CPU, RAM, screen, storage, VRAM)
+- Cart, wishlist, checkout and order success page
+- Order history; cancel an order before it is delivered
 
-**🔐 Authentication & Authorization**
-* JWT-based authentication (stored in localStorage)
-* Password hashing with bcrypt
-* Role-based access control (admin / user)
-* Protected routes middleware
-* Admin-only routes
-* Secure password reset system with:
-* reset token
-* expiration time
-* email verification link
+**Accounts**
+- Register / login with JWT, passwords hashed with bcrypt
+- Profile edit with avatar upload (Cloudinary)
+- Forgot / reset password by email (Nodemailer, expiring token)
+- Delete account
 
-**Middleware Structure**  
-* protect → verifies token & attaches user  
-* isAdmin → allows admin-only access
+**Admin dashboard** (`admin` role only)
+- Sales and order stats with charts (Recharts)
+- Product CRUD with image upload
+- Order list and status updates
+- User list, role changes, user delete
 
-**🛒 E-Commerce Features**  
+## Tech stack
 
-**👤 User Features**
-* Register / Login / Logout
-* Profile update (including avatar upload)
-* Browse products
-* Advanced filtering & search
-* Wishlist system
-* Add to cart
-* Checkout system
-* Order history
-* Cancel non-delivered orders
+| Layer | Tools |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS v4, Redux Toolkit, React Router, Axios, Swiper, Recharts |
+| Backend | Node.js, Express 5, MongoDB, Mongoose |
+| Auth | JWT, bcryptjs, role middleware (`protect`, `isAdmin`) |
+| Files & email | Cloudinary + Multer, Nodemailer |
+| Hosting | Vercel (client), Render (API), MongoDB Atlas |
 
-**🧾 Order System**
-* Each order linked to authenticated user
-* Order status tracking (processing, delivered)
-* Address & phone required
-* Admin can:
-* Update order status
-* View all orders
-* View total sales statistics
+## Project structure
 
-**📦 Order Model Highlights**
-* Linked to user (ObjectId reference)
-* Stores order items snapshot
-* Delivery & payment tracking
-* Timestamps enabled
+```
+client/                 React + Vite app
+  src/api/              Axios instance
+  src/redux/            store, slices, services
+  src/pages/public/     shop, cart, checkout, profile, auth pages
+  src/pages/admin/      dashboard, products, orders, users
+  src/components/       layouts and shared UI
+server/                 Express API (MVC)
+  config/               MongoDB + Cloudinary setup
+  models/               User, Product, Order
+  controllers/          route logic
+  routes/               /api/auth, /users, /products, /orders
+  middlewares/          JWT + admin guards
+  seeder.js             loads sample products
+```
 
-**📊 Admin Dashboard**  
-📈 Order statistics  
-💰 Total sales calculation (paid orders)  
-👥 User management  
-📦 Product CRUD operations  
-🧾 Order management  
-🔔 Notification system  
-⚙ Settings page  
-🆘 Help center  
+## API
 
-Dashboard includes data visualization using Recharts.
+| Method | Route | Access |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login` | Public |
+| POST | `/api/auth/forgot-password`, `/api/auth/reset-password/:token` | Public |
+| GET / PUT / DELETE | `/api/auth/profile` | User |
+| PUT | `/api/auth/profile/avatar` | User |
+| GET | `/api/products`, `/api/products/:id`, `/api/products/category-counts` | Public |
+| POST / PUT / DELETE | `/api/products`, `/api/products/:id` | Admin |
+| POST | `/api/orders` | User |
+| GET | `/api/orders/myorders` | User |
+| DELETE | `/api/orders/:id` | User (cancel) |
+| GET | `/api/orders` | Admin |
+| PUT | `/api/orders/:id` | Admin (status) |
+| GET | `/api/users` | Admin |
+| PUT / DELETE | `/api/users/:id` | Admin |
 
-**🖼 Main Pages**  
+## Run locally
 
-**Public Pages**
-* Home
-* Products
-* Product Details
-* Brands
-* About
-* Contact
-* FAQ
-* Warranty
-* Delivery & Payment
+Needs Node.js 20+, a MongoDB database and a Cloudinary account.
 
-**Auth Pages**
-* Login / Register
-* Forgot Password
-* Reset Password
+```bash
+git clone https://github.com/nijatishere7/mern-ecommerce-nijatech.git
+cd mern-ecommerce-nijatech
 
-**User Pages**
-* Profile
-* Wishlist
-* Checkout
-* Order Success
+# API
+cd server
+cp .env.example .env      # fill in your values
+npm install
+node seeder.js            # optional: load sample products
+npm run dev               # http://localhost:5000
 
-**Admin Pages**
-* Dashboard
-* Users
-* Orders
-* Products
-* Settings
-* Help Center
-* Notifications
+# Client (new terminal)
+cd client
+npm install
+npm run dev               # http://localhost:5173
+```
 
-**🔒 Security Highlights**
-* Hashed passwords
-* Protected API routes
-* Admin role enforcement
-* Order cancellation restrictions
-* JWT verification middleware
-* Reset password token expiration lo
+> The client calls the deployed API (`client/src/api/axios.js`) and the server only allows the Vercel origin (CORS in `server/app.js`). To run fully local, change both to `localhost`.
 
-**📈 Business Logic Highlights**
-* Order snapshot structure (price preserved even if product changes)
-* Paid-only sales aggregation
-* Delivery status tracking
-* Real-time admin statistics
-* Structured MVC backend architecture
+Environment variables are listed in [`server/.env.example`](server/.env.example).
 
-**👨‍💻 Author**  
-Developed by **Nicat Allahverdiyev**  
+## Author
 
-MERN Stack Developer  
-Passionate about building scalable, secure and user-focused web applications.
+**Nicat Allahverdiyev**: full-stack developer (MERN, TypeScript) · [GitHub](https://github.com/nijatishere7)
