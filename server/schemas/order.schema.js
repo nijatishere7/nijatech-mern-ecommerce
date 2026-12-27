@@ -5,6 +5,9 @@ import { z } from "zod";
 // Models
 import { ORDER_STATUSES } from "../models/order.model.js";
 
+// Keep in sync with client/src/utils/cart.js.
+const MAX_QUANTITY = 10;
+
 const requiredText = (message) => z.string(message).trim().min(1, message);
 
 export const createOrderSchema = z.object({
@@ -17,7 +20,11 @@ export const createOrderSchema = z.object({
             .refine(mongoose.isValidObjectId, "Məhsul yanlışdır"),
           qty: z
             .int("Məhsulun sayı yanlışdır")
-            .min(1, "Məhsulun sayı yanlışdır"),
+            .min(1, "Məhsulun sayı yanlışdır")
+            .max(
+              MAX_QUANTITY,
+              `Bir məhsuldan ən çoxu ${MAX_QUANTITY} ədəd sifariş etmək olar`,
+            ),
         },
         "Məhsul yanlışdır",
       ),

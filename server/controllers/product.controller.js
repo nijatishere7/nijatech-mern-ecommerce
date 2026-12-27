@@ -9,6 +9,7 @@ const PRODUCT_FIELDS = [
   "price",
   "discountedPrice",
   "discountPercentage",
+  "stock",
   "description",
   "rating",
   "images",

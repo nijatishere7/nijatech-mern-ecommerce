@@ -19,14 +19,14 @@ import {
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "@/redux/slices/cartSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
 // Toast
 import toast from "react-hot-toast";
 
 // Utils
-import { toCartItem } from "@/utils";
+import { MAX_QUANTITY, getMaxQuantity } from "@/utils";
+import { useAddToCart } from "@/hooks/useAddToCart";
 
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
@@ -37,7 +37,11 @@ export const ProductDetails = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { data: product, isLoading, error } = useGetProductByIdQuery(id);
+  const addToCart = useAddToCart();
+
+  const { data: product, isLoading, error } = useGetProductByIdQuery(id, {
+    refetchOnMountOrArgChange: true,
+  });
 
   const isWishlisted = useSelector((state) =>
     state.wishlist.items.some((item) => item._id === id),
@@ -53,23 +57,6 @@ export const ProductDetails = () => {
       <span className="text-slate-900 font-bold">{value}</span>
     </div>
   );
-
-  const handleAddToCart = () => {
-    dispatch(addToCart(toCartItem(product, quantity)));
-
-    toast.success(`${product.title} səbətə əlavə edildi!`, {
-      style: {
-        borderRadius: "6px",
-        background: "#4caf50",
-        color: "#fff",
-        padding: "12px",
-      },
-      iconTheme: {
-        primary: "#3b82f6",
-        secondary: "#fff",
-      },
-    });
-  };
 
   const handleWishlist = (e) => {
     e.preventDefault();
@@ -112,6 +99,8 @@ export const ProductDetails = () => {
         </p>
       </div>
     );
+
+  const maxQuantity = getMaxQuantity(product);
 
   return (
     <div className="bg-white min-h-screen pb-20">
@@ -211,7 +200,7 @@ export const ProductDetails = () => {
                   </span>
                   <button
                     onClick={() =>
-                      setQuantity((q) => Math.min(product?.stock || 10, q + 1))
+                      setQuantity((q) => Math.min(maxQuantity, q + 1))
                     }
                     className="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-blue-600 transition-all"
                   >
@@ -220,13 +209,20 @@ export const ProductDetails = () => {
                 </div>
               </div>
 
+              {product.stock > 0 && product.stock < MAX_QUANTITY && (
+                <p className="text-sm font-semibold text-amber-800">
+                  Anbarda {product.stock} ədəd qalıb
+                </p>
+              )}
+
               <div className="flex gap-4">
                 <button
-                  onClick={handleAddToCart}
-                  className="flex-3 h-12 bg-blue-600 text-white rounded-3xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-blue-700 hover:-translate-y-1 transition-all shadow-2xl shadow-blue-200"
+                  onClick={() => addToCart(product, { quantity })}
+                  disabled={maxQuantity === 0}
+                  className="flex-3 h-12 bg-blue-600 text-white rounded-3xl font-bold text-lg flex items-center justify-center gap-3 enabled:hover:bg-blue-700 enabled:hover:-translate-y-1 transition-all shadow-2xl shadow-blue-200 disabled:bg-gray-200 disabled:text-gray-600 disabled:shadow-none disabled:cursor-not-allowed"
                 >
                   <ShoppingCart size={24} />
-                  Səbətə əlavə et
+                  {maxQuantity === 0 ? "Stokda yoxdur" : "Səbətə əlavə et"}
                 </button>
                 <button
                   onClick={handleWishlist}

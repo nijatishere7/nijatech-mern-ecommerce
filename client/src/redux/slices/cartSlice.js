@@ -4,6 +4,9 @@ import { createSlice } from "@reduxjs/toolkit";
 // Slices
 import { logout } from "./authSlice";
 
+// Utils
+import { MAX_QUANTITY } from "@/utils";
+
 const GUEST_CART_KEY = "cart_guest";
 
 const getCartKey = () => {
@@ -22,7 +25,7 @@ const addItem = (items, item) => {
   if (existingItem) {
     // The added item is newer, so its price wins.
     Object.assign(existingItem, item, {
-      quantity: existingItem.quantity + quantity,
+      quantity: Math.min(existingItem.quantity + quantity, MAX_QUANTITY),
     });
   } else {
     items.push({ ...item, quantity });
@@ -55,7 +58,7 @@ const cartSlice = createSlice({
     },
     increaseQuantity: (state, action) => {
       const item = state.items.find((item) => item._id === action.payload);
-      if (item) {
+      if (item && item.quantity < MAX_QUANTITY) {
         item.quantity += 1;
       }
       localStorage.setItem(getCartKey(), JSON.stringify(state.items));

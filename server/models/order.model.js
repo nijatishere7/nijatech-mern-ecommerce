@@ -29,6 +29,8 @@ const orderSchema = new mongoose.Schema(
         qty: { type: Number, required: true },
         image: { type: String },
         price: { type: Number, required: true },
+        // Taken from a stock number, so cancelling must put it back.
+        fromStock: { type: Boolean },
         product: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "Product",

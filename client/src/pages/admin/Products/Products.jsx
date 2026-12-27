@@ -31,7 +31,9 @@ import {
 import { ProductModal } from "./ProductModal";
 
 export const ProductsPage = () => {
-  const { data: products, isLoading } = useGetProductsQuery();
+  const { data: products, isLoading } = useGetProductsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
 
   const { data: counts } = useGetCategoryCountsQuery();
 
@@ -180,6 +182,7 @@ export const ProductsPage = () => {
               <th className="px-6 py-4">Məhsul / Brend</th>
               <th className="px-6 py-4">Kateqoriya</th>
               <th className="px-6 py-4">Qiymət</th>
+              <th className="px-6 py-4">Stok</th>
               <th className="px-6 py-4">Reytinq</th>
               <th className="px-6 py-4 text-right">Fəaliyyət</th>
             </tr>
@@ -236,6 +239,13 @@ export const ProductsPage = () => {
                     <div className="font-bold text-slate-900">
                       {product.price} ₼
                     </div>
+                  )}
+                </td>
+                <td className="px-6 py-4 font-semibold text-slate-600">
+                  {product.stock === 0 ? (
+                    <span className="text-red-600">Stokda yoxdur</span>
+                  ) : (
+                    (product.stock ?? "Limitsiz")
                   )}
                 </td>
                 <td className="px-6 py-4 text-amber-500 font-bold">

@@ -4,7 +4,7 @@ Local setup, environment variables, data and deployment. For the project overvie
 
 ## Local setup
 
-Requires Node.js 20+, a MongoDB database (Atlas or local) and a Cloudinary account.
+Requires Node.js 20+, a MongoDB database (Atlas, or a local **replica set**, because orders use transactions) and a Cloudinary account.
 
 Server:
 

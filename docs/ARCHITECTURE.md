@@ -22,8 +22,8 @@ flowchart LR
 | Model | Key fields |
 |---|---|
 | `User` | `name`, `email` (unique), `password` (bcrypt), `role` (`user` / `admin`), `phone`, `address`, `avatar`, `resetPasswordToken`, `resetPasswordExpires` |
-| `Product` | `title`, `brand`, `category`, `price`, `discountedPrice`, `discountPercentage`, `rating`, `images[]`, specs (`processor`, `ram`, `screen`, `memory`, `vram`, `weight`) |
-| `Order` | `user` (ref), `orderItems[]` (`product` ref + `name`, `price`, `qty`, `image` snapshot), `totalPrice`, `status`, `address`, `phone`, `isPaid`, `isDelivered`, `deliveredAt` |
+| `Product` | `title`, `brand`, `category`, `price`, `discountedPrice`, `discountPercentage`, `stock` (`null` = not tracked), `rating`, `images[]`, specs (`processor`, `ram`, `screen`, `memory`, `vram`, `weight`) |
+| `Order` | `user` (ref), `orderItems[]` (`product` ref + `name`, `price`, `qty`, `image` snapshot, `fromStock`), `totalPrice`, `status`, `address`, `phone`, `isPaid`, `isDelivered`, `deliveredAt` |
 
 Order items keep a **snapshot** of name, price and image, so past orders stay correct after a product is edited or deleted.
 
@@ -97,7 +97,7 @@ stateDiagram-v2
 
 | Step | Who | Endpoint | Rule |
 |---|---|---|---|
-| Place order | Signed-in user | `POST /api/orders` | Only product ids and quantities are trusted; the server sets name, image, price (`discountedPrice` or `price`), shipping (10 AZN, free over 500) and total. Empty cart, bad quantity or missing product → `400`; real total above the one the customer confirmed → `409`; status starts as `processing`. The checkout page sends a `checkoutKey`; a retry with the same key returns the stored order (`200`) instead of creating a second one |
+| Place order | Signed-in user | `POST /api/orders` | Only product ids and quantities are trusted; the server sets name, image, price (`discountedPrice` or `price`), shipping (10 AZN, free over 500) and total. Empty cart, bad quantity or missing product → `400`; more than 10 of one product → `400`; real total above the one the customer confirmed, or not enough stock → `409`; status starts as `processing`. The checkout page sends a `checkoutKey`; a retry with the same key returns the stored order (`200`) instead of creating a second one |
 | My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
 | Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; a delivered order → `400`; another customer's order → `404` |
 | All orders | Admin | `GET /api/orders` | Includes customer name, email, phone |
@@ -112,7 +112,7 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 - **Delete** (`DELETE /api/products/:id`): invalid ids return `400`. Past orders are unaffected thanks to the item snapshot.
 - **Catalog counts**: `GET /api/products/category-counts` groups products by category for the filter sidebar.
 - **Bulk load**: `node seeder.js` replaces the whole product collection with `server/products.js`.
-- **Stock**: there is no stock or inventory field; every product is always orderable.
+- **Stock**: an empty stock number means the product is not tracked and has no limit. With a number, placing an order lowers it and cancelling puts it back, each in one database transaction with the order. `fromStock` on the order item records whether anything was taken. The admin window sends the stock only when it was changed, so sales made in the meantime are kept.
 
 ### Users
 - `GET /api/users` lists all users.
@@ -125,7 +125,7 @@ Stats are computed in the browser from the admin order, product and user lists: 
 
 ## Known limits / next steps
 
-- No stock tracking or low-stock alerts.
+- No low-stock alerts.
 - No payment provider; `isPaid` is never set.
 - Product images are URLs, not uploads.
 - Automated tests cover the API and client state, but not yet the pages or a full checkout.

@@ -1,30 +1,30 @@
 import { useSelector, useDispatch } from "react-redux";
 import { removeFromWishlist } from "@/redux/slices/wishlistSlice";
-import { addToCart } from "@/redux/slices/cartSlice";
-import { toCartItem } from "@/utils";
+import { useGetProductsQuery } from "@/redux/services/productApi";
+import { getMaxQuantity } from "@/utils";
+import { useAddToCart } from "@/hooks/useAddToCart";
 import { Trash2, ShoppingCart, HeartOff, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import toast from "react-hot-toast";
 
 export const WishlistPage = () => {
-  const wishlistItems = useSelector((state) => state.wishlist.items);
+  const savedItems = useSelector((state) => state.wishlist.items);
+
+  const { data: products = [] } = useGetProductsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  // The saved copies can have an old price or stock.
+  const wishlistItems = savedItems.map(
+    (item) => products.find((product) => product._id === item._id) ?? item,
+  );
+
+  const addToCart = useAddToCart();
   const dispatch = useDispatch();
 
   const handleMoveToCart = (product) => {
-    dispatch(addToCart(toCartItem(product)));
-    dispatch(removeFromWishlist(product._id));
-    toast.success("Məhsul səbətə köçürüldü!", {
-      style: {
-        borderRadius: "6px",
-        background: "#4caf50",
-        color: "#fff",
-        padding: "12px",
-      },
-      iconTheme: {
-        primary: "#3b82f6",
-        secondary: "#fff",
-      },
-    });
+    if (addToCart(product, { message: "Məhsul səbətə köçürüldü!" })) {
+      dispatch(removeFromWishlist(product._id));
+    }
   };
 
   if (wishlistItems.length === 0) {
@@ -99,9 +99,11 @@ export const WishlistPage = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleMoveToCart(item)}
-                    className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-blue-600 transition-all"
+                    disabled={getMaxQuantity(item) === 0}
+                    className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 enabled:hover:bg-blue-600 transition-all disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed"
                   >
-                    <ShoppingCart size={16} /> Səbətə at
+                    <ShoppingCart size={16} />{" "}
+                    {getMaxQuantity(item) === 0 ? "Stokda yoxdur" : "Səbətə at"}
                   </button>
                   <Link
                     to={`/product/${item._id}`}

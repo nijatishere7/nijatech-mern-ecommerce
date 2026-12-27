@@ -26,7 +26,7 @@ import { useGetProductsQuery } from "@/redux/services/productApi";
 import toast from "react-hot-toast";
 
 // Utils
-import { getCartTotals } from "@/utils";
+import { MAX_QUANTITY, getCartTotals, getMaxQuantity } from "@/utils";
 
 export const CartPage = () => {
   const dispatch = useDispatch();
@@ -34,7 +34,9 @@ export const CartPage = () => {
 
   const cartItems = useSelector((state) => state.cart.items);
 
-  const { data: products = [], isLoading } = useGetProductsQuery();
+  const { data: products = [], isLoading } = useGetProductsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
 
   const { isAuthenticated } = useSelector((state) => state.auth);
 
@@ -68,6 +70,20 @@ export const CartPage = () => {
   };
 
   const { subtotal, shipping, total } = getCartTotals(cartItems);
+
+  // The saved cart doesn't know today's stock, so it comes from the catalog.
+  const getItemLimit = (item) =>
+    getMaxQuantity({ stock: products.find((p) => p._id === item._id)?.stock });
+
+  const getLimitText = (max) => {
+    if (max === 0) return "Stokda yoxdur";
+    if (max < MAX_QUANTITY) return `Anbarda ${max} ədəd qalıb`;
+    return `Ən çoxu ${max} ədəd sifariş etmək olar`;
+  };
+
+  const isOverLimit = cartItems.some(
+    (item) => item.quantity > getItemLimit(item),
+  );
 
   const recommendations = products
     .filter((p) => !cartItems.find((item) => item._id === p._id))
@@ -119,7 +135,8 @@ export const CartPage = () => {
                           </span>
                           <button
                             onClick={() => dispatch(increaseQuantity(item._id))}
-                            className="p-2 max-sm:p-1 hover:text-blue-600"
+                            disabled={item.quantity >= getItemLimit(item)}
+                            className="p-2 max-sm:p-1 enabled:hover:text-blue-600 disabled:text-gray-300 disabled:cursor-not-allowed"
                           >
                             <Plus size={16} />
                           </button>
@@ -131,6 +148,17 @@ export const CartPage = () => {
                           <Trash2 size={20} />
                         </button>
                       </div>
+                      {item.quantity >= getItemLimit(item) && (
+                        <p
+                          className={`mt-2 text-sm font-semibold ${
+                            item.quantity > getItemLimit(item)
+                              ? "text-red-600"
+                              : "text-gray-500"
+                          }`}
+                        >
+                          {getLimitText(getItemLimit(item))}
+                        </p>
+                      )}
                     </div>
 
                     <div className="text-right">
@@ -164,7 +192,8 @@ export const CartPage = () => {
                     </div>
                     <button
                       onClick={handleCheckout}
-                      className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold mt-4 hover:bg-blue-700 transition-all"
+                      disabled={isOverLimit}
+                      className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold mt-4 enabled:hover:bg-blue-700 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       Sifarişi Tamamla
                     </button>
