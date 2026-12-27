@@ -82,7 +82,7 @@ export const OrdersPage = () => {
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
-      title: "Silmək istəyirsiniz?",
+      title: "Sifarişi ləğv etmək istəyirsiniz?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#135bec",
@@ -92,7 +92,7 @@ export const OrdersPage = () => {
     if (result.isConfirmed) {
       try {
         await deleteOrder(id).unwrap();
-        toast.success("Sifariş silindi");
+        toast.success("Sifariş ləğv edildi");
       } catch (err) {
         toast.error(err.data?.message || "Xəta");
       }
@@ -243,14 +243,18 @@ export const OrdersPage = () => {
                           ? "bg-emerald-50 text-emerald-600 border-emerald-100"
                           : order.status === "processing"
                             ? "bg-blue-50 text-blue-600 border-blue-100"
-                            : "bg-amber-50 text-amber-600 border-amber-100"
+                            : order.status === "cancelled"
+                              ? "bg-red-50 text-red-600 border-red-100"
+                              : "bg-amber-50 text-amber-600 border-amber-100"
                       }`}
                     >
                       {order.status === "delivered"
                         ? "Tamamlanıb"
                         : order.status === "processing"
                           ? "Hazırlanır"
-                          : "Yoldadır"}
+                          : order.status === "cancelled"
+                            ? "Ləğv edilib"
+                            : "Yoldadır"}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -264,12 +268,14 @@ export const OrdersPage = () => {
                       >
                         <Eye size={18} />
                       </button>
-                      <button
-                        onClick={() => handleDelete(order._id)}
-                        className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
-                      >
-                        <Trash2 size={18} />
-                      </button>
+                      {order.status !== "cancelled" && (
+                        <button
+                          onClick={() => handleDelete(order._id)}
+                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

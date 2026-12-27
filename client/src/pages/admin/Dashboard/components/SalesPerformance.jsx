@@ -29,6 +29,8 @@ export const SalesPerformance = () => {
 
     if (orders) {
       orders.forEach((order) => {
+        if (order.status === "cancelled") return;
+
         const date = new Date(order.createdAt);
         if (date.getFullYear() === Number(selectedYear)) {
           const monthIdx = date.getMonth();

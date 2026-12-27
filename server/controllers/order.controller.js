@@ -36,16 +36,20 @@ export const getMyOrders = async (req, res) => {
 export const deleteOrder = async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
+    const canCancel =
+      req.user.role === "admin" || order?.user.equals(req.user._id);
 
-    if (order) {
+    // Other customers get the same answer as for an order that doesn't exist.
+    if (order && canCancel) {
       if (order.isDelivered) {
         return res
           .status(400)
           .json({ message: "Çatdırılmış sifarişi ləğv etmək olmaz." });
       }
 
-      await order.deleteOne();
-      res.json({ message: "Sifariş uğurla ləğv edildi və silindi" });
+      // updateOne skips validation, so old incomplete orders can be cancelled.
+      await order.updateOne({ status: "cancelled" });
+      res.json({ message: "Sifariş uğurla ləğv edildi" });
     } else {
       res.status(404).json({ message: "Sifariş tapılmadı" });
     }

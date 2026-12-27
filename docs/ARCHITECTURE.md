@@ -66,16 +66,17 @@ stateDiagram-v2
   processing --> shipped: admin
   shipped --> delivered: admin (sets isDelivered, deliveredAt)
   processing --> cancelled: admin
-  processing --> [*]: customer cancels (order deleted)
-  shipped --> [*]: customer cancels (order deleted)
+  processing --> cancelled: customer
+  shipped --> cancelled: customer or admin
   delivered --> [*]
+  cancelled --> [*]
 ```
 
 | Step | Who | Endpoint | Rule |
 |---|---|---|---|
 | Place order | Signed-in user | `POST /api/orders` | Empty cart → `400`; status starts as `processing` |
 | My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
-| Cancel | Signed-in user | `DELETE /api/orders/:id` | Refused once `isDelivered` is true |
+| Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; refused once `isDelivered` is true; another customer's order → `404` |
 | All orders | Admin | `GET /api/orders` | Includes customer name, email, phone |
 | Change status | Admin | `PUT /api/orders/:id {status}` | `delivered` also sets `isDelivered` + `deliveredAt` |
 
@@ -96,7 +97,7 @@ Checkout shows card and cash options, but there is no payment gateway: the order
 - `DELETE /api/users/:id` deletes a user; admin accounts cannot be deleted.
 
 ### Dashboard
-Stats are computed in the browser from the admin order, product and user lists: total revenue (sum of `totalPrice`), order and user counts, plus sales and traffic charts (Recharts).
+Stats are computed in the browser from the admin order, product and user lists: total revenue (sum of `totalPrice`) and order count, both without cancelled orders, user count, plus sales and traffic charts (Recharts).
 
 ## Known limits / next steps
 

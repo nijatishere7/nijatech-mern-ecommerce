@@ -7,6 +7,9 @@ Object.defineProperty(globalThis, "localStorage", {
   configurable: true,
 });
 
+// jsdom has no matchMedia; SweetAlert dialogs need it.
+window.matchMedia = () => ({ matches: false, addEventListener() {} });
+
 beforeEach(() => {
   localStorage.clear();
   // The slices read localStorage when imported, so each test imports them fresh.

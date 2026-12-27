@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import User from "../models/user.model.js";
 import { api, bearer, createUser, PASSWORD } from "./helpers.js";
@@ -17,9 +17,9 @@ describe("register", () => {
     expect(res.body).toMatchObject({ name: "Aysel", email: body.email, role: "user" });
     expect(res.body).not.toHaveProperty("password");
 
-    const saved = await User.findOne({ email: body.email });
+    const saved = await User.findOne({ email: body.email }).select("+password");
     expect(saved.role).toBe("user");
-    expect(saved.password).not.toBe(body.password);
+    expect(saved.password).toMatch(/^\$2[aby]\$/);
 
     const profile = await api()
       .get("/api/auth/profile")
@@ -67,6 +67,29 @@ describe("profile", () => {
     expect(
       (await api().get("/api/auth/profile").set("Authorization", "Bearer nope")).status,
     ).toBe(401);
+  });
+
+  it("rejects the token of a deleted account", async () => {
+    const user = await createUser();
+    await User.deleteOne({ _id: user._id });
+
+    for (const url of ["/api/auth/profile", "/api/orders/myorders"]) {
+      expect((await api().get(url).set(bearer(user))).status).toBe(401);
+    }
+  });
+
+  it("reports a database failure as a server error, not a bad token", async () => {
+    const user = await createUser();
+    const auth = bearer(user);
+    const findById = vi.spyOn(User, "findById").mockImplementation(() => {
+      throw new Error("database is down");
+    });
+
+    const res = await api().get("/api/auth/profile").set(auth);
+    findById.mockRestore();
+
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(res.body)).not.toContain("database is down");
   });
 
   it("updates name, phone and address", async () => {
@@ -130,7 +153,9 @@ describe("password reset", () => {
     const user = await createUser();
     const token = await requestToken(user);
 
-    expect((await User.findById(user._id)).resetPasswordToken).not.toBe(token);
+    const saved = await User.findById(user._id).select("+resetPasswordToken");
+    expect(saved.resetPasswordToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(saved.resetPasswordToken).not.toBe(token);
 
     expect((await reset(token, "brand-new-password")).status).toBe(200);
     expect((await login(user.email, "brand-new-password")).status).toBe(200);

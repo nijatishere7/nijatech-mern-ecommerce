@@ -8,14 +8,26 @@ export const protect = async (req, res, next) => {
   let token;
 
   if (req.headers.authorization?.startsWith("Bearer")) {
+    let decoded;
     try {
       token = req.headers.authorization.split(" ")[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.id).select("-password");
-      return next();
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
     } catch (error) {
       return res.status(401).json({ message: "İcazə yoxdur, token səhvdir" });
     }
+
+    try {
+      req.user = await User.findById(decoded.id);
+    } catch (error) {
+      return res.status(500).json({ message: "Server xətası" });
+    }
+
+    // The account was deleted after the token was issued.
+    if (!req.user) {
+      return res.status(401).json({ message: "İcazə yoxdur, hesab tapılmadı" });
+    }
+
+    return next();
   }
 
   if (!token) {

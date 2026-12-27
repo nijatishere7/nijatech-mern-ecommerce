@@ -84,7 +84,41 @@ describe("cancelling and status", () => {
 
     expect(res.status).toBe(200);
     const { body } = await api().get("/api/orders/myorders").set(bearer(user));
-    expect(body.filter((o) => o.status === "processing")).toEqual([]);
+    expect(body).toHaveLength(1);
+    expect(body[0]).toMatchObject({ _id: order.id, status: "cancelled" });
+  });
+
+  it("lets an admin cancel a customer's order", async () => {
+    const order = await createOrder(await createUser());
+
+    const res = await api()
+      .delete(`/api/orders/${order.id}`)
+      .set(bearer(await createAdmin()));
+
+    expect(res.status).toBe(200);
+    expect((await Order.findById(order._id)).status).toBe("cancelled");
+  });
+
+  it("hides another customer's order and leaves it unchanged", async () => {
+    const order = await createOrder(await createUser());
+
+    const res = await api()
+      .delete(`/api/orders/${order.id}`)
+      .set(bearer(await createUser()));
+
+    expect(res.status).toBe(404);
+    expect((await Order.findById(order._id))?.status).toBe("processing");
+  });
+
+  it("can cancel an old order that no longer passes validation", async () => {
+    const user = await createUser();
+    const order = await createOrder(user);
+    await Order.collection.updateOne({ _id: order._id }, { $unset: { phone: "" } });
+
+    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+
+    expect(res.status).toBe(200);
+    expect((await Order.findById(order._id)).status).toBe("cancelled");
   });
 
   it("refuses to cancel a delivered order", async () => {
@@ -94,7 +128,7 @@ describe("cancelling and status", () => {
     const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
 
     expect(res.status).toBe(400);
-    expect(await Order.findById(order._id)).not.toBeNull();
+    expect((await Order.findById(order._id)).status).toBe("delivered");
   });
 
   it("marks an order as delivered when an admin sets that status", async () => {
