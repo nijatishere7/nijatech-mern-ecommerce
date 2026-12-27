@@ -3,10 +3,10 @@ import { clearCart } from "@/redux/slices/cartSlice";
 import { useSelector, useDispatch } from "react-redux";
 
 // React Router
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 
 // Hooks
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // Icons
 import {
@@ -25,6 +25,9 @@ import API from "@/api/axios";
 
 // Swal
 import Swal from "sweetalert2";
+
+// Utils
+import { getCartTotals } from "@/utils";
 
 export const CheckoutPage = () => {
   const auth = useSelector((state) => state.auth);
@@ -54,12 +57,20 @@ export const CheckoutPage = () => {
 
   const cartItems = useSelector((state) => state.cart.items);
 
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.price * item.quantity,
-    0,
-  );
-  const shipping = subtotal > 500 ? 0 : 10;
-  const total = subtotal + shipping;
+  const { subtotal, shipping, total } = getCartTotals(cartItems);
+
+  const [submitting, setSubmitting] = useState(false);
+
+  const lastAttempt = useRef(null);
+
+  // A retry of the same order keeps its key, so the API stores it only once.
+  const getCheckoutKey = (orderData) => {
+    const content = JSON.stringify(orderData);
+    if (lastAttempt.current?.content !== content) {
+      lastAttempt.current = { content, key: crypto.randomUUID() };
+    }
+    return lastAttempt.current.key;
+  };
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
@@ -78,6 +89,7 @@ export const CheckoutPage = () => {
       cancelButtonText: "Geri",
     }).then(async (result) => {
       if (result.isConfirmed) {
+        setSubmitting(true);
         try {
           const orderData = {
             orderItems: cartItems.map((item) => ({
@@ -88,20 +100,36 @@ export const CheckoutPage = () => {
               product: item._id,
             })),
             totalPrice: total,
+            recipientName: formData.fullName,
             shippingAddress: formData.address,
             phone: formData.phone,
           };
 
-          const { data } = await API.post("/orders", orderData);
+          const { data } = await API.post("/orders", {
+            ...orderData,
+            checkoutKey: getCheckoutKey(orderData),
+          });
           dispatch(clearCart());
           toast.success("Sifarişiniz uğurla qəbul edildi!");
           navigate("/order-success", { state: { orderId: data._id } });
         } catch (error) {
-          toast.error("Xəta: " + error.response?.data?.message);
+          toast.error(
+            error.response?.data?.message ||
+              "Sifariş göndərilmədi. Yenidən cəhd edin.",
+          );
+          setSubmitting(false);
         }
       }
     });
   };
+
+  if (!auth.isAuthenticated) {
+    return <Navigate to="/auth" replace state={{ from: "/checkout" }} />;
+  }
+  // A placed order also empties the cart, just before the success page opens.
+  if (cartItems.length === 0 && !submitting) {
+    return <Navigate to="/cart" replace />;
+  }
 
   return (
     <div className="bg-gray-50 py-12">
@@ -191,7 +219,7 @@ export const CheckoutPage = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="relative flex items-center p-4 border-2 border-gray-100 hover:border-blue-200 rounded-2xl cursor-pointer">
+                <label className="relative flex items-center p-4 border-2 border-blue-200 rounded-2xl cursor-pointer transition-all">
                   <input
                     type="radio"
                     name="payment"
@@ -199,42 +227,36 @@ export const CheckoutPage = () => {
                     defaultChecked
                   />
                   <div className="ml-4">
-                    <p className="font-bold text-slate-900">Onlayn Kart ilə</p>
+                    <p className="font-bold text-slate-900">Qapıda Ödəniş</p>
                     <p className="text-xs text-gray-500">
-                      Visa, Mastercard, Maestro
+                      Kuryerə nağd və ya kartla
                     </p>
-                  </div>
-                  <div className="ml-auto flex gap-1">
-                    <div className="w-8 h-5 border border-blue-400 p-0.5 rounded">
-                      <img
-                        src="/images/visa-logo-png-transparent.png"
-                        alt="Visa"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <div className="w-8 h-5 border border-blue-400 p-0.5 rounded">
-                      <img
-                        src="/images/Mastercard-logo.svg.png"
-                        alt="Mastercard"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                  </div>
-                </label>
-
-                <label className="relative flex items-center p-4 border-2 border-gray-100 hover:border-blue-200 rounded-2xl cursor-pointer transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    className="w-5 h-5 accent-blue-600"
-                  />
-                  <div className="ml-4">
-                    <p className="font-bold text-slate-900">Qapıda Nağd</p>
-                    <p className="text-xs text-gray-500">Kuryerə ödəmə</p>
                   </div>
                   <Truck className="ml-auto text-gray-300" />
                 </label>
+
+                <label className="relative flex items-center p-4 border-2 border-gray-100 bg-gray-50 rounded-2xl cursor-not-allowed">
+                  <input
+                    type="radio"
+                    name="payment"
+                    className="w-5 h-5"
+                    disabled
+                    aria-describedby="online-card-note"
+                  />
+                  <div className="ml-4">
+                    <p className="font-bold text-gray-500">Onlayn Kart ilə</p>
+                    <p className="text-xs text-gray-500">Visa, Mastercard</p>
+                  </div>
+                  <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                    Tezliklə
+                  </span>
+                </label>
               </div>
+
+              <p id="online-card-note" className="mt-4 text-sm text-gray-600">
+                Onlayn kart ödənişi hələ aktiv deyil. Hazırda yalnız sifarişi
+                təhvil alanda nağd və ya kartla ödəyə bilərsiniz.
+              </p>
             </section>
           </div>
 
@@ -289,9 +311,10 @@ export const CheckoutPage = () => {
               <button
                 type="submit"
                 form="checkout-form"
-                className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-lg mt-8 hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 active:scale-[0.98]"
+                disabled={submitting}
+                className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-lg mt-8 hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Sifarişi Təsdiqlə
+                {submitting ? "Göndərilir..." : "Sifarişi Təsdiqlə"}
               </button>
 
               <div className="mt-6 flex items-center justify-center gap-2 text-gray-400">

@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { removeFromWishlist } from "@/redux/slices/wishlistSlice";
 import { addToCart } from "@/redux/slices/cartSlice";
+import { toCartItem } from "@/utils";
 import { Trash2, ShoppingCart, HeartOff, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import toast from "react-hot-toast";
@@ -10,7 +11,7 @@ export const WishlistPage = () => {
   const dispatch = useDispatch();
 
   const handleMoveToCart = (product) => {
-    dispatch(addToCart({ ...product, quantity: 1 }));
+    dispatch(addToCart(toCartItem(product)));
     dispatch(removeFromWishlist(product._id));
     toast.success("Məhsul səbətə köçürüldü!", {
       style: {

@@ -2,14 +2,27 @@
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 
-// Keep in sync with CartPage.jsx and CheckoutPage.jsx.
+// Keep in sync with client/src/utils/cart.js.
 const FREE_SHIPPING_OVER = 500;
 const SHIPPING_FEE = 10;
 
 const roundPrice = (amount) => Math.round(amount * 100) / 100;
 
 export const createOrder = async (req, res) => {
-  const { orderItems, totalPrice, shippingAddress, phone } = req.body;
+  const {
+    orderItems,
+    totalPrice,
+    recipientName,
+    shippingAddress,
+    phone,
+    checkoutKey,
+  } = req.body;
+
+  const findSameOrder = () =>
+    Order.findOne({ user: req.user._id, checkoutKey });
+
+  const sameOrder = checkoutKey && (await findSameOrder());
+  if (sameOrder) return res.json(sameOrder);
 
   const ids = orderItems.map((item) => item.product);
   const products = await Product.find({ _id: { $in: ids } });
@@ -51,13 +64,20 @@ export const createOrder = async (req, res) => {
     user: req.user._id,
     orderItems: pricedItems,
     totalPrice: total,
+    recipientName,
     address: shippingAddress,
     phone,
+    checkoutKey,
     status: "processing",
   });
 
-  const createdOrder = await order.save();
-  res.status(201).json(createdOrder);
+  try {
+    res.status(201).json(await order.save());
+  } catch (error) {
+    // The same order arrived twice at once, and the other request saved it.
+    if (error.code !== 11000) throw error;
+    res.json(await findSameOrder());
+  }
 };
 
 export const getMyOrders = async (req, res) => {

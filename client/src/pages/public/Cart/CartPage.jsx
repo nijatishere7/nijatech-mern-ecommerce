@@ -25,6 +25,9 @@ import { useGetProductsQuery } from "@/redux/services/productApi";
 // Toast
 import toast from "react-hot-toast";
 
+// Utils
+import { getCartTotals } from "@/utils";
+
 export const CartPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ export const CartPage = () => {
       navigate("/checkout");
     } else {
       toast.error("Sifarişi tamamlamaq üçün giriş etməlisiniz!");
-      navigate("/auth");
+      navigate("/auth", { state: { from: "/checkout" } });
     }
   };
 
@@ -64,12 +67,7 @@ export const CartPage = () => {
     });
   };
 
-  const subtotal = cartItems.reduce(
-    (acc, item) => acc + item.price * item.quantity,
-    0,
-  );
-  const shipping = subtotal > 500 || cartItems.length === 0 ? 0 : 10;
-  const total = subtotal + shipping;
+  const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   const recommendations = products
     .filter((p) => !cartItems.find((item) => item._id === p._id))

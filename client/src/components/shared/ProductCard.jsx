@@ -15,6 +15,9 @@ import { ShoppingCart, Check, Heart } from "lucide-react";
 // Toast
 import toast from "react-hot-toast";
 
+// Utils
+import { toCartItem } from "@/utils";
+
 export const ProductCard = ({ product }) => {
   const dispatch = useDispatch();
 
@@ -46,15 +49,7 @@ export const ProductCard = ({ product }) => {
   };
 
   const handleAddToCart = () => {
-    dispatch(
-      addToCart({
-        _id: product._id,
-        title: product.title,
-        price: product.discountedPrice || product.price,
-        image: product.images[0],
-        category: product.category,
-      }),
-    );
+    dispatch(addToCart(toCartItem(product)));
 
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);

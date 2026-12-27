@@ -39,6 +39,7 @@ const orderSchema = new mongoose.Schema(
       default: "processing",
       enum: ORDER_STATUSES,
     },
+    recipientName: { type: String },
     address: { type: String, required: true },
     phone: { type: String, required: true },
     isPaid: {
@@ -55,8 +56,18 @@ const orderSchema = new mongoose.Schema(
     deliveredAt: {
       type: Date,
     },
+    // Sent by the checkout page, so a retried order is stored only once.
+    checkoutKey: { type: String },
   },
   { timestamps: true },
+);
+
+orderSchema.index(
+  { user: 1, checkoutKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { checkoutKey: { $type: "string" } },
+  },
 );
 
 const Order = mongoose.model("Order", orderSchema);

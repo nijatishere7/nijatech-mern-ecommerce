@@ -103,6 +103,90 @@ describe("data sent by the browser", () => {
   });
 });
 
+describe("recipient", () => {
+  it("is saved with the order", async () => {
+    const orderItems = [cartLine(await createProduct())];
+
+    const res = await placeOrder({ orderItems, recipientName: " Murad Aliyev " });
+
+    expect((await Order.findById(res.body._id)).recipientName).toBe("Murad Aliyev");
+  });
+
+  it("can't be blank, but pages opened before the update may leave it out", async () => {
+    const orderItems = [cartLine(await createProduct())];
+
+    expect((await placeOrder({ orderItems, recipientName: " " })).status).toBe(400);
+    expect((await placeOrder({ orderItems })).status).toBe(201);
+  });
+});
+
+describe("the same order sent twice", () => {
+  const checkoutKey = "3f0c2f0e-6f0b-4c55-9d5e-0b9a4d1f7a11";
+
+  const send = (user, orderItems, key) =>
+    api()
+      .post("/api/orders")
+      .set(bearer(user))
+      .send({
+        orderItems,
+        shippingAddress: "Baku",
+        phone: "+994500000000",
+        checkoutKey: key,
+      });
+
+  it("is stored once when retried", async () => {
+    const user = await createUser();
+    const orderItems = [cartLine(await createProduct())];
+
+    const first = await send(user, orderItems, checkoutKey);
+    const second = await send(user, orderItems, checkoutKey);
+
+    expect([first.status, second.status]).toEqual([201, 200]);
+    expect(second.body._id).toBe(first.body._id);
+    expect(await Order.countDocuments()).toBe(1);
+  });
+
+  it("is stored once when both arrive together", async () => {
+    const user = await createUser();
+    const orderItems = [cartLine(await createProduct())];
+
+    const results = await Promise.all(
+      [1, 2, 3].map(() => send(user, orderItems, checkoutKey)),
+    );
+
+    expect(new Set(results.map((res) => res.body._id)).size).toBe(1);
+    expect(await Order.countDocuments()).toBe(1);
+  });
+
+  it("never returns another customer's order", async () => {
+    const orderItems = [cartLine(await createProduct())];
+
+    const first = await send(await createUser(), orderItems, checkoutKey);
+    const second = await send(await createUser(), orderItems, checkoutKey);
+
+    expect(second.status).toBe(201);
+    expect(second.body._id).not.toBe(first.body._id);
+  });
+
+  it("without a key, two orders stay two orders", async () => {
+    const user = await createUser();
+    const orderItems = [cartLine(await createProduct())];
+
+    await send(user, orderItems);
+    await send(user, orderItems);
+
+    expect(await Order.countDocuments()).toBe(2);
+  });
+
+  it("refuses a malformed key", async () => {
+    const orderItems = [cartLine(await createProduct())];
+
+    const res = await send(await createUser(), orderItems, { $ne: null });
+
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("invalid carts", () => {
   it.each([[0], [-3], [1.5], ["2"], [null], [undefined]])(
     "rejects quantity %j",

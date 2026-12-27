@@ -25,6 +25,9 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 // Toast
 import toast from "react-hot-toast";
 
+// Utils
+import { toCartItem } from "@/utils";
+
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
 
@@ -52,15 +55,7 @@ export const ProductDetails = () => {
   );
 
   const handleAddToCart = () => {
-    dispatch(
-      addToCart({
-        _id: product._id,
-        title: product.title,
-        price: product.discountedPrice || product.price,
-        image: product.images[0],
-        quantity: quantity,
-      }),
-    );
+    dispatch(addToCart(toCartItem(product, quantity)));
 
     toast.success(`${product.title} səbətə əlavə edildi!`, {
       style: {

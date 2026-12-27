@@ -7,6 +7,9 @@ import { Breadcrumb } from "@/components/shared";
 // Icons
 import { ChevronDown, MessageCircle, Mail, Phone } from "lucide-react";
 
+// Utils
+import { DELIVERY_TIME, FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/utils";
+
 const faqData = [
   {
     id: 1,
@@ -17,8 +20,7 @@ const faqData = [
   {
     id: 2,
     question: "Çatdırılma neçə gün çəkir?",
-    answer:
-      "Bakı daxili çatdırılma eyni gündə, bölgələrə isə 1-3 iş günü ərzində həyata keçirilir. 500 AZN-dən yuxarı sifarişlər ödənişsiz çatdırılır.",
+    answer: `${DELIVERY_TIME}. ${FREE_SHIPPING_OVER} AZN-dən yuxarı sifarişlər pulsuz çatdırılır, digərləri üçün çatdırılma ${SHIPPING_FEE} AZN-dir.`,
   },
   {
     id: 3,
@@ -30,7 +32,7 @@ const faqData = [
     id: 4,
     question: "Kreditlə satış mümkündür?",
     answer:
-      "Bəli, Birkart, Tamkart və daxili kredit şərtlərimiz mövcuddur. Onlayn və ya mağazamıza yaxınlaşaraq rəsmiləşdirə bilərsiniz.",
+      "Tezliklə. Kreditlə satış hələ aktiv deyil. Hazırda yalnız sifarişi təhvil alanda nağd və ya kartla ödəyə bilərsiniz.",
   },
 ];
 
