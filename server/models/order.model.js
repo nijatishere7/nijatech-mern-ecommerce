@@ -1,6 +1,13 @@
 // Packages
 import mongoose from "mongoose";
 
+export const ORDER_STATUSES = [
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
 const orderSchema = new mongoose.Schema(
   {
     user: {
@@ -12,7 +19,7 @@ const orderSchema = new mongoose.Schema(
       {
         name: { type: String, required: true },
         qty: { type: Number, required: true },
-        image: { type: String, required: true },
+        image: { type: String },
         price: { type: Number, required: true },
         product: {
           type: mongoose.Schema.Types.ObjectId,
@@ -30,6 +37,7 @@ const orderSchema = new mongoose.Schema(
       type: String,
       required: true,
       default: "processing",
+      enum: ORDER_STATUSES,
     },
     address: { type: String, required: true },
     phone: { type: String, required: true },

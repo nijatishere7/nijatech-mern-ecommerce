@@ -52,11 +52,17 @@ sequenceDiagram
 
 ### Password reset
 
-1. `POST /api/auth/forgot-password {email}` creates 32 random bytes and stores only their **SHA-256 hash** with a 1-hour expiry.
+1. `POST /api/auth/forgot-password {email}` always gives the same answer, so it doesn't reveal which emails have an account. For a known email it creates 32 random bytes and stores only their **SHA-256 hash** with a 1-hour expiry.
 2. The user gets a Gmail SMTP email with `FRONTEND_URL/reset-password/<raw token>`.
 3. `POST /api/auth/reset-password/:token {password}` hashes the token, finds a user with a matching, unexpired hash, sets the new password and clears the token.
 
 A leaked database row cannot be used to reset a password, because only the hash is stored.
+
+## Validation and errors
+
+- **Requests:** `middlewares/validate.middleware.js` checks auth and order bodies against the Zod schemas in `schemas/` and drops unknown fields. New passwords need at least 6 characters.
+- **Products:** the controller keeps only the known product fields; the rules (price above 0, rating 0–5, …) live in `models/product.model.js`.
+- **Errors:** every API error is JSON in the form `{ "message": "…" }`. Handlers don't catch errors themselves: `middlewares/error.middleware.js` turns bad input into `400` and anything unexpected into a logged `500` without internal details.
 
 ## Order lifecycle
 
