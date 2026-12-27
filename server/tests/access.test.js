@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { api, bearer, createAdmin, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createUser } from "./helpers.js";
 
 const ID = "64b000000000000000000009";
 
@@ -31,9 +31,9 @@ describe("admin routes", () => {
     const admin = await createAdmin();
 
     expect((await api()[method](url)).status).toBe(401);
-    expect((await api()[method](url).set(bearer(user))).status).toBe(403);
+    expect((await api()[method](url).set(sessionOf(user))).status).toBe(403);
     expect([401, 403]).not.toContain(
-      (await api()[method](url).set(bearer(admin))).status,
+      (await api()[method](url).set(sessionOf(admin))).status,
     );
   });
 });

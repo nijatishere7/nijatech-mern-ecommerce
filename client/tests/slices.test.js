@@ -64,7 +64,7 @@ describe("cart", () => {
     localStorage.setItem("cart_u2", JSON.stringify([{ ...mouse, quantity: 5 }]));
     const { store, setCredentials, loadUserCart } = await load();
 
-    store.dispatch(setCredentials({ user, token: "t" }));
+    store.dispatch(setCredentials({ user }));
     store.dispatch(loadUserCart());
 
     expect(quantities(store)).toEqual({ p1: 3 });
@@ -103,7 +103,7 @@ describe("cart quantities and merging", () => {
     );
     const { store, setCredentials, loadUserCart } = await load();
 
-    store.dispatch(setCredentials({ user, token: "t" }));
+    store.dispatch(setCredentials({ user }));
     store.dispatch(loadUserCart());
     expect(quantities(store)).toEqual({ p1: 3, p2: 1 });
 
@@ -113,14 +113,14 @@ describe("cart quantities and merging", () => {
 
   it("logout empties the cart on screen but keeps it for the next login", async () => {
     const { store, addToCart, setCredentials, loadUserCart, logout } = await load();
-    store.dispatch(setCredentials({ user, token: "t" }));
+    store.dispatch(setCredentials({ user }));
     store.dispatch(loadUserCart());
     store.dispatch(addToCart(laptop));
 
     store.dispatch(logout());
     expect(quantities(store)).toEqual({});
 
-    store.dispatch(setCredentials({ user, token: "t" }));
+    store.dispatch(setCredentials({ user }));
     store.dispatch(loadUserCart());
     expect(quantities(store)).toEqual({ p1: 1 });
   });
@@ -145,19 +145,17 @@ describe("cart totals", () => {
 describe("auth", () => {
   it("keeps the user signed in after a reload, until logout", async () => {
     const first = await load();
-    first.store.dispatch(first.setCredentials({ user, token: "t" }));
+    first.store.dispatch(first.setCredentials({ user }));
 
     const second = await load();
     expect(second.store.getState().auth).toEqual({
       user,
-      token: "t",
       isAuthenticated: true,
     });
 
     second.store.dispatch(second.logout());
     expect((await load()).store.getState().auth).toEqual({
       user: null,
-      token: null,
       isAuthenticated: false,
     });
   });

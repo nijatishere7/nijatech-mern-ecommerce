@@ -6,7 +6,7 @@ import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
 import {
   api,
-  bearer,
+  sessionOf,
   createAdmin,
   createOrder,
   createProduct,
@@ -71,7 +71,7 @@ describe("password changes", () => {
     expectRejected(
       await api()
         .put("/api/auth/profile")
-        .set(bearer(user))
+        .set(sessionOf(user))
         .send({ currentPassword: PASSWORD, password }),
     );
   });
@@ -90,7 +90,7 @@ describe("password changes", () => {
 describe("profile", () => {
   const update = async (body) => {
     const user = await createUser({ phone: "+994501112233", address: "Ganja" });
-    const res = await api().put("/api/auth/profile").set(bearer(user)).send(body);
+    const res = await api().put("/api/auth/profile").set(sessionOf(user)).send(body);
     return { res, saved: await User.findById(user._id) };
   };
 
@@ -145,7 +145,7 @@ describe("products", () => {
     expectRejected(
       await api()
         .post("/api/products")
-        .set(bearer(await createAdmin()))
+        .set(sessionOf(await createAdmin()))
         .send(productData(change)),
     );
     expect(await Product.countDocuments()).toBe(0);
@@ -157,7 +157,7 @@ describe("products", () => {
     expectRejected(
       await api()
         .put(`/api/products/${product.id}`)
-        .set(bearer(await createAdmin()))
+        .set(sessionOf(await createAdmin()))
         .send(change),
     );
     expect(await Product.findById(product._id)).toMatchObject({
@@ -168,7 +168,7 @@ describe("products", () => {
   });
 
   it("accepts what the admin form sends", async () => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     const form = {
       ...productData({ rating: "4.5" }),
       discountedPrice: "",
@@ -195,7 +195,7 @@ describe("products", () => {
   });
 
   it("ignores fields and operators that are not product details", async () => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     const _id = "64b000000000000000000009";
 
     const created = await api()
@@ -224,7 +224,7 @@ describe("orders", () => {
     expectRejected(
       await api()
         .post("/api/orders")
-        .set(bearer(await createUser()))
+        .set(sessionOf(await createUser()))
         .send({
           orderItems: [{ product: product.id, qty: 1 }],
           shippingAddress: "Baku",
@@ -240,7 +240,7 @@ describe("orders", () => {
 
     const res = await api()
       .post("/api/orders")
-      .set(bearer(await createUser()))
+      .set(sessionOf(await createUser()))
       .send({
         orderItems: [{ product: product.id, qty: 1 }],
         shippingAddress: "Baku",
@@ -253,7 +253,7 @@ describe("orders", () => {
   const setStatus = async (order, body) =>
     api()
       .put(`/api/orders/${order.id}`)
-      .set(bearer(await createAdmin()))
+      .set(sessionOf(await createAdmin()))
       .send(body);
 
   it.each([[{ status: "banana" }], [{ status: { $ne: 1 } }], [{}]])(

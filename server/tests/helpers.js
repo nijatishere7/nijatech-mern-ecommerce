@@ -15,9 +15,13 @@ let lastIp = 0;
 export const api = (ip = `10.0.${++lastIp >> 8}.${lastIp & 255}`) =>
   request.agent(createApp()).set("CF-Connecting-IP", ip);
 
-export const bearer = (user) => ({
-  Authorization: `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`,
+export const sessionOf = (user) => ({
+  Cookie: `session=${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`,
 });
+
+// The session cookie of an answer, with its attributes, or undefined.
+export const sessionCookie = (res) =>
+  res.headers["set-cookie"]?.find((cookie) => cookie.startsWith("session="));
 
 let counter = 0;
 

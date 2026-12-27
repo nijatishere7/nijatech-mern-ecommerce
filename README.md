@@ -47,7 +47,7 @@ This project was designed and developed end-to-end, including the frontend archi
 - Order history and cancellation until an order is delivered
 
 ### Accounts & Security
-- Register and login with JWT (7-day token), passwords hashed with bcrypt
+- Register and login with JWT (7 days, in an httpOnly cookie), passwords hashed with bcrypt
 - Profile edit; a password change requires the current password
 - Avatar upload to Cloudinary
 - Forgot password by email: SHA-256-hashed reset token, valid for 1 hour
@@ -93,7 +93,7 @@ npm run dev              # http://localhost:5000
 # Frontend
 cd ../client
 npm install
-copy .env.example .env   # VITE_API_URL=http://localhost:5000/api
+copy .env.example .env   # where the dev server forwards /api
 npm run dev              # http://localhost:5173
 ```
 

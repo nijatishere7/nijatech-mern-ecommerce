@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api, bearer, createUser, PASSWORD } from "./helpers.js";
+import { api, sessionOf, createUser, PASSWORD } from "./helpers.js";
 
 const sendMail = nodemailer.createTransport().sendMail;
 beforeEach(() => sendMail.mockClear());
@@ -61,6 +61,49 @@ describe("login limits", () => {
   });
 });
 
+// The site forwards API requests, so they all arrive from the site's address.
+describe("requests forwarded by the site", () => {
+  const login = (i, headers) =>
+    api("198.51.100.1")
+      .post("/api/auth/login")
+      .set(headers)
+      .send({ email: `f${i}-${headers["X-Forwarded-For"]}@example.com`, password: "x" });
+
+  beforeEach(() => vi.stubEnv("API_PROXY_SECRET", "test-proxy-secret"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("are limited per visitor", async () => {
+    // Proxies on the way add their own address at the end.
+    const visitor = (ip) => ({
+      "X-Proxy-Secret": "test-proxy-secret",
+      "X-Forwarded-For": `${ip}, 198.51.100.1`,
+    });
+
+    await repeat(20, (i) => login(i, visitor("203.0.113.10")));
+
+    expectLimited(await login(21, visitor("203.0.113.10")));
+    expect((await login(22, visitor("203.0.113.11"))).status).toBe(401);
+  });
+
+  it.each([
+    ["a wrong secret", "wrong", "test-proxy-secret"],
+    ["no secret", undefined, "test-proxy-secret"],
+    // Vercel sends this text when the setting is missing there.
+    ["the secret not set anywhere", "$API_PROXY_SECRET", ""],
+  ])("count as one visitor with %s", async (_case, sent, configured) => {
+    vi.stubEnv("API_PROXY_SECRET", configured);
+    const send = (i) =>
+      login(i, {
+        ...(sent && { "X-Proxy-Secret": sent }),
+        "X-Forwarded-For": `203.0.113.${20 + i}`,
+      });
+
+    await repeat(20, send);
+
+    expectLimited(await send(21));
+  });
+});
+
 describe("other limits", () => {
   it.each([["known"], ["unknown"]])(
     "sends at most 3 reset emails an hour to a %s address",
@@ -86,14 +129,14 @@ describe("other limits", () => {
   });
 
   it("allows 20 profile or picture changes an hour per user", async () => {
-    const auth = bearer(await createUser());
+    const auth = sessionOf(await createUser());
     const send = () => api().put("/api/auth/profile/avatar").set(auth);
 
     expect(new Set(await repeat(20, send))).toEqual(new Set([400]));
     expectLimited(await send());
     expectLimited(await api().put("/api/auth/profile").set(auth).send({ name: "A" }));
     expect(
-      (await api().put("/api/auth/profile").set(bearer(await createUser())).send({ name: "A" }))
+      (await api().put("/api/auth/profile").set(sessionOf(await createUser())).send({ name: "A" }))
         .status,
     ).toBe(200);
   });

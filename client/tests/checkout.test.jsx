@@ -18,8 +18,7 @@ const product = {
 const cartItem = { _id: "p1", title: "Test Laptop", price: 100, image: "/l.png", quantity: 2 };
 
 const signIn = () => {
-  localStorage.setItem("userInfo", JSON.stringify({ ...user, token: "t" }));
-  localStorage.setItem("token", "t");
+  localStorage.setItem("userInfo", JSON.stringify(user));
 };
 const fillCart = (key) => localStorage.setItem(key, JSON.stringify([cartItem]));
 
@@ -104,7 +103,7 @@ describe("adding to the cart", () => {
 describe("who can open the checkout", () => {
   it("a guest logs in first, then comes back with the same cart", async () => {
     fillCart("cart_guest");
-    await stubApi(() => [200, { ...user, token: "t" }]);
+    await stubApi(() => [200, user]);
     const { CheckoutPage } = await import("@/pages/public/Checkout");
     const { AuthPage } = await import("@/pages/public/Auth");
     await renderAt(
@@ -131,7 +130,7 @@ describe("who can open the checkout", () => {
           new Response("[]", { headers: { "Content-Type": "application/json" } }),
       ),
     );
-    await stubApi(() => [200, { ...user, token: "t" }]);
+    await stubApi(() => [200, user]);
     const { CartPage } = await import("@/pages/public/Cart");
     const { AuthPage } = await import("@/pages/public/Auth");
     await renderAt(

@@ -1,12 +1,17 @@
 // RTK Query
 import { createSlice } from "@reduxjs/toolkit";
 
+// Logins from before the cookie kept their token here. They no longer work.
+if (localStorage.getItem("token")) {
+  localStorage.removeItem("token");
+  localStorage.removeItem("userInfo");
+}
+
+const savedUser = JSON.parse(localStorage.getItem("userInfo"));
+
 const initialState = {
-  user: localStorage.getItem("userInfo")
-    ? JSON.parse(localStorage.getItem("userInfo"))
-    : null,
-  token: localStorage.getItem("token") || null,
-  isAuthenticated: !!localStorage.getItem("token"),
+  user: savedUser,
+  isAuthenticated: !!savedUser,
 };
 
 const authSlice = createSlice({
@@ -15,19 +20,15 @@ const authSlice = createSlice({
   reducers: {
     setCredentials: (state, action) => {
       state.user = action.payload.user;
-      state.token = action.payload.token;
       state.isAuthenticated = true;
 
       localStorage.setItem("userInfo", JSON.stringify(action.payload.user));
-      localStorage.setItem("token", action.payload.token);
     },
     logout: (state) => {
       state.user = null;
-      state.token = null;
       state.isAuthenticated = false;
 
       localStorage.removeItem("userInfo");
-      localStorage.removeItem("token");
       localStorage.removeItem("cart");
     },
     setUser: (state, action) => {

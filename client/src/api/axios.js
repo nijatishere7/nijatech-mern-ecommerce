@@ -6,23 +6,15 @@ import { store } from "@/redux/store";
 
 // API
 import { API_URL } from "./config";
-import { endSession, getToken } from "./session";
+import { endSession } from "./session";
 
 const API = axios.create({
   baseURL: API_URL,
 });
 
-API.interceptors.request.use((config) => {
-  config.sentToken = getToken();
-  if (config.sentToken) {
-    config.headers.Authorization = `Bearer ${config.sentToken}`;
-  }
-  return config;
-});
-
-API.interceptors.response.use(undefined, (error) => {
-  if (error.response?.status === 401) endSession(error.config.sentToken, store);
-  return Promise.reject(error);
+API.interceptors.response.use(undefined, async (error) => {
+  if (error.response?.status === 401) await endSession(store);
+  throw error;
 });
 
 export default API;

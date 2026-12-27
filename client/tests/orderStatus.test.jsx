@@ -37,8 +37,7 @@ const renderPage = async (Page, state) => {
 
 describe("profile", () => {
   const openProfile = async (activeTab) => {
-    localStorage.setItem("userInfo", JSON.stringify({ _id: "u1", name: "Aysel", token: "t" }));
-    localStorage.setItem("token", "t");
+    localStorage.setItem("userInfo", JSON.stringify({ _id: "u1", name: "Aysel" }));
     const { default: API } = await import("@/api/axios");
     API.defaults.adapter = async (config) => ({
       data: all(),

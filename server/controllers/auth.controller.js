@@ -1,11 +1,11 @@
 // Packages
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 
 // Config
 import { deleteImage } from "../config/cloudinary.js";
 import { getFrontendUrl } from "../config/env.js";
+import { endSession, startSession } from "../config/session.js";
 
 // Models
 import User from "../models/user.model.js";
@@ -15,14 +15,6 @@ import { removeAccount } from "./user.controller.js";
 
 const RESET_REQUESTED =
   "Bu email qeydiyyatdadırsa, bərpa linki göndərildi";
-
-const generateToken = (user) => {
-  return jwt.sign(
-    { id: user._id, version: user.tokenVersion },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" },
-  );
-};
 
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
@@ -37,6 +29,7 @@ export const registerUser = async (req, res) => {
   const user = await User.create({ name, email, password });
 
   if (user) {
+    startSession(res, user);
     res.status(201).json({
       _id: user._id,
       name: user.name,
@@ -45,7 +38,6 @@ export const registerUser = async (req, res) => {
       phone: user.phone || "",
       address: user.address || "",
       avatar: user.avatar || "",
-      token: generateToken(user),
     });
   }
 };
@@ -58,6 +50,7 @@ export const loginUser = async (req, res) => {
   );
 
   if (user && (await user.comparePassword(password))) {
+    startSession(res, user);
     res.json({
       _id: user._id,
       name: user.name,
@@ -66,11 +59,15 @@ export const loginUser = async (req, res) => {
       phone: user.phone || "",
       address: user.address || "",
       avatar: user.avatar ? user.avatar : "",
-      token: generateToken(user),
     });
   } else {
     res.status(401).json({ message: "Email və ya şifrə yanlışdır" });
   }
+};
+
+export const logoutUser = (req, res) => {
+  endSession(res);
+  res.json({ message: "Hesabdan çıxış edildi" });
 };
 
 export const getUserProfile = async (req, res) => {
@@ -182,6 +179,7 @@ export const updateUserProfile = async (req, res) => {
 
     const updatedUser = await user.save();
 
+    startSession(res, updatedUser);
     res.json({
       _id: updatedUser._id,
       name: updatedUser.name,
@@ -190,7 +188,6 @@ export const updateUserProfile = async (req, res) => {
       phone: updatedUser.phone,
       address: updatedUser.address,
       avatar: user.avatar,
-      token: generateToken(updatedUser),
     });
   } else {
     res.status(404).json({ message: "İstifadəçi tapılmadı" });
@@ -206,6 +203,7 @@ export const deleteUserAccount = async (req, res) => {
           "Tamamlanmamış sifarişiniz var. Çatdırılmasını gözləyin və ya sifarişi ləğv edin.",
       });
     }
+    endSession(res);
     res.json({ message: "Hesab uğurla silindi" });
   } else {
     res.status(404).json({ message: "İstifadəçi tapılmadı" });

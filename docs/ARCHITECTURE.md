@@ -6,14 +6,15 @@ How the client, API and database fit together, and how the main flows work. For 
 
 ```mermaid
 flowchart LR
-  B[Browser<br/>React + Redux] -->|HTTPS, JWT in Authorization header| A[Express API<br/>Render]
+  B[Browser<br/>React + Redux] -->|HTTPS, JWT in a cookie| V[Site<br/>Vercel]
+  V -->|forwards /api| A[Express API<br/>Render]
   A --> M[(MongoDB Atlas)]
   A -->|avatar uploads| C[Cloudinary]
   A -->|reset emails| G[Gmail SMTP]
-  V[Vercel] -->|serves static build| B
+  V -->|serves static build| B
 ```
 
-- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both read the base URL from `src/api/config.js` (`VITE_API_URL`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
+- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both call `/api` on the site's own address (`src/api/config.js`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
 - **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.js` builds the Express app; `app.js` loads `.env`, connects to MongoDB and starts listening. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
 - **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
 
@@ -37,20 +38,27 @@ sequenceDiagram
   U->>A: POST /api/auth/login {email, password}
   A->>D: find user by email
   A->>A: bcrypt.compare(password, hash)
-  A-->>U: user profile + JWT (HS256, 7 days)
+  A-->>U: user profile + httpOnly cookie with a JWT (HS256, 7 days)
   U->>U: save userInfo in localStorage
-  U->>A: GET /api/orders/myorders<br/>Authorization: Bearer <jwt>
+  U->>A: GET /api/orders/myorders<br/>Cookie: session=<jwt>
   A->>A: protect: jwt.verify → load user (no password)
   A-->>U: 200 orders
 ```
 
-- **Register** (`POST /api/auth/register`): rejects a duplicate email; the `pre("save")` hook hashes the password with bcrypt (10 salt rounds); the response includes a token, so the user is signed in at once.
-- **`protect`** reads `Authorization: Bearer <token>`, verifies it with `JWT_SECRET` and attaches `req.user`. A missing, expired or bad token, or one from before the last password change, returns `401`.
+- **Register** (`POST /api/auth/register`): rejects a duplicate email; the `pre("save")` hook hashes the password with bcrypt (10 salt rounds); the response sets the session cookie, so the user is signed in at once.
+- **`protect`** reads the `session` cookie, verifies it with `JWT_SECRET` and attaches `req.user`. A missing, expired or bad token, or one from before the last password change, returns `401`.
 - **`isAdmin`** runs after `protect` and returns `403` unless `req.user.role === "admin"`.
 - **Client guard**: `AdminRouter` redirects anyone who is not signed in as an admin away from `/admin/*`. The API checks again, so hiding the UI is not the only protection.
-- **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response carries a fresh token. A wrong current password returns `400`, because `401` always means the session has ended.
-- **Ending sessions**: each user has a `tokenVersion`, which is also written into the token. Changing or resetting the password raises it, so every older token stops working. The browser that changed the password keeps working with the fresh token. Tokens and accounts from before this rule count as version 0.
-- **Client session**: `api/session.js` holds the rule for both request paths, `api/axios.js` (page requests) and `redux/services/baseApi.js` (cached queries). A `401` for the current token signs the user out with a message. Logout also clears the cached API data. The cart and wishlist are stored per user and come back at the next login; what a guest picked is added at login.
+- **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response sets a fresh cookie. A wrong current password returns `400`, because `401` always means the session has ended.
+- **Ending sessions**: each user has a `tokenVersion`, which is also written into the token. Changing or resetting the password raises it, so every older token stops working. The browser that changed the password keeps working with the fresh cookie. Tokens and accounts from before this rule count as version 0.
+- **Client session**: `api/session.js` holds the rule for both request paths, `api/axios.js` (page requests) and `redux/services/baseApi.js` (cached queries). After a `401` it asks for the profile, and if that is refused too, it signs the user out with a message. The second question matters because the first `401` may answer a cookie that a password change has just replaced. Logout also clears the cached API data. The cart and wishlist are stored per user and come back at the next login; what a guest picked is added at login.
+
+### Session cookie
+
+- The token is only in the cookie, never in a response body, `localStorage` or a header, so a script injected into the page can't steal it. `config/session.js` sets it: `HttpOnly`, `SameSite=Strict`, `Path=/api`, and `Secure` when `FRONTEND_URL` is HTTPS.
+- Browsers block cookies between different sites, so the client always calls `/api` on the site's own address. Vercel (`client/vercel.json`) or, during development, Vite (`client/vite.config.js`) forwards the request to the API.
+- **Other sites** can't use a visitor's login: the browser doesn't send them the cookie, and `middlewares/origin.middleware.js` refuses every change that names another `Origin`.
+- **Logout** (`POST /api/auth/logout`) removes the cookie, because page scripts can't. If the request fails, the user stays signed in and is told so.
 
 ### Password reset
 
@@ -77,7 +85,8 @@ Limits live in `middlewares/rateLimit.middleware.js`; going over one returns `42
 | Reset emails | 3 per email address, per hour |
 | Profile and picture changes | 20 per user, per hour |
 
-- The visitor address comes from `CF-Connecting-IP`, which Cloudflare sets in front of Render. If the API moves to a host without Cloudflare, change `byIp`, because visitors could then fake that header.
+- The site forwards all API requests, so the API sees Vercel's address instead of the visitor's. Vercel adds the secret `API_PROXY_SECRET`; only with it does the API trust the visitor address in `X-Forwarded-For`. **Without the secret on both sides, all visitors share the limits per address.**
+- For requests without the secret, the address comes from `CF-Connecting-IP`, which Cloudflare sets in front of Render. If the API moves to a host without Cloudflare, change `byIp`, because visitors could then fake that header.
 - Counters are kept in memory: they reset on restart and are not shared between several API instances.
 - Pictures: JPG, PNG, WebP, GIF, AVIF or HEIC up to 2 MB. Replacing an avatar deletes the old one from Cloudinary.
 - `helmet` sets the API's security headers; `client/vercel.json` sets the site's.
@@ -131,4 +140,3 @@ Stats are computed in the browser from the admin order, product and user lists: 
 - No payment provider; `isPaid` is never set.
 - Product images are URLs, not uploads.
 - Automated tests cover the API and client state, but not yet the pages or a full checkout.
-- The JWT is stored in `localStorage` (simple, but readable by any XSS); an httpOnly cookie would be safer.

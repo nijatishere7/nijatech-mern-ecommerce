@@ -17,7 +17,7 @@ npm start        # plain node, as in production
 Client (in a second terminal):
 
 ```powershell
-cd client; npm install; copy .env.example .env   # VITE_API_URL=http://localhost:5000/api
+cd client; npm install; copy .env.example .env   # where the dev server forwards /api
 npm run dev      # http://localhost:5173
 ```
 
@@ -30,7 +30,8 @@ npm run dev      # http://localhost:5173
 | `PORT` | API port (default `5000`) |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Signs login tokens; use a long random string |
-| `FRONTEND_URL` | CORS origin **and** base of password-reset links, e.g. `http://localhost:5173` (default `https://nijatech.vercel.app`) |
+| `FRONTEND_URL` | The site's address: base of password-reset links, the only `Origin` that may change data, and HTTPS-only cookies when it starts with `https`, e.g. `http://localhost:5173` (default `https://nijatech.vercel.app`) |
+| `API_PROXY_SECRET` | Production only: the same long random string as on Vercel, see [below](#api-proxy-secret) |
 | `EMAIL_USER`, `EMAIL_PASS` | Gmail address + [app password](https://myaccount.google.com/apppasswords) for reset emails |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Avatar uploads (folder `nijatech_uploads`) |
 
@@ -38,7 +39,7 @@ npm run dev      # http://localhost:5173
 
 | Variable | Used for |
 |---|---|
-| `VITE_API_URL` | API base URL, e.g. `http://localhost:5000/api` (default `https://nijatech.onrender.com/api`) |
+| `VITE_API_URL` | Development only: the API that `npm run dev` forwards `/api` to (default `http://localhost:5000`) |
 
 The API refuses to start without `MONGO_URI` and `JWT_SECRET`, and names what is missing. Without the email or Cloudinary settings it starts with a warning.
 
@@ -85,16 +86,27 @@ Recommended service settings:
 - Root directory: `server`.
 - Build: `npm ci`.
 - Start: `npm start` (`node app.js`).
-- Env: `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL=https://nijatech.vercel.app`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUDINARY_*`.
+- Env: `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL=https://nijatech.vercel.app`, `API_PROXY_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUDINARY_*`.
 - Free tier sleeps after ~15 min idle; the first request then takes ~30 s.
 
 ### Client (Vercel)
 
 - Root directory: `client`, framework preset **Vite**.
 - `client/vercel.json` sets `installCommand: npm ci` and an SPA rewrite so deep links such as `/product/:id` load `index.html`.
-- `client/vercel.json` also sets the security headers. Its `Content-Security-Policy` lists the API address, so **if the API moves, change it there too** or the browser blocks every request. New third-party scripts must be added there as well.
-- Env: `VITE_API_URL=https://nijatech.onrender.com/api` only. Server secrets do not belong here.
+- `client/vercel.json` also forwards `/api` to the API, so **if the API moves, change the address there**.
+- `client/vercel.json` also sets the security headers. New third-party scripts or services must be added to its `Content-Security-Policy`, or the browser blocks them.
+- Env: `API_PROXY_SECRET` only. Never give it a `VITE_` prefix, because those values end up in the public page code. `VITE_API_URL` is no longer used here.
 - Every push to `main` deploys to production.
+
+### API proxy secret
+
+Proves to the API that a request came through the site, so the limits against abuse count each visitor separately.
+
+1. Create a value: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+2. Save it as `API_PROXY_SECRET` on Render (API) and on Vercel (site, Production environment).
+3. Redeploy both.
+
+If it is missing or different on one side, everything still works, but all visitors share the limits: 20 failed logins from anyone block the login for everyone for 15 minutes.
 
 ### Database (MongoDB Atlas)
 

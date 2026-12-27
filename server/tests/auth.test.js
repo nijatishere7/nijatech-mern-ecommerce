@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import User from "../models/user.model.js";
-import { api, bearer, createUser, PASSWORD } from "./helpers.js";
+import { api, sessionOf, createUser, PASSWORD, sessionCookie } from "./helpers.js";
 
 const login = (email, password) =>
   api().post("/api/auth/login").send({ email, password });
@@ -10,7 +10,7 @@ const login = (email, password) =>
 describe("register", () => {
   const body = { name: "Aysel", email: "aysel@example.com", password: "secret123" };
 
-  it("creates a normal user, hashes the password and returns a working token", async () => {
+  it("creates a normal user, hashes the password and starts a working session", async () => {
     const res = await api().post("/api/auth/register").send({ ...body, role: "admin" });
 
     expect(res.status).toBe(201);
@@ -23,7 +23,7 @@ describe("register", () => {
 
     const profile = await api()
       .get("/api/auth/profile")
-      .set("Authorization", `Bearer ${res.body.token}`);
+      .set("Cookie", sessionCookie(res).split(";")[0]);
     expect(profile.status).toBe(200);
   });
 
@@ -38,14 +38,14 @@ describe("register", () => {
 });
 
 describe("login", () => {
-  it("returns the user and a token, without the password", async () => {
+  it("returns the user, without the password or the token", async () => {
     const user = await createUser();
 
     const res = await login(user.email, PASSWORD);
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ _id: user.id, role: "user" });
-    expect(res.body.token).toEqual(expect.any(String));
+    expect(res.body).not.toHaveProperty("token");
     expect(res.body).not.toHaveProperty("password");
   });
 
@@ -65,7 +65,7 @@ describe("profile", () => {
   it("rejects a missing or invalid token", async () => {
     expect((await api().get("/api/auth/profile")).status).toBe(401);
     expect(
-      (await api().get("/api/auth/profile").set("Authorization", "Bearer nope")).status,
+      (await api().get("/api/auth/profile").set("Cookie", "session=nope")).status,
     ).toBe(401);
   });
 
@@ -74,13 +74,13 @@ describe("profile", () => {
     await User.deleteOne({ _id: user._id });
 
     for (const url of ["/api/auth/profile", "/api/orders/myorders"]) {
-      expect((await api().get(url).set(bearer(user))).status).toBe(401);
+      expect((await api().get(url).set(sessionOf(user))).status).toBe(401);
     }
   });
 
   it("reports a database failure as a server error, not a bad token", async () => {
     const user = await createUser();
-    const auth = bearer(user);
+    const auth = sessionOf(user);
     const findById = vi.spyOn(User, "findById").mockImplementation(() => {
       throw new Error("database is down");
     });
@@ -96,7 +96,7 @@ describe("profile", () => {
     const user = await createUser();
     const changes = { name: "New Name", phone: "+994501112233", address: "Ganja" };
 
-    const res = await api().put("/api/auth/profile").set(bearer(user)).send(changes);
+    const res = await api().put("/api/auth/profile").set(sessionOf(user)).send(changes);
 
     expect(res.status).toBe(200);
     expect(await User.findById(user._id)).toMatchObject(changes);
@@ -107,7 +107,7 @@ describe("profile", () => {
 
     const res = await api()
       .put("/api/auth/profile")
-      .set(bearer(admin))
+      .set(sessionOf(admin))
       .send({ name: "New Name", role: "user" });
 
     expect(res.body).toMatchObject({ name: "New Name", role: "admin" });
@@ -116,7 +116,7 @@ describe("profile", () => {
   it("changes the password only with the correct current password", async () => {
     const user = await createUser();
     const change = (body) =>
-      api().put("/api/auth/profile").set(bearer(user)).send(body);
+      api().put("/api/auth/profile").set(sessionOf(user)).send(body);
 
     expect((await change({ password: "next-password" })).status).toBe(400);
     expect(
@@ -136,7 +136,7 @@ describe("profile", () => {
     const user = await createUser();
     const other = await createUser();
 
-    const res = await api().delete("/api/auth/profile").set(bearer(user));
+    const res = await api().delete("/api/auth/profile").set(sessionOf(user));
 
     expect(res.status).toBe(200);
     expect(await User.findById(user._id)).toBeNull();

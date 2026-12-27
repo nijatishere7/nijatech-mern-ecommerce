@@ -4,7 +4,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import User from "../models/user.model.js";
-import { api, bearer, createUser } from "./helpers.js";
+import { api, sessionOf, createUser } from "./helpers.js";
 
 const FOLDER_URL = "https://res.cloudinary.com/demo/image/upload/v1/nijatech_uploads";
 
@@ -39,7 +39,7 @@ afterEach(() => vi.restoreAllMocks());
 const upload = (user, { size = 10, type = "image/png", name = "me.png" } = {}) =>
   api()
     .put("/api/auth/profile/avatar")
-    .set(bearer(user))
+    .set(sessionOf(user))
     .attach("image", Buffer.alloc(size), { filename: name, contentType: type });
 
 const MB = 1024 * 1024;

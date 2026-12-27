@@ -1,3 +1,3 @@
-// Set VITE_API_URL in client/.env for local dev; defaults to the deployed API.
-export const API_URL =
-  import.meta.env.VITE_API_URL || "https://nijatech.onrender.com/api";
+// The site forwards /api to the API: vercel.json does it live, vite.config.js
+// during development. The login cookie works only on the site's own address.
+export const API_URL = `${window.location.origin}/api`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import User from "../models/user.model.js";
-import { api, bearer, createAdmin, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createUser } from "./helpers.js";
 
 const SECRETS = ["password", "resetPasswordToken", "resetPasswordExpires"];
 
@@ -15,7 +15,7 @@ describe("admin user management", () => {
   it("lists users without passwords or reset tokens", async () => {
     const user = await createUserWithPendingReset();
 
-    const res = await api().get("/api/users").set(bearer(await createAdmin()));
+    const res = await api().get("/api/users").set(sessionOf(await createAdmin()));
 
     const listed = res.body.find((u) => u._id === user.id);
     expect(listed).toMatchObject({ name: user.name, email: user.email, role: "user" });
@@ -27,7 +27,7 @@ describe("admin user management", () => {
 
     const res = await api()
       .put(`/api/users/${user.id}`)
-      .set(bearer(await createAdmin()));
+      .set(sessionOf(await createAdmin()));
 
     expect(res.body).toMatchObject({ _id: user.id, role: "admin" });
     for (const field of SECRETS) expect(res.body).not.toHaveProperty(field);
