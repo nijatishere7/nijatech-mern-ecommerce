@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 
 // React Router
-import { useNavigate, Link } from "react-router";
+import { useLocation, useNavigate, Link } from "react-router";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
@@ -44,6 +44,7 @@ export const AuthPage = () => {
   const { isAuthenticated } = useSelector((state) => state.auth);
 
   const navigate = useNavigate();
+  const returnTo = useLocation().state?.from ?? "/";
   const dispatch = useDispatch();
 
   const handleSubmit = async (e) => {
@@ -83,7 +84,7 @@ export const AuthPage = () => {
       dispatch(loadUserCart());
 
       toast.success(`Xoş gəldiniz, ${data.name}!`);
-      navigate("/");
+      navigate(returnTo);
     } catch (error) {
       toast.error(
         error.response?.data?.message || "Əməliyyat zamanı xəta baş verdi",
@@ -95,9 +96,9 @@ export const AuthPage = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/");
+      navigate(returnTo);
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, returnTo]);
 
   if (isAuthenticated) return null;
 

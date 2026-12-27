@@ -25,6 +25,9 @@ export const createOrderSchema = z.object({
     )
     .min(1, "Səbətiniz boşdur"),
   totalPrice: z.number("Məbləğ yanlışdır").optional(),
+  // Optional, so checkout pages opened before an update keep working.
+  recipientName: requiredText("Ad və soyadı daxil edin").optional(),
+  checkoutKey: z.uuid("Sifariş açarı yanlışdır").optional(),
   shippingAddress: requiredText("Çatdırılma ünvanını daxil edin"),
   phone: requiredText("Telefon nömrəsini daxil edin"),
 });

@@ -88,6 +88,11 @@ export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
                   Çatdırılma Ünvanı
                 </span>
               </div>
+              {order.recipientName && (
+                <p className="text-sm font-bold text-slate-800">
+                  {order.recipientName}
+                </p>
+              )}
               <p className="text-sm font-medium text-slate-700 leading-relaxed">
                 {order.address || "Ünvan qeyd edilməyib"}
               </p>

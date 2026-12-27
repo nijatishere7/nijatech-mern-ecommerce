@@ -8,19 +8,21 @@ import {
   BadgeCheck,
 } from "lucide-react";
 
+// Utils
+import { DELIVERY_TIME, FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/utils";
+
 export const DeliveryPayment = () => {
   const deliveryOptions = [
     {
       icon: <Clock className="text-blue-600" size={32} />,
       title: "Sürətli Çatdırılma",
-      description:
-        "Bakı daxili sifarişlər 24 saat ərzində, bölgələrə isə 2-3 iş günü ərzində çatdırılır.",
+      description: `Çatdırılma müddəti: ${DELIVERY_TIME}.`,
     },
     {
       icon: <Truck className="text-blue-600" size={32} />,
       title: "Çatdırılma Qiyməti",
       description:
-        "50 AZN-dən yuxarı sifarişlər Bakı daxili pulsuzdur. Daha az məbləğlər üçün çatdırılma 5 AZN təşkil edir.",
+        `${FREE_SHIPPING_OVER} AZN-dən yuxarı sifarişlər pulsuz çatdırılır. Digər sifarişlər üçün çatdırılma ${SHIPPING_FEE} AZN təşkil edir.`,
     },
     {
       icon: <MapPin className="text-blue-600" size={32} />,
@@ -32,10 +34,11 @@ export const DeliveryPayment = () => {
 
   const paymentMethods = [
     {
-      icon: <CreditCard className="text-green-600" size={32} />,
+      icon: <CreditCard className="text-gray-400" size={32} />,
       title: "Onlayn Ödəniş",
+      badge: "Tezliklə",
       description:
-        "Visa və MasterCard kartları ilə saytımızda təhlükəsiz şəkildə ödəniş edə bilərsiniz.",
+        "Onlayn kart ödənişi hələ aktiv deyil. Hazırda yalnız sifarişi təhvil alanda nağd və ya kartla ödəyə bilərsiniz.",
     },
     {
       icon: <BadgeCheck className="text-green-600" size={32} />,
@@ -47,7 +50,7 @@ export const DeliveryPayment = () => {
       icon: <ShieldCheck className="text-green-600" size={32} />,
       title: "Təhlükəsizlik",
       description:
-        "Bütün ödənişlər 3D Secure sistemi ilə qorunur və məlumatlarınızın gizliliyinə zəmanət verilir.",
+        "Saytda kart məlumatlarınız istənilmir və saxlanılmır. Ödəniş yalnız sifarişi təhvil alanda edilir.",
     },
   ];
 
@@ -114,6 +117,11 @@ export const DeliveryPayment = () => {
                 <h3 className="text-xl font-bold text-slate-900 mb-3">
                   {item.title}
                 </h3>
+                {item.badge && (
+                  <span className="inline-block mb-3 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
                 <p className="text-slate-600 leading-relaxed">
                   {item.description}
                 </p>

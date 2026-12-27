@@ -17,6 +17,9 @@ import {
   ClipboardList,
 } from "lucide-react";
 
+// Utils
+import { DELIVERY_TIME } from "@/utils";
+
 export const OrderSuccessPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -96,7 +99,7 @@ export const OrderSuccessPage = () => {
                   Təxmini Çatdırılma
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  24-48 saat ərzində
+                  {DELIVERY_TIME}
                 </p>
               </div>
             </div>
