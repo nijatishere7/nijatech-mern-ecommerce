@@ -8,7 +8,12 @@ import User from "../models/user.model.js";
 
 export const PASSWORD = "correct-password";
 
-export const api = () => request(createApp());
+let lastIp = 0;
+
+// Each call comes from a new visitor address, so rate limits don't add up
+// across tests. Pass an ip to act as one visitor.
+export const api = (ip = `10.0.${++lastIp >> 8}.${lastIp & 255}`) =>
+  request.agent(createApp()).set("CF-Connecting-IP", ip);
 
 export const bearer = (user) => ({
   Authorization: `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`,

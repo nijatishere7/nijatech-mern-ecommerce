@@ -19,6 +19,15 @@ import {
 // Middlewares
 import { protect } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
+import {
+  loginIpLimiter,
+  profileLimiter,
+  registerLimiter,
+  resetEmailLimiter,
+  loginAccountLimiter,
+  resetPasswordLimiter,
+  forgotPasswordLimiter,
+} from "../middlewares/rateLimit.middleware.js";
 
 // Schemas
 import {
@@ -31,12 +40,30 @@ import {
 
 const router = express.Router();
 
-router.post("/login", validate(loginSchema), loginUser);
-router.post("/register", validate(registerSchema), registerUser);
+router.post(
+  "/login",
+  loginIpLimiter,
+  validate(loginSchema),
+  loginAccountLimiter,
+  loginUser,
+);
+router.post(
+  "/register",
+  registerLimiter,
+  validate(registerSchema),
+  registerUser,
+);
 router.get("/profile", protect, getUserProfile);
-router.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword);
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  validate(forgotPasswordSchema),
+  resetEmailLimiter,
+  forgotPassword,
+);
 router.post(
   "/reset-password/:token",
+  resetPasswordLimiter,
   validate(resetPasswordSchema),
   resetPassword,
 );
@@ -44,10 +71,17 @@ router.delete("/profile", protect, deleteUserAccount);
 router.put(
   "/profile",
   protect,
+  profileLimiter,
   uploadCloud.single("avatar"),
   validate(updateProfileSchema),
   updateUserProfile,
 );
-router.put("/profile/avatar", protect, uploadCloud.single("image"), updateAvatar);
+router.put(
+  "/profile/avatar",
+  protect,
+  profileLimiter,
+  uploadCloud.single("image"),
+  updateAvatar,
+);
 
 export default router;

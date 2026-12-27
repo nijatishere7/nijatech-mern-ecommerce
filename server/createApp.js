@@ -1,7 +1,11 @@
 // Packages
 import cors from "cors";
 import path from "path";
+import helmet from "helmet";
 import express from "express";
+
+// Config
+import { getFrontendUrl } from "./config/env.js";
 
 // Routes
 import authRoutes from "./routes/auth.route.js";
@@ -19,9 +23,10 @@ export const createApp = () => {
 
   const __dirname = path.resolve();
 
+  app.use(helmet());
   app.use(
     cors({
-      origin: (process.env.FRONTEND_URL || "https://nijatech.vercel.app").replace(/\/$/, ""),
+      origin: getFrontendUrl(),
       credentials: true,
     }),
   );

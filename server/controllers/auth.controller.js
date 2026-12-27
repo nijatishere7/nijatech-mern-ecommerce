@@ -3,6 +3,10 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 
+// Config
+import { deleteImage } from "../config/cloudinary.js";
+import { getFrontendUrl } from "../config/env.js";
+
 // Models
 import User from "../models/user.model.js";
 
@@ -104,7 +108,7 @@ export const forgotPassword = async (req, res) => {
     },
   });
 
-  const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+  const resetUrl = `${getFrontendUrl()}/reset-password/${resetToken}`;
 
   const mailOptions = {
     to: user.email,
@@ -199,8 +203,10 @@ export const updateAvatar = async (req, res) => {
   if (user) {
     const imageUrl = req.file.path || req.file.secure_url;
 
+    const oldAvatar = user.avatar;
     user.avatar = imageUrl;
     const updatedUser = await user.save();
+    await deleteImage(oldAvatar);
 
     res.json({
       _id: updatedUser._id,

@@ -71,6 +71,19 @@ describe("profile page", () => {
     expect(screen.queryByText("Sifarişi ləğv et")).toBeNull();
   });
 
+  it("shows the server's reason when a picture is refused", async () => {
+    respond = ({ method }) => (method === "put" ? null : []);
+    const { Toaster } = await import("react-hot-toast");
+    render(<Toaster />);
+    await openProfile("profile");
+
+    fireEvent.change(document.querySelector("input[type=file]"), {
+      target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
+    });
+
+    expect(await screen.findByText("Server error")).toBeTruthy();
+  });
+
   it("leaves cancelled orders out of the total amount", async () => {
     respond = () => [order("o1", "processing", 100), order("o2", "cancelled", 900)];
     await openProfile("orders");

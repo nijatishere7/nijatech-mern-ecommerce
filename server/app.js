@@ -1,13 +1,14 @@
-// Packages
-import dotenv from "dotenv";
+// Loads .env before the imports below read it, so it must stay first.
+import "dotenv/config";
 
 // Config
 import { connectDb } from "./config/db.js";
+import { checkEnv } from "./config/env.js";
 
 // App
 import { createApp } from "./createApp.js";
 
-dotenv.config();
+checkEnv();
 
 const app = createApp();
 

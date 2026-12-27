@@ -177,7 +177,9 @@ export const ProfilePage = () => {
       dispatch(setUser(updatedUser));
       toast.success("Profil şəkli yeniləndi!");
     } catch (error) {
-      toast.error("Şəkil yüklənərkən xəta baş verdi");
+      toast.error(
+        error.response?.data?.message || "Şəkil yüklənərkən xəta baş verdi",
+      );
     } finally {
       setUploading(false);
     }
