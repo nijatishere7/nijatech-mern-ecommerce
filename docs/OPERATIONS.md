@@ -40,6 +40,8 @@ npm run dev      # http://localhost:5173
 |---|---|
 | `VITE_API_URL` | API base URL, e.g. `http://localhost:5000/api` (default `https://nijatech.onrender.com/api`) |
 
+The API refuses to start without `MONGO_URI` and `JWT_SECRET`, and names what is missing. Without the email or Cloudinary settings it starts with a warning.
+
 `.env` files are git-ignored; only the `.env.example` files are committed.
 
 ## Checks
@@ -64,7 +66,7 @@ cd client; npm run lint    # ESLint (not clean yet)
 cd server; node seeder.js
 ```
 
-> **Warning:** `seeder.js` **deletes all products** and then inserts the catalog from `server/products.js`. Orders and users are not touched.
+> **Warning:** `seeder.js` **deletes all products** and then inserts the catalog from `server/products.js`. Orders and users are not touched. For a database that is not on this computer (Atlas) it stops and shows the host; add `--confirm-wipe` only if you really want to replace that catalog.
 
 ### First admin
 
@@ -90,6 +92,7 @@ Recommended service settings:
 
 - Root directory: `client`, framework preset **Vite**.
 - `client/vercel.json` sets `installCommand: npm ci` and an SPA rewrite so deep links such as `/product/:id` load `index.html`.
+- `client/vercel.json` also sets the security headers. Its `Content-Security-Policy` lists the API address, so **if the API moves, change it there too** or the browser blocks every request. New third-party scripts must be added there as well.
 - Env: `VITE_API_URL=https://nijatech.onrender.com/api` only. Server secrets do not belong here.
 - Every push to `main` deploys to production.
 

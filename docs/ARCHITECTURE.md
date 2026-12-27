@@ -64,6 +64,22 @@ A leaked database row cannot be used to reset a password, because only the hash 
 - **Products:** the controller keeps only the known product fields; the rules (price above 0, rating 0–5, …) live in `models/product.model.js`.
 - **Errors:** every API error is JSON in the form `{ "message": "…" }`. Handlers don't catch errors themselves: `middlewares/error.middleware.js` turns bad input into `400` and anything unexpected into a logged `500` without internal details.
 
+## Abuse protection
+
+Limits live in `middlewares/rateLimit.middleware.js`; going over one returns `429`.
+
+| Action | Limit |
+|---|---|
+| Failed logins | 10 per account and 20 per visitor address, per 15 minutes |
+| Sign-up, reset request, reset attempt | 20 each per visitor address, per hour |
+| Reset emails | 3 per email address, per hour |
+| Profile and picture changes | 20 per user, per hour |
+
+- The visitor address comes from `CF-Connecting-IP`, which Cloudflare sets in front of Render. If the API moves to a host without Cloudflare, change `byIp`, because visitors could then fake that header.
+- Counters are kept in memory: they reset on restart and are not shared between several API instances.
+- Pictures: JPG, PNG, WebP, GIF, AVIF or HEIC up to 2 MB. Replacing an avatar deletes the old one from Cloudinary.
+- `helmet` sets the API's security headers; `client/vercel.json` sets the site's.
+
 ## Order lifecycle
 
 ```mermaid

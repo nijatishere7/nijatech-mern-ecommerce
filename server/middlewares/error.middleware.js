@@ -17,7 +17,11 @@ const getRequestError = (error) => {
   if (error.name === "CastError") return invalidValue(error.path);
   // Email is the only unique field.
   if (error.code === 11000) return "Bu email artıq istifadə olunur";
-  if (error instanceof multer.MulterError) return "Fayl qəbul edilmədi";
+  if (error instanceof multer.MulterError) {
+    return error.code === "LIMIT_FILE_SIZE"
+      ? "Şəkil 2 MB-dan böyük olmamalıdır"
+      : "Yalnız şəkil faylı qəbul olunur";
+  }
   // Broken JSON or a body that is too large, reported by express.json().
   if (error.status >= 400 && error.status < 500) return "Sorğu formatı yanlışdır";
   return null;

@@ -87,7 +87,7 @@ Requires **Node.js 20+**, a MongoDB database and a Cloudinary account.
 cd server
 npm install
 copy .env.example .env   # fill in your values
-node seeder.js           # optional: load the sample catalog
+node seeder.js           # optional: load the sample catalog (replaces all products)
 npm run dev              # http://localhost:5000
 
 # Frontend
