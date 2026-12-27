@@ -18,6 +18,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
     title: "",
     price: "",
     discountedPrice: "",
+    stock: "",
     description: "",
     brand: "",
     category: "",
@@ -69,6 +70,8 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
       price: Number(formData.price),
       images: formData.images.filter((img) => img.trim() !== ""),
     };
+    // Orders may have lowered the stock while this window was open.
+    if (editData && formData.stock === editData.stock) delete dataToSubmit.stock;
 
     const loadingToast = toast.loading(
       editData ? "Yenilənir..." : "Yaradılır...",
@@ -89,7 +92,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
       <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl animate-in zoom-in duration-200">
         <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center z-10">
           <h2 className="text-xl font-bold text-slate-800 tracking-wide">
@@ -148,7 +151,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-500 ml-1">
                   Qiymət (₼)
@@ -170,6 +173,25 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                   type="number"
                   name="discountedPrice"
                   value={formData.discountedPrice}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="product-stock"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
+                  Stok (ədəd)
+                </label>
+                <input
+                  id="product-stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  name="stock"
+                  placeholder="Limitsiz"
+                  value={formData.stock ?? ""}
                   onChange={handleChange}
                   className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
                 />

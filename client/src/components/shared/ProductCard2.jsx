@@ -6,20 +6,21 @@ import { Link } from "react-router";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "@/redux/slices/cartSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
 // Icons
 import { Star, ShoppingCart, Check, Heart } from "lucide-react";
 
-// Toast
-import toast from "react-hot-toast";
-
 // Utils
-import { toCartItem } from "@/utils";
+import { getMaxQuantity } from "@/utils";
+import { useAddToCart } from "@/hooks/useAddToCart";
 
 export const ProductCard2 = ({ product }) => {
   const dispatch = useDispatch();
+
+  const addToCart = useAddToCart();
+
+  const isSoldOut = getMaxQuantity(product) === 0;
 
   const [isAdded, setIsAdded] = useState(false);
 
@@ -35,23 +36,10 @@ export const ProductCard2 = ({ product }) => {
   const handleAddToCart = (e) => {
     e.stopPropagation();
 
-    dispatch(addToCart(toCartItem(product)));
+    if (!addToCart(product)) return;
 
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
-
-    toast.success(`${product.title} səbətə əlavə edildi!`, {
-      style: {
-        borderRadius: "6px",
-        background: "#4caf50",
-        color: "#fff",
-        padding: "12px",
-      },
-      iconTheme: {
-        primary: "#3b82f6",
-        secondary: "#fff",
-      },
-    });
   };
 
   return (
@@ -123,11 +111,19 @@ export const ProductCard2 = ({ product }) => {
         <div className="flex gap-2">
           <button
             onClick={handleAddToCart}
-            disabled={isAdded}
+            disabled={isAdded || isSoldOut}
             className={`flex-1 py-2.5 px-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-2 
-              ${isAdded ? "bg-green-600 text-white" : "bg-blue-600 text-white hover:bg-blue-700"}`}
+              ${
+                isSoldOut
+                  ? "bg-gray-200 text-gray-600 cursor-not-allowed"
+                  : isAdded
+                    ? "bg-green-600 text-white"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
+              }`}
           >
-            {isAdded ? (
+            {isSoldOut ? (
+              <span className="text-sm">Stokda yoxdur</span>
+            ) : isAdded ? (
               <>
                 <Check className="h-4 w-4" />{" "}
                 <span className="text-sm">Əlavə edildi</span>

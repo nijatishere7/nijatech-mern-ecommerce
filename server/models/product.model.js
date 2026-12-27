@@ -21,6 +21,16 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+    // null means the stock is not tracked, so there is no limit.
+    stock: {
+      type: Number,
+      min: [0, "Stok mənfi ola bilməz"],
+      validate: {
+        validator: (value) => value === null || Number.isInteger(value),
+        message: "Stok tam ədəd olmalıdır",
+      },
+      default: null,
+    },
     description: {
       type: String,
       required: [true, "Məhsulun təsvirini daxil edin"],

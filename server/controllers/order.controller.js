@@ -1,3 +1,6 @@
+// Packages
+import mongoose from "mongoose";
+
 // Models
 import Order, {
   ORDER_STATUSES,
@@ -9,28 +12,67 @@ import Product from "../models/product.model.js";
 const FREE_SHIPPING_OVER = 500;
 const SHIPPING_FEE = 10;
 
-// Checks and changes the status in one database step, so a cancel and a
-// delivery at the same moment can't both succeed. Returns null if refused.
-const moveOrder = (id, status) => {
-  const isDelivered = status === "delivered";
+class OutOfStockError extends Error {}
 
-  return Order.findOneAndUpdate(
-    {
-      _id: id,
-      status: {
-        // $nin, so an old order with an unknown status can still move on.
-        $nin: ORDER_STATUSES.filter(
-          (from) => !ORDER_TRANSITIONS[from].includes(status),
-        ),
-      },
-    },
-    {
-      $set: { status, isDelivered, ...(isDelivered && { deliveredAt: new Date() }) },
-      ...(!isDelivered && { $unset: { deliveredAt: "" } }),
-    },
-    { returnDocument: "after" },
+// Returns whether the product has a stock number.
+const takeStock = async ({ product: id, name, qty }, session) => {
+  const taken = await Product.updateOne(
+    { _id: id, stock: { $gte: qty } },
+    { $inc: { stock: -qty } },
+    { session },
+  );
+  if (taken.modifiedCount === 1) return true;
+
+  const product = await Product.findById(id).session(session);
+  if (product?.stock === null) return false;
+
+  throw new OutOfStockError(
+    product?.stock > 0
+      ? `"${name}" məhsulundan anbarda yalnız ${product.stock} ədəd qalıb.`
+      : `"${name}" stokda yoxdur.`,
   );
 };
+
+// Checks and changes the status in one database step, so a cancel and a
+// delivery at the same moment can't both succeed. Returns null if refused.
+const moveOrder = (id, status) =>
+  mongoose.connection.transaction(async (session) => {
+    const isDelivered = status === "delivered";
+
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: id,
+        status: {
+          // $nin, so an old order with an unknown status can still move on.
+          $nin: ORDER_STATUSES.filter(
+            (from) => !ORDER_TRANSITIONS[from].includes(status),
+          ),
+        },
+      },
+      {
+        $set: {
+          status,
+          isDelivered,
+          ...(isDelivered && { deliveredAt: new Date() }),
+        },
+        ...(!isDelivered && { $unset: { deliveredAt: "" } }),
+      },
+      { returnDocument: "after", session },
+    );
+
+    if (order && status === "cancelled") {
+      for (const { product, qty } of order.orderItems.filter((i) => i.fromStock)) {
+        // Skips products that were deleted or no longer have a stock number.
+        await Product.updateOne(
+          { _id: product, stock: { $ne: null } },
+          { $inc: { stock: qty } },
+          { session },
+        );
+      }
+    }
+
+    return order;
+  });
 
 const roundPrice = (amount) => Math.round(amount * 100) / 100;
 
@@ -86,23 +128,37 @@ export const createOrder = async (req, res) => {
     });
   }
 
-  const order = new Order({
-    user: req.user._id,
-    orderItems: pricedItems,
-    totalPrice: total,
-    recipientName,
-    address: shippingAddress,
-    phone,
-    checkoutKey,
-    status: "processing",
-  });
-
   try {
-    res.status(201).json(await order.save());
+    // The order and the stock are saved together, or not at all.
+    const order = await mongoose.connection.transaction(async (session) => {
+      const items = [];
+      for (const item of pricedItems) {
+        items.push({ ...item, fromStock: await takeStock(item, session) });
+      }
+
+      return new Order({
+        user: req.user._id,
+        orderItems: items,
+        totalPrice: total,
+        recipientName,
+        address: shippingAddress,
+        phone,
+        checkoutKey,
+        status: "processing",
+      }).save({ session });
+    });
+
+    res.status(201).json(order);
   } catch (error) {
+    const isOutOfStock = error instanceof OutOfStockError;
+    if (error.code !== 11000 && !isOutOfStock) throw error;
+
     // The same order arrived twice at once, and the other request saved it.
-    if (error.code !== 11000) throw error;
-    res.json(await findSameOrder());
+    const savedOrder = checkoutKey && (await findSameOrder());
+    if (savedOrder) return res.json(savedOrder);
+
+    if (!isOutOfStock) throw error;
+    res.status(409).json({ message: error.message });
   }
 };
 
