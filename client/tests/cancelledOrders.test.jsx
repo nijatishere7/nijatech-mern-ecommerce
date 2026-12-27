@@ -1,9 +1,8 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const TOKEN = "secret-login-token";
 const user = { _id: "u1", name: "Aysel", email: "a@example.com", role: "user" };
 
 const order = (id, status, totalPrice) => ({
@@ -36,8 +35,7 @@ describe("profile page", () => {
   let respond;
 
   beforeEach(async () => {
-    localStorage.setItem("userInfo", JSON.stringify({ ...user, token: TOKEN }));
-    localStorage.setItem("token", TOKEN);
+    localStorage.setItem("userInfo", JSON.stringify(user));
     const { default: API } = await import("@/api/axios");
     // Replaces only the network; interceptors and error handling stay real.
     API.defaults.adapter = async (config) => {
@@ -91,25 +89,6 @@ describe("profile page", () => {
 
     const total = screen.getByText("Ümumi Məbləğ").parentElement;
     expect(within(total).getByRole("heading").textContent).toBe("100 AZN");
-  });
-
-  it("never prints the login token to the console", async () => {
-    const printed = [];
-    for (const level of ["log", "error"]) {
-      vi.spyOn(console, level).mockImplementation((...args) => printed.push(args));
-    }
-    // Orders fail to load, then saving the profile succeeds.
-    respond = ({ method }) => (method === "put" ? { ...user, token: TOKEN } : null);
-    await openProfile("profile");
-    await waitFor(() => expect(printed).not.toEqual([]));
-
-    fireEvent.click(screen.getByText("Redaktə et"));
-    fireEvent.click(await screen.findByText("Yadda saxla"));
-    await waitFor(() => expect(screen.queryByText("Yadda saxla")).toBeNull());
-
-    vi.restoreAllMocks();
-    const { inspect } = await import("node:util");
-    expect(inspect(printed, { depth: 8 })).not.toContain(TOKEN);
   });
 });
 

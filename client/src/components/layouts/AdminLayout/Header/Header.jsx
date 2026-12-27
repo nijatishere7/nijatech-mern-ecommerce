@@ -2,11 +2,13 @@
 import { useState, useEffect, useRef } from "react";
 
 // Redux
-import { logout } from "@/redux/slices/authSlice";
 import { useSelector, useDispatch } from "react-redux";
 import { useGetUsersQuery } from "@/redux/services/userApi";
 import { useGetOrdersQuery } from "@/redux/services/orderApi";
 import { useGetProductsQuery } from "@/redux/services/productApi";
+
+// API
+import { signOut } from "@/api/session";
 
 // React Router
 import { useNavigate } from "react-router";
@@ -126,9 +128,8 @@ export const Header = () => {
       confirmButtonText: "Bəli",
       cancelButtonText: "Xeyr",
       confirmButtonColor: "#3b82f6",
-    }).then((res) => {
-      if (res.isConfirmed) {
-        dispatch(logout());
+    }).then(async (res) => {
+      if (res.isConfirmed && (await signOut(dispatch))) {
         navigate("/auth");
       }
     });

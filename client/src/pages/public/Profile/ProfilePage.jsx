@@ -26,6 +26,7 @@ import { useSelector, useDispatch } from "react-redux";
 
 // Axios
 import API from "@/api/axios";
+import { signOut } from "@/api/session";
 
 // Toast
 import toast from "react-hot-toast";
@@ -76,13 +77,10 @@ export const ProfilePage = () => {
     }
 
     try {
-      const { data } = await API.put("/auth/profile", {
+      await API.put("/auth/profile", {
         currentPassword: passwordData.currentPassword,
         password: passwordData.newPassword,
       });
-
-      // Every older token stops working, so keep the new one.
-      dispatch(setUser(data));
 
       toast.success("Şifrəniz uğurla yeniləndi!");
       setPasswordData({
@@ -188,8 +186,8 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleLogout = () => {
-    dispatch(logout());
+  const handleLogout = async () => {
+    if (!(await signOut(dispatch))) return;
     dispatch(clearCart());
     toast.success("Hesabdan çıxış edildi");
     navigate("/auth");

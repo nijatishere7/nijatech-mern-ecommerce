@@ -1,18 +1,16 @@
-import { act, render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError } from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const user = { _id: "u1", name: "Aysel", email: "a@example.com", role: "user", token: "t1" };
+const user = { _id: "u1", name: "Aysel", email: "a@example.com", role: "user" };
 const laptop = { _id: "p1", title: "Laptop", price: 1000 };
 const mouse = { _id: "p2", title: "Mouse", price: 50 };
 
-const signIn = (account = user) => {
+const signIn = (account = user) =>
   localStorage.setItem("userInfo", JSON.stringify(account));
-  localStorage.setItem("token", account.token);
-};
 
 const load = async () => {
   vi.resetModules(); // same effect as a page reload
@@ -37,6 +35,16 @@ const axiosReply = (status, data = {}) => async (config) => {
   throw new AxiosError("failed", "ERR", config, null, response);
 };
 
+// What the API says about the login cookie, which the page can't see.
+const stubSession = (status) => {
+  const fetch = vi.fn(async (request) => {
+    const url = request.url ?? request;
+    return reply(url.endsWith("/auth/profile") ? status : 401);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+};
+
 const isSignedIn = (store) => store.getState().auth.isAuthenticated;
 
 beforeEach(() => toast.remove());
@@ -44,6 +52,7 @@ beforeEach(() => toast.remove());
 describe("a session the API no longer accepts", () => {
   it("ends when a page request gets 401", async () => {
     signIn();
+    stubSession(401);
     const { store, API } = await load();
     API.defaults.adapter = axiosReply(401);
 
@@ -56,7 +65,7 @@ describe("a session the API no longer accepts", () => {
   it("ends when a cached query gets 401", async () => {
     signIn();
     const { store, userApi } = await load();
-    vi.stubGlobal("fetch", vi.fn(async () => reply(401)));
+    stubSession(401);
 
     await store.dispatch(userApi.endpoints.getUsers.initiate());
 
@@ -65,6 +74,7 @@ describe("a session the API no longer accepts", () => {
 
   it("tells the shopper once, however many requests fail", async () => {
     signIn();
+    stubSession(401);
     const { API } = await load();
     API.defaults.adapter = axiosReply(401);
     render(<Toaster />);
@@ -76,6 +86,7 @@ describe("a session the API no longer accepts", () => {
 
   it("shows only that message when the page reports the error too", async () => {
     signIn();
+    stubSession(401);
     const { API } = await load();
     API.defaults.adapter = axiosReply(401, { message: "page error" });
     render(<Toaster />);
@@ -88,9 +99,9 @@ describe("a session the API no longer accepts", () => {
 
   it("ends here too after signing out in another tab", async () => {
     signIn();
+    stubSession(401);
     const { store, API } = await load();
     localStorage.removeItem("userInfo");
-    localStorage.removeItem("token");
     API.defaults.adapter = axiosReply(401);
 
     await expect(API.get("/orders/myorders")).rejects.toThrow();
@@ -108,20 +119,23 @@ describe("a session the API no longer accepts", () => {
     expect(isSignedIn(store)).toBe(true);
   });
 
-  it("stays open when the 401 answers a token that was replaced meanwhile", async () => {
+  // For example, a request that was under way while the password was changed.
+  it.each([
+    ["the login is still good", () => stubSession(200)],
+    ["the API can't be asked", () => {}],
+  ])("stays open after a 401 when %s", async (_case, prepare) => {
     signIn();
-    const { store, API, setUser } = await load();
-    API.defaults.adapter = async (config) => {
-      store.dispatch(setUser({ _id: "u1", token: "t2" }));
-      return axiosReply(401)(config);
-    };
+    prepare();
+    const { store, API } = await load();
+    API.defaults.adapter = axiosReply(401);
 
-    await expect(API.get("/orders")).rejects.toThrow();
+    await expect(API.get("/orders")).rejects.toThrow("failed");
 
     expect(isSignedIn(store)).toBe(true);
   });
 
   it("a wrong password at login shows no session message", async () => {
+    const fetch = stubSession(401);
     const { API } = await load();
     API.defaults.adapter = axiosReply(401);
     render(<Toaster />);
@@ -129,31 +143,35 @@ describe("a session the API no longer accepts", () => {
     await act(() => API.post("/auth/login", {}).catch(() => {}));
 
     expect(screen.queryByText(/Sessiyanız bitib/)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
 describe("requests", () => {
-  it("carry the current token in every API", async () => {
+  // The browser sends the login cookie only to the site's own address.
+  it("go to the site's own address and carry no token", async () => {
     signIn();
-    const { store, API, userApi, productApi } = await load();
+    const { store, API, userApi } = await load();
     const sent = [];
     vi.stubGlobal(
       "fetch",
       vi.fn(async (request) => {
-        sent.push(request.headers.get("authorization"));
+        sent.push([request.url, request.headers.get("authorization")]);
         return reply(200, []);
       }),
     );
     API.defaults.adapter = async (config) => {
-      sent.push(config.headers.Authorization);
+      sent.push([API.getUri(config), config.headers.get("Authorization") ?? null]);
       return axiosReply(200)(config);
     };
 
     await store.dispatch(userApi.endpoints.getUsers.initiate());
-    await store.dispatch(productApi.endpoints.getProducts.initiate());
-    await API.get("/x");
+    await API.get("/orders/myorders");
 
-    expect(sent).toEqual(["Bearer t1", "Bearer t1", "Bearer t1"]);
+    expect(sent).toEqual([
+      [`${location.origin}/api/users`, null],
+      [`${location.origin}/api/orders/myorders`, null],
+    ]);
   });
 });
 
@@ -182,22 +200,112 @@ describe("logout", () => {
   });
 });
 
+describe("sign-out buttons", () => {
+  const openPage = async (importPage, name) => {
+    const { store } = await load();
+    const Page = (await importPage())[name];
+    render(
+      <Provider store={store}>
+        <Toaster />
+        <MemoryRouter>
+          <Page />
+        </MemoryRouter>
+      </Provider>,
+    );
+    return store;
+  };
+
+  const pages = [
+    [
+      "profile",
+      async () => {
+        const store = await openPage(() => import("@/pages/public/Profile"), "ProfilePage");
+        fireEvent.click(screen.getByRole("button", { name: "Çıxış" }));
+        return store;
+      },
+    ],
+    [
+      "admin",
+      async () => {
+        const store = await openPage(
+          () => import("@/components/layouts/AdminLayout/Header/Header"),
+          "Header",
+        );
+        fireEvent.click(document.querySelector(".lucide-log-out").closest("button"));
+        fireEvent.click(await screen.findByText("Bəli"));
+        return store;
+      },
+    ],
+  ];
+
+  const stubLogout = (status) => {
+    const calls = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request, options) => {
+        const url = request.url ?? request;
+        if (!url.endsWith("/auth/logout")) return reply(200, []);
+        calls.push(options.method);
+        return reply(status);
+      }),
+    );
+    return calls;
+  };
+
+  it.each(pages)("%s: ends the session on the server too", async (_name, signOut) => {
+    signIn();
+    const calls = stubLogout(200);
+
+    const store = await signOut();
+
+    await waitFor(() => expect(isSignedIn(store)).toBe(false));
+    expect(calls).toEqual(["POST"]);
+  });
+
+  it.each(pages)("%s: stays signed in and says so when that fails", async (_name, signOut) => {
+    signIn();
+    stubLogout(500);
+
+    const store = await signOut();
+
+    expect(await screen.findByText("Çıxış alınmadı. Yenidən cəhd edin.")).toBeTruthy();
+    expect(isSignedIn(store)).toBe(true);
+  });
+});
+
+describe("a login from before the cookie", () => {
+  it("is removed, so no token stays where scripts can read it", async () => {
+    signIn({ ...user, token: "old-token" });
+    localStorage.setItem("token", "old-token");
+    localStorage.setItem("cart_u1", JSON.stringify([{ ...laptop, quantity: 1 }]));
+
+    const { store, setCredentials } = await load();
+
+    expect(isSignedIn(store)).toBe(false);
+    expect(JSON.stringify({ ...localStorage })).not.toContain("old-token");
+    store.dispatch(setCredentials({ user }));
+    const { loadUserCart } = await import("@/redux/slices/cartSlice");
+    store.dispatch(loadUserCart());
+    expect(store.getState().cart.items).toHaveLength(1);
+  });
+});
+
 describe("wishlist", () => {
   const ids = (store) => store.getState().wishlist.items.map((item) => item._id);
-  const other = { ...user, _id: "u2", token: "t9" };
+  const other = { ...user, _id: "u2" };
 
   it("is separate for each account", async () => {
     const { store, setCredentials, logout, toggleWishlist } = await load();
-    store.dispatch(setCredentials({ user, token: "t1" }));
+    store.dispatch(setCredentials({ user }));
     store.dispatch(toggleWishlist(laptop));
 
     store.dispatch(logout());
     expect(ids(store)).toEqual([]);
-    store.dispatch(setCredentials({ user: other, token: "t9" }));
+    store.dispatch(setCredentials({ user: other }));
     expect(ids(store)).toEqual([]);
 
     store.dispatch(logout());
-    store.dispatch(setCredentials({ user, token: "t1" }));
+    store.dispatch(setCredentials({ user }));
     expect(ids(store)).toEqual(["p1"]);
     expect(ids((await load()).store)).toEqual(["p1"]);
   });
@@ -208,7 +316,7 @@ describe("wishlist", () => {
     const { store, setCredentials } = await load();
     expect(ids(store)).toEqual(["p1", "p2"]);
 
-    store.dispatch(setCredentials({ user, token: "t1" }));
+    store.dispatch(setCredentials({ user }));
 
     expect(ids(store)).toEqual(["p1", "p2"]);
     expect(localStorage.getItem("wishlist")).toBeNull();
@@ -225,39 +333,5 @@ describe("wishlist", () => {
     expect(ids((await load()).store)).toEqual([]);
     signIn();
     expect(ids((await load()).store)).toEqual(["p1"]);
-  });
-});
-
-describe("profile page", () => {
-  it("keeps the shopper signed in here after a password change", async () => {
-    signIn();
-    const { store, API } = await load();
-    API.defaults.adapter = async (config) =>
-      axiosReply(200, config.method === "put" ? { ...user, token: "t2" } : [])(config);
-    const { ProfilePage } = await import("@/pages/public/Profile");
-    render(
-      <Provider store={store}>
-        <MemoryRouter
-          initialEntries={[{ pathname: "/profile", state: { activeTab: "settings" } }]}
-        >
-          <Routes>
-            <Route path="/profile" element={<ProfilePage />} />
-          </Routes>
-        </MemoryRouter>
-      </Provider>,
-    );
-    await waitFor(() =>
-      expect(document.querySelectorAll("input[type=password]")).toHaveLength(3),
-    );
-    const [current, next, confirm] = document.querySelectorAll("input[type=password]");
-    fireEvent.change(current, { target: { value: "old-password" } });
-    fireEvent.change(next, { target: { value: "new-password" } });
-    fireEvent.change(confirm, { target: { value: "new-password" } });
-
-    fireEvent.submit(current.closest("form"));
-
-    await waitFor(() =>
-      expect(JSON.parse(localStorage.getItem("userInfo")).token).toBe("t2"),
-    );
   });
 });

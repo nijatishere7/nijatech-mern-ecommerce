@@ -4,7 +4,7 @@ import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import {
   api,
-  bearer,
+  sessionOf,
   createAdmin,
   createProduct,
   createUser,
@@ -16,12 +16,12 @@ const line = (product, qty = 1) => ({ product: product.id, qty });
 const placeOrder = (user, orderItems, extra) =>
   api()
     .post("/api/orders")
-    .set(bearer(user))
+    .set(sessionOf(user))
     .send({ orderItems, shippingAddress: "Baku", phone: "+994500000000", ...extra });
 
 const stockOf = async (product) => (await Product.findById(product._id)).stock;
 
-const cancel = (user, orderId) => api().delete(`/api/orders/${orderId}`).set(bearer(user));
+const cancel = (user, orderId) => api().delete(`/api/orders/${orderId}`).set(sessionOf(user));
 
 describe("placing an order", () => {
   it("takes the ordered quantity from stock", async () => {
@@ -142,7 +142,7 @@ describe("cancelling an order", () => {
     const setStatus = async (status) =>
       api()
         .put(`/api/orders/${order._id}`)
-        .set(bearer(await createAdmin()))
+        .set(sessionOf(await createAdmin()))
         .send({ status });
 
     await setStatus("shipped");
@@ -177,7 +177,7 @@ describe("cancelling an order", () => {
 
 describe("setting stock as an admin", () => {
   it("saves, changes and clears the number", async () => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     const { body } = await api().post("/api/products").set(auth).send(productData({ stock: "4" }));
     expect(body.stock).toBe(4);
 
@@ -188,7 +188,7 @@ describe("setting stock as an admin", () => {
   });
 
   it.each([[-1], [1.5], ["many"]])("refuses %j", async (stock) => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     const product = await createProduct({ stock: 5 });
 
     const res = await api().put(`/api/products/${product.id}`).set(auth).send({ stock });

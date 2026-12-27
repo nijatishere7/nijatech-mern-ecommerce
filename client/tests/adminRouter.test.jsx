@@ -11,7 +11,6 @@ vi.mock("@/components/layouts/AdminLayout/AdminLayout", () => ({
 const openAdmin = async (user) => {
   if (user) {
     localStorage.setItem("userInfo", JSON.stringify(user));
-    localStorage.setItem("token", "t");
   }
   const { store } = await import("@/redux/store");
   const { AdminRouter } = await import("@/routes/AdminRouter");

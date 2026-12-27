@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import Order from "../models/order.model.js";
-import { api, bearer, createAdmin, createOrder, createProduct, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createOrder, createProduct, createUser } from "./helpers.js";
 
 describe("placing an order", () => {
   it("saves it for the signed-in user as processing", async () => {
@@ -10,7 +10,7 @@ describe("placing an order", () => {
 
     const res = await api()
       .post("/api/orders")
-      .set(bearer(user))
+      .set(sessionOf(user))
       .send({
         orderItems: [
           {
@@ -42,7 +42,7 @@ describe("placing an order", () => {
   it("rejects an empty cart", async () => {
     const user = await createUser();
 
-    const res = await api().post("/api/orders").set(bearer(user)).send({ orderItems: [] });
+    const res = await api().post("/api/orders").set(sessionOf(user)).send({ orderItems: [] });
 
     expect(res.status).toBe(400);
     expect(await Order.countDocuments()).toBe(0);
@@ -56,7 +56,7 @@ describe("order lists", () => {
     const newer = await createOrder(user, { createdAt: new Date("2026-02-01") });
     await createOrder(await createUser());
 
-    const res = await api().get("/api/orders/myorders").set(bearer(user));
+    const res = await api().get("/api/orders/myorders").set(sessionOf(user));
 
     expect(res.body.map((o) => o._id)).toEqual([newer.id, older.id]);
   });
@@ -66,7 +66,7 @@ describe("order lists", () => {
     await createOrder(user);
     await createOrder(await createUser());
 
-    const res = await api().get("/api/orders").set(bearer(await createAdmin()));
+    const res = await api().get("/api/orders").set(sessionOf(await createAdmin()));
 
     expect(res.body).toHaveLength(2);
     const order = res.body.find((o) => o.user._id === user.id);
@@ -80,10 +80,10 @@ describe("cancelling and status", () => {
     const user = await createUser();
     const order = await createOrder(user);
 
-    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+    const res = await api().delete(`/api/orders/${order.id}`).set(sessionOf(user));
 
     expect(res.status).toBe(200);
-    const { body } = await api().get("/api/orders/myorders").set(bearer(user));
+    const { body } = await api().get("/api/orders/myorders").set(sessionOf(user));
     expect(body).toHaveLength(1);
     expect(body[0]).toMatchObject({ _id: order.id, status: "cancelled" });
   });
@@ -93,7 +93,7 @@ describe("cancelling and status", () => {
 
     const res = await api()
       .delete(`/api/orders/${order.id}`)
-      .set(bearer(await createAdmin()));
+      .set(sessionOf(await createAdmin()));
 
     expect(res.status).toBe(200);
     expect((await Order.findById(order._id)).status).toBe("cancelled");
@@ -104,7 +104,7 @@ describe("cancelling and status", () => {
 
     const res = await api()
       .delete(`/api/orders/${order.id}`)
-      .set(bearer(await createUser()));
+      .set(sessionOf(await createUser()));
 
     expect(res.status).toBe(404);
     expect((await Order.findById(order._id))?.status).toBe("processing");
@@ -115,7 +115,7 @@ describe("cancelling and status", () => {
     const order = await createOrder(user);
     await Order.collection.updateOne({ _id: order._id }, { $unset: { phone: "" } });
 
-    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+    const res = await api().delete(`/api/orders/${order.id}`).set(sessionOf(user));
 
     expect(res.status).toBe(200);
     expect((await Order.findById(order._id)).status).toBe("cancelled");
@@ -125,7 +125,7 @@ describe("cancelling and status", () => {
     const user = await createUser();
     const order = await createOrder(user, { status: "delivered", isDelivered: true });
 
-    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+    const res = await api().delete(`/api/orders/${order.id}`).set(sessionOf(user));
 
     expect(res.status).toBe(400);
     expect((await Order.findById(order._id)).status).toBe("delivered");
@@ -136,7 +136,7 @@ describe("cancelling and status", () => {
 
     const res = await api()
       .put(`/api/orders/${order.id}`)
-      .set(bearer(await createAdmin()))
+      .set(sessionOf(await createAdmin()))
       .send({ status: "delivered" });
 
     expect(res.status).toBe(200);

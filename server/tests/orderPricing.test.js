@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import Order from "../models/order.model.js";
-import { api, bearer, createProduct, createUser } from "./helpers.js";
+import { api, sessionOf, createProduct, createUser } from "./helpers.js";
 
 const MISSING_ID = "64b000000000000000000009";
 
 const placeOrder = async (body) =>
   api()
     .post("/api/orders")
-    .set(bearer(await createUser()))
+    .set(sessionOf(await createUser()))
     .send({ shippingAddress: "Baku", phone: "+994500000000", ...body });
 
 // The same fields the checkout page sends for each cart line.
@@ -126,7 +126,7 @@ describe("the same order sent twice", () => {
   const send = (user, orderItems, key) =>
     api()
       .post("/api/orders")
-      .set(bearer(user))
+      .set(sessionOf(user))
       .send({
         orderItems,
         shippingAddress: "Baku",

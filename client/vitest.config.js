@@ -9,8 +9,6 @@ export default mergeConfig(
       environment: "jsdom",
       include: ["tests/**/*.test.{js,jsx}"],
       setupFiles: ["./tests/setup.js"],
-      // Never fall back to the deployed API in tests.
-      env: { VITE_API_URL: "http://api.test/api" },
     },
   }),
 );

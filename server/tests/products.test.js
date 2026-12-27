@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import Product from "../models/product.model.js";
-import { api, bearer, createAdmin, createProduct, productData } from "./helpers.js";
+import { api, sessionOf, createAdmin, createProduct, productData } from "./helpers.js";
 
 const MISSING_ID = "64b000000000000000000009";
 
@@ -35,7 +35,7 @@ describe("public catalog", () => {
 
 describe("admin product management", () => {
   it("creates, updates and deletes a product", async () => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
 
     const created = await api().post("/api/products").set(auth).send(productData());
     expect(created.status).toBe(201);
@@ -50,7 +50,7 @@ describe("admin product management", () => {
   });
 
   it("returns 404 when updating or deleting a missing product", async () => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     const url = `/api/products/${MISSING_ID}`;
 
     expect((await api().put(url).set(auth).send({ price: 1 })).status).toBe(404);

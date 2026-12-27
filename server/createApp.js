@@ -14,6 +14,7 @@ import orderRoutes from "./routes/order.route.js";
 import productRoutes from "./routes/product.route.js";
 
 // Middlewares
+import { refuseOtherSites } from "./middlewares/origin.middleware.js";
 import { errorHandler, notFound } from "./middlewares/error.middleware.js";
 
 // Builds the Express app without opening a port or a database connection,
@@ -30,6 +31,7 @@ export const createApp = () => {
       credentials: true,
     }),
   );
+  app.use(refuseOtherSites);
   app.use(express.json());
   app.use("/api/auth", authRoutes);
   app.use("/api/users", userRoutes);

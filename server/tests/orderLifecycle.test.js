@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import Order, { ORDER_STATUSES } from "../models/order.model.js";
-import { api, bearer, createAdmin, createOrder, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createOrder, createUser } from "./helpers.js";
 
 const ALLOWED = {
   processing: ["shipped", "delivered", "cancelled"],
@@ -17,7 +17,7 @@ const pairs = ORDER_STATUSES.flatMap((from) =>
 const setStatus = async (order, status) =>
   api()
     .put(`/api/orders/${order.id}`)
-    .set(bearer(await createAdmin()))
+    .set(sessionOf(await createAdmin()))
     .send({ status });
 
 describe("status changes", () => {
@@ -71,8 +71,8 @@ describe("status changes", () => {
       const order = await createOrder(user);
       const url = `/api/orders/${order.id}`;
       const results = await Promise.all([
-        api().delete(url).set(bearer(user)),
-        api().put(url).set(bearer(admin)).send({ status: "delivered" }),
+        api().delete(url).set(sessionOf(user)),
+        api().put(url).set(sessionOf(admin)).send({ status: "delivered" }),
       ]);
       expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
     }
@@ -84,7 +84,7 @@ describe("cancelling", () => {
     const user = await createUser();
     const order = await createOrder(user, { status: "shipped", isDelivered: true });
 
-    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+    const res = await api().delete(`/api/orders/${order.id}`).set(sessionOf(user));
 
     expect(res.status).toBe(200);
     expect(await Order.findById(order._id)).toMatchObject({
@@ -97,7 +97,7 @@ describe("cancelling", () => {
     const user = await createUser();
     const order = await createOrder(user, { status: "cancelled" });
 
-    const res = await api().delete(`/api/orders/${order.id}`).set(bearer(user));
+    const res = await api().delete(`/api/orders/${order.id}`).set(sessionOf(user));
 
     expect(res.status).toBe(200);
   });

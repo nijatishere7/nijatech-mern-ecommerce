@@ -1,4 +1,5 @@
 // Packages
+import crypto from "crypto";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 const MINUTE = 60 * 1000;
@@ -11,9 +12,25 @@ const createLimiter = (options) =>
     ...options,
   });
 
-// Cloudflare, in front of Render, sets CF-Connecting-IP itself. A visitor can
-// fake X-Forwarded-For, so that header is not used.
-const byIp = (req) => ipKeyGenerator(req.get("CF-Connecting-IP") || req.ip);
+const hash = (text) => crypto.createHash("sha256").update(text).digest();
+
+// The site adds this secret to every request it forwards (client/vercel.json).
+const isFromSite = (req) => {
+  const secret = process.env.API_PROXY_SECRET;
+  const sent = req.get("X-Proxy-Secret");
+  return Boolean(
+    secret && sent && crypto.timingSafeEqual(hash(sent), hash(secret)),
+  );
+};
+
+// Anyone can fake X-Forwarded-For, so it counts only on requests from the site,
+// where Vercel puts the visitor first. For all others Cloudflare, in front of
+// Render, sets CF-Connecting-IP itself.
+const byIp = (req) => {
+  const visitor =
+    isFromSite(req) && req.get("X-Forwarded-For")?.split(",")[0].trim();
+  return ipKeyGenerator(visitor || req.get("CF-Connecting-IP") || req.ip);
+};
 
 // Runs after validate(), so the email is always a string.
 const byEmail = (req) => req.body.email.trim().toLowerCase();

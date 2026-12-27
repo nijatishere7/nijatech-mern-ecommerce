@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
-import { api, bearer, createAdmin, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createUser } from "./helpers.js";
 
 const MESSAGE_ONLY = { message: expect.any(String) };
 
@@ -35,7 +35,7 @@ describe("bad requests", () => {
   ])("answers a malformed id with 400: %s %s", async (method, url) => {
     const res = await api()
       [method](url)
-      .set(bearer(await createAdmin()))
+      .set(sessionOf(await createAdmin()))
       .send({ status: "shipped" });
 
     expect(res.status).toBe(400);
@@ -45,7 +45,7 @@ describe("bad requests", () => {
   it("answers a file in the wrong form field with 400", async () => {
     const res = await api()
       .put("/api/auth/profile/avatar")
-      .set(bearer(await createUser()))
+      .set(sessionOf(await createUser()))
       .attach("wrong", Buffer.from("x"), "a.png");
 
     expect(res.status).toBe(400);
@@ -83,7 +83,7 @@ describe("server failures", () => {
     ["post", "/api/auth/login", User, "findOne"],
     ["post", "/api/auth/forgot-password", User, "findOne"],
   ])("hides details and logs them: %s %s", async (method, url, model, fn) => {
-    const auth = bearer(await createAdmin());
+    const auth = sessionOf(await createAdmin());
     vi.spyOn(model, fn).mockImplementation(() => {
       throw new Error("secret-host:27017 refused");
     });

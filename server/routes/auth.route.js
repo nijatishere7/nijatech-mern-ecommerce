@@ -7,6 +7,7 @@ import uploadCloud from "../config/cloudinary.js";
 // Controllers
 import {
   loginUser,
+  logoutUser,
   registerUser,
   updateAvatar,
   resetPassword,
@@ -53,6 +54,7 @@ router.post(
   validate(registerSchema),
   registerUser,
 );
+router.post("/logout", logoutUser);
 router.get("/profile", protect, getUserProfile);
 router.post(
   "/forgot-password",

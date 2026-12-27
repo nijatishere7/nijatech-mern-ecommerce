@@ -20,8 +20,7 @@ const json = (data) =>
   });
 
 const signIn = (user) => {
-  localStorage.setItem("userInfo", JSON.stringify({ ...user, token: "t" }));
-  localStorage.setItem("token", "t");
+  localStorage.setItem("userInfo", JSON.stringify(user));
 };
 
 const renderAt = async (path, element) => {
@@ -147,7 +146,7 @@ describe("profile page", () => {
     signIn({ ...admin, role: "admin" });
     const { default: API } = await import("@/api/axios");
     API.defaults.adapter = async (config) => ({
-      data: config.method === "put" ? { ...admin, name: "New Name", token: "t2" } : [],
+      data: config.method === "put" ? { ...admin, name: "New Name" } : [],
       status: 200,
       statusText: "OK",
       headers: {},
@@ -165,7 +164,6 @@ describe("profile page", () => {
     expect(store.getState().auth.user).toMatchObject({
       name: "New Name",
       role: "admin",
-      token: "t2",
     });
   });
 });

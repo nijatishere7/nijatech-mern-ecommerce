@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Order from "../models/order.model.js";
 import User from "../models/user.model.js";
-import { api, bearer, createAdmin, createOrder, createUser } from "./helpers.js";
+import { api, sessionOf, createAdmin, createOrder, createUser } from "./helpers.js";
 
 const PERSONAL = ["recipientName", "address", "phone", "checkoutKey"];
 const details = {
@@ -14,13 +14,13 @@ const details = {
 };
 
 const deletions = [
-  ["the customer", async (user) => api().delete("/api/auth/profile").set(bearer(user))],
+  ["the customer", async (user) => api().delete("/api/auth/profile").set(sessionOf(user))],
   [
     "an admin",
     async (user) =>
       api()
         .delete(`/api/users/${user.id}`)
-        .set(bearer(await createAdmin())),
+        .set(sessionOf(await createAdmin())),
   ],
 ];
 

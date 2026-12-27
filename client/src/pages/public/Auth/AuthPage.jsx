@@ -74,12 +74,7 @@ export const AuthPage = () => {
             },
       );
 
-      dispatch(
-        setCredentials({
-          user: data,
-          token: data.token,
-        }),
-      );
+      dispatch(setCredentials({ user: data }));
 
       dispatch(loadUserCart());
 
