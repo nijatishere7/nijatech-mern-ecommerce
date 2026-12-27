@@ -4,6 +4,9 @@ import { X, Package, User, MapPin, Phone } from "lucide-react";
 // Hooks
 import { useState, useEffect } from "react";
 
+// Toast
+import toast from "react-hot-toast";
+
 // Redux
 import { useUpdateStatusMutation } from "@/redux/services/orderApi";
 

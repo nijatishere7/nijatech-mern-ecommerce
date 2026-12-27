@@ -102,6 +102,17 @@ describe("profile", () => {
     expect(await User.findById(user._id)).toMatchObject(changes);
   });
 
+  it("returns the role after an update, so an admin stays an admin", async () => {
+    const admin = await createUser({ role: "admin" });
+
+    const res = await api()
+      .put("/api/auth/profile")
+      .set(bearer(admin))
+      .send({ name: "New Name", role: "user" });
+
+    expect(res.body).toMatchObject({ name: "New Name", role: "admin" });
+  });
+
   it("changes the password only with the correct current password", async () => {
     const user = await createUser();
     const change = (body) =>

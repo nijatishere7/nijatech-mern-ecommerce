@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { AdminLayout } from "@/components/layouts/AdminLayout/AdminLayout";
 
 // Pages
+import { NotFoundPage } from "@/pages/NotFound";
 import { Dashboard } from "@/pages/admin/Dashboard";
 import { UsersPage } from "@/pages/admin/Users/Users";
 import { OrdersPage } from "@/pages/admin/Orders/Orders";
@@ -33,6 +34,7 @@ export const AdminRouter = () => {
         <Route path="products" element={<ProductsPage />} />
         <Route path="help-center" element={<HelpCenterPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

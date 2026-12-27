@@ -61,7 +61,7 @@ export const ProductCard2 = ({ product }) => {
   };
 
   return (
-    <div className="group max-sm:w-90 max-sm:mx-auto bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-2">
+    <div className="group relative max-sm:w-90 max-sm:mx-auto bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-2">
       <button
         onClick={handleWishlist}
         className={`absolute top-4 right-4 z-20 p-2.5 rounded-full transition-all duration-300 ${

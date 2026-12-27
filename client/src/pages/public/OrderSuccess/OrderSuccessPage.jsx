@@ -135,12 +135,12 @@ export const OrderSuccessPage = () => {
 
         <p className="text-center mt-8 text-gray-400 text-sm">
           Sualınız var?{" "}
-          <Link
-            to="/contact"
+          <a
+            href="mailto:info@nijatech.az"
             className="text-blue-600 font-bold hover:underline"
           >
             Dəstək komandası
-          </Link>{" "}
+          </a>{" "}
           ilə əlaqə saxlayın.
         </p>
       </div>

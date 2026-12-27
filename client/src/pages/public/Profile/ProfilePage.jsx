@@ -37,7 +37,7 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 
 // React Router
-import { useNavigate, useLocation } from "react-router";
+import { Navigate, useNavigate, useLocation } from "react-router";
 
 // Components
 import { EditProfileModal } from ".";
@@ -198,8 +198,6 @@ export const ProfilePage = () => {
 
       dispatch(setUser(data));
 
-      localStorage.setItem("userInfo", JSON.stringify(data));
-
       setIsModalOpen(false);
       toast.success("Məlumatlarınız uğurla yeniləndi!");
     } catch (error) {
@@ -246,7 +244,7 @@ export const ProfilePage = () => {
     { id: "settings", name: "Tənzimləmələr", icon: Settings },
   ];
 
-  if (!user) return <div className="py-20 text-center">Yüklənir...</div>;
+  if (!user) return <Navigate to="/auth" replace />;
 
   return (
     <div className="bg-[#f8faff] py-12 md:py-20">

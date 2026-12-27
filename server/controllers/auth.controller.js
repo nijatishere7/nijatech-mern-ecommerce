@@ -173,6 +173,7 @@ export const updateUserProfile = async (req, res) => {
       _id: updatedUser._id,
       name: updatedUser.name,
       email: updatedUser.email,
+      role: updatedUser.role,
       phone: updatedUser.phone,
       address: updatedUser.address,
       avatar: user.avatar,
