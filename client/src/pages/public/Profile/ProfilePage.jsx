@@ -13,6 +13,7 @@ import {
   LogOut,
   MapPin,
   Trash2,
+  XCircle,
   Package,
   Settings,
   ShoppingBag,
@@ -113,7 +114,8 @@ export const ProfilePage = () => {
           toast.success("Hesabınız uğurla silindi.");
           navigate("/auth");
         } catch (error) {
-          console.error("Silmə xətası:", error.response);
+          // The full error object contains the login token.
+          console.error("Silmə xətası:", error.message);
           toast.error(
             error.response?.data?.message || "Hesab silinərkən xəta baş verdi",
           );
@@ -125,7 +127,7 @@ export const ProfilePage = () => {
   const handleCancelOrder = async (orderId) => {
     const result = await Swal.fire({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
-      text: "Sifariş bazadan tamamilə silinəcək!",
+      text: "Sifariş ləğv edilmiş kimi qeyd olunacaq.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#ef4444",
@@ -142,12 +144,16 @@ export const ProfilePage = () => {
     if (result.isConfirmed) {
       try {
         await API.delete(`/orders/${orderId}`);
-        setOrders(orders.filter((order) => order._id !== orderId));
+        setOrders(
+          orders.map((order) =>
+            order._id === orderId ? { ...order, status: "cancelled" } : order,
+          ),
+        );
         toast.success("Sifariş uğurla ləğv edildi");
       } catch (error) {
         toast.error(
           "Xəta baş verdi: " +
-            (error.response?.data?.message || "Sifariş silinmədi"),
+            (error.response?.data?.message || "Sifariş ləğv edilmədi"),
         );
       }
     }
@@ -189,7 +195,6 @@ export const ProfilePage = () => {
       const { data } = await API.put("/auth/profile", updatedData);
 
       dispatch(setUser(data));
-      console.log(data);
 
       localStorage.setItem("userInfo", JSON.stringify(data));
 
@@ -214,7 +219,7 @@ export const ProfilePage = () => {
         const { data } = await API.get("/orders/myorders");
         setOrders(data);
       } catch (error) {
-        console.error("Sifarişlər yüklənərkən xəta:", error);
+        console.error("Sifarişlər yüklənərkən xəta:", error.message);
       } finally {
         setLoadingOrders(false);
       }
@@ -517,6 +522,10 @@ export const ProfilePage = () => {
                           <span className="flex items-center gap-1.5 bg-green-50 text-green-600 px-4 py-2 rounded-full text-xs font-bold">
                             <CheckCircle2 size={14} /> Çatdırıldı
                           </span>
+                        ) : order.status === "cancelled" ? (
+                          <span className="flex items-center gap-1.5 bg-red-50 text-red-600 px-4 py-2 rounded-full text-xs font-bold">
+                            <XCircle size={14} /> Ləğv edilib
+                          </span>
                         ) : (
                           <span className="flex items-center gap-1.5 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
                             <Clock size={14} />{" "}
@@ -535,7 +544,7 @@ export const ProfilePage = () => {
                         </span>
                       </p>
 
-                      {order.status !== "delivered" && (
+                      {!["delivered", "cancelled"].includes(order.status) && (
                         <button
                           onClick={() => handleCancelOrder(order._id)}
                           className="flex items-center justify-center gap-2 bg-red-50 text-red-600 px-5 py-2.5 rounded-2xl text-xs font-bold hover:bg-red-100 transition-colors"
@@ -560,7 +569,9 @@ export const ProfilePage = () => {
                         Ümumi Məbləğ
                       </p>
                       <h3 className="text-lg tracking-wider font-bold">
-                        {orders.reduce((acc, curr) => acc + curr.totalPrice, 0)}{" "}
+                        {orders
+                          .filter((order) => order.status !== "cancelled")
+                          .reduce((acc, curr) => acc + curr.totalPrice, 0)}{" "}
                         <span className="text-xs font-medium text-slate-400">
                           AZN
                         </span>

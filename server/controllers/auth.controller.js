@@ -44,7 +44,7 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+password");
 
     if (user && (await user.comparePassword(password))) {
       res.json({
@@ -162,7 +162,7 @@ export const resetPassword = async (req, res) => {
 };
 
 export const updateUserProfile = async (req, res) => {
-  const user = await User.findById(req.user._id);
+  const user = await User.findById(req.user._id).select("+password");
 
   if (user) {
     if (req.body.password) {

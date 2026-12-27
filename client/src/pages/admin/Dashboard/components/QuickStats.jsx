@@ -59,12 +59,17 @@ export const QuickStats = () => {
   const { data: users, isLoading: usersLoading } = useGetUsersQuery();
 
   const dynamicStats = useMemo(() => {
-    const revenue =
-      orders?.reduce((acc, order) => acc + (order.totalPrice || 0), 0) || 0;
+    const activeOrders =
+      orders?.filter((order) => order.status !== "cancelled") || [];
+
+    const revenue = activeOrders.reduce(
+      (acc, order) => acc + (order.totalPrice || 0),
+      0,
+    );
 
     return {
       totalRevenue: revenue.toLocaleString("az-AZ") + " ₼",
-      orderCount: orders?.length || 0,
+      orderCount: activeOrders.length,
       userCount: users?.length || 0,
       productCount: products?.length || 0,
     };

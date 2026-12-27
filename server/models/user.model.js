@@ -6,13 +6,14 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
+    // select: false keeps secrets out of every query that doesn't ask for them.
+    password: { type: String, required: true, select: false },
     role: { type: String, default: "user", enum: ["user", "admin"] },
     phone: { type: String, default: "" },
     address: { type: String, default: "" },
     avatar: { type: String, default: "" },
-    resetPasswordToken: String,
-    resetPasswordExpires: Date,
+    resetPasswordToken: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false },
   },
   { timestamps: true },
 );
