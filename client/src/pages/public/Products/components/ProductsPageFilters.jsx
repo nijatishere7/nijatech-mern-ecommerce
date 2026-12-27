@@ -17,6 +17,12 @@ export const ProductsPageFilters = ({
   const [openCategory, setOpenCategory] = useState(null);
   const { data: products, isLoading, error } = useGetProductsQuery();
 
+  useEffect(() => {
+    if (selectedCategory) {
+      setOpenCategory(selectedCategory);
+    }
+  }, [selectedCategory]);
+
   if (isLoading) return <p>Loading...</p>;
   if (error) return <p>Error loading products</p>;
 
@@ -62,12 +68,6 @@ export const ProductsPageFilters = ({
 
     setSelectedBrands(updated);
   };
-
-  useEffect(() => {
-    if (selectedCategory) {
-      setOpenCategory(selectedCategory);
-    }
-  }, [selectedCategory]);
 
   return (
     <div

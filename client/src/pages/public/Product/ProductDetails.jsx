@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 // Redux
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "@/redux/slices/cartSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
@@ -35,6 +35,10 @@ export const ProductDetails = () => {
   const dispatch = useDispatch();
 
   const { data: product, isLoading, error } = useGetProductByIdQuery(id);
+
+  const isWishlisted = useSelector((state) =>
+    state.wishlist.items.some((item) => item._id === id),
+  );
 
   const [quantity, setQuantity] = useState(1);
 

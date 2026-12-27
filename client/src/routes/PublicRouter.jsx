@@ -6,6 +6,7 @@ import { MainLayout } from "@/components/layouts/MainLayout/MainLayout";
 
 // Pages
 import { FaqPage } from "@/pages/public/Faq";
+import { NotFoundPage } from "@/pages/NotFound";
 import { CartPage } from "@/pages/public/Cart";
 import { AuthPage } from "@/pages/public/Auth";
 import { BrandsPage } from "@/pages/public/Brands";
@@ -40,6 +41,7 @@ export const PublicRouter = () => {
         <Route path="/order-success" element={<OrderSuccessPage />} />
         <Route path="/delivery-payment" element={<DeliveryPayment />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );
