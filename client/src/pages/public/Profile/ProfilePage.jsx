@@ -8,16 +8,13 @@ import {
   Mail,
   Bell,
   Edit3,
-  Clock,
   Phone,
   LogOut,
   MapPin,
   Trash2,
-  XCircle,
   Package,
   Settings,
   ShoppingBag,
-  CheckCircle2,
   ChevronRight,
 } from "lucide-react";
 
@@ -39,8 +36,12 @@ import Swal from "sweetalert2";
 // React Router
 import { Navigate, useNavigate, useLocation } from "react-router";
 
+// Utils
+import { canCancelOrder } from "@/utils";
+
 // Components
 import { EditProfileModal } from ".";
+import { OrderStatusBadge } from "@/components/shared";
 
 export const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("profile");
@@ -517,24 +518,7 @@ export const ProfilePage = () => {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        {order.status === "delivered" ? (
-                          <span className="flex items-center gap-1.5 bg-green-50 text-green-600 px-4 py-2 rounded-full text-xs font-bold">
-                            <CheckCircle2 size={14} /> Çatdırıldı
-                          </span>
-                        ) : order.status === "cancelled" ? (
-                          <span className="flex items-center gap-1.5 bg-red-50 text-red-600 px-4 py-2 rounded-full text-xs font-bold">
-                            <XCircle size={14} /> Ləğv edilib
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1.5 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-xs font-bold">
-                            <Clock size={14} />{" "}
-                            {order.status === "processing"
-                              ? "Hazırlanır"
-                              : "Yoldadır"}
-                          </span>
-                        )}
-                      </div>
+                      <OrderStatusBadge status={order.status} />
                     </div>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <p className="text-sm text-gray-500 font-medium max-w-md">
@@ -544,7 +528,7 @@ export const ProfilePage = () => {
                         </span>
                       </p>
 
-                      {!["delivered", "cancelled"].includes(order.status) && (
+                      {canCancelOrder(order) && (
                         <button
                           onClick={() => handleCancelOrder(order._id)}
                           className="flex items-center justify-center gap-2 bg-red-50 text-red-600 px-5 py-2.5 rounded-2xl text-xs font-bold hover:bg-red-100 transition-colors"
@@ -738,8 +722,9 @@ export const ProfilePage = () => {
                   </h3>
                 </div>
                 <p className="text-red-600/70 text-sm font-medium mb-6 max-w-xl">
-                  Hesabınızı sildiyiniz təqdirdə bütün sifariş tarixçəniz və
-                  fərdi məlumatlarınız sistemdən həmişəlik silinəcək. Bu
+                  Hesabınızı sildikdə fərdi məlumatlarınız həmişəlik silinir. Bitmiş
+                  sifarişlər yalnız satış uçotu üçün, şəxsi məlumatlar olmadan
+                  saxlanılır. Tamamlanmamış sifarişiniz varsa, hesab silinmir. Bu
                   əməliyyat geri qaytarıla bilməz.
                 </p>
                 <button

@@ -87,6 +87,7 @@ stateDiagram-v2
   [*] --> processing: customer checks out
   processing --> shipped: admin
   shipped --> delivered: admin (sets isDelivered, deliveredAt)
+  processing --> delivered: admin
   processing --> cancelled: admin
   processing --> cancelled: customer
   shipped --> cancelled: customer or admin
@@ -98,9 +99,9 @@ stateDiagram-v2
 |---|---|---|---|
 | Place order | Signed-in user | `POST /api/orders` | Only product ids and quantities are trusted; the server sets name, image, price (`discountedPrice` or `price`), shipping (10 AZN, free over 500) and total. Empty cart, bad quantity or missing product → `400`; real total above the one the customer confirmed → `409`; status starts as `processing`. The checkout page sends a `checkoutKey`; a retry with the same key returns the stored order (`200`) instead of creating a second one |
 | My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
-| Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; refused once `isDelivered` is true; another customer's order → `404` |
+| Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; a delivered order → `400`; another customer's order → `404` |
 | All orders | Admin | `GET /api/orders` | Includes customer name, email, phone |
-| Change status | Admin | `PUT /api/orders/:id {status}` | `delivered` also sets `isDelivered` + `deliveredAt` |
+| Change status | Admin | `PUT /api/orders/:id {status}` | Only the steps in the diagram, otherwise `400`; `delivered` and `cancelled` are final. `delivered` also sets `isDelivered` + `deliveredAt` |
 
 Payment is on delivery only (cash or card). Checkout shows online card payment as disabled ("Tezliklə") because there is no payment gateway; the order stores no payment method and `isPaid` stays `false`.
 
@@ -117,6 +118,7 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 - `GET /api/users` lists all users.
 - `PUT /api/users/:id` toggles the role between `user` and `admin`.
 - `DELETE /api/users/:id` deletes a user; admin accounts cannot be deleted.
+- **Account deletion** (by the customer or an admin) is refused with `400` while an order is `processing` or `shipped`. Otherwise the user and the profile picture are deleted, and finished orders stay without name, address and phone.
 
 ### Dashboard
 Stats are computed in the browser from the admin order, product and user lists: total revenue (sum of `totalPrice`) and order count, both without cancelled orders, user count, plus sales and traffic charts (Recharts).

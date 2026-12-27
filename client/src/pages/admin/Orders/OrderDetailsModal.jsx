@@ -1,8 +1,8 @@
 // Icons
 import { X, Package, User, MapPin, Phone } from "lucide-react";
 
-// Hooks
-import { useState, useEffect } from "react";
+// Swal
+import Swal from "sweetalert2";
 
 // Toast
 import toast from "react-hot-toast";
@@ -10,25 +10,36 @@ import toast from "react-hot-toast";
 // Redux
 import { useUpdateStatusMutation } from "@/redux/services/orderApi";
 
+// Utils
+import { ORDER_STATUS_LABELS, getNextStatuses } from "@/utils";
+
+// Components
+import { OrderStatusBadge } from "@/components/shared";
+
 export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
 
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
 
-  const [currentStatus, setCurrentStatus] = useState(order?.status);
-
-  useEffect(() => {
-    if (order) {
-      setCurrentStatus(order.status);
-    }
-  }, [order]);
-  
   if (!isOpen || !order) return null;
 
+  const nextStatuses = getNextStatuses(order.status);
+
   const handleStatusChange = async (newStatus) => {
+    if (getNextStatuses(newStatus).length === 0) {
+      const result = await Swal.fire({
+        title: `Status "${ORDER_STATUS_LABELS[newStatus]}" olsun?`,
+        text: "Bu statusu sonra dəyişmək mümkün olmayacaq.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#135bec",
+        confirmButtonText: "Bəli",
+        cancelButtonText: "Xeyr",
+      });
+      if (!result.isConfirmed) return;
+    }
+
     try {
       await updateStatus({ id: order._id, status: newStatus }).unwrap();
-
-      setCurrentStatus(newStatus);
       toast.success("Status yeniləndi!");
     } catch (error) {
       toast.error(error?.data?.message || "Xəta baş verdi");
@@ -36,7 +47,7 @@ export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-300">
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in duration-300">
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
           <div>
@@ -65,7 +76,7 @@ export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
                 </span>
               </div>
               <p className="text-sm font-bold text-slate-800">
-                {order.user?.name}
+                {order.user?.name || "Silinmiş hesab"}
               </p>
               <p className="text-xs text-slate-500 mb-2">{order.user?.email}</p>
 
@@ -143,23 +154,22 @@ export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 Sifariş Statusu
               </span>
-              <select
-                value={currentStatus}
-                disabled={isUpdating}
-                onChange={(e) => handleStatusChange(e.target.value)}
-                className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border outline-none transition-all cursor-pointer ${
-                  currentStatus === "delivered"
-                    ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                    : currentStatus === "cancelled"
-                      ? "bg-red-50 text-red-600 border-red-200"
-                      : "bg-amber-50 text-amber-600 border-amber-200"
-                }`}
-              >
-                <option value="processing">Hazırlanır</option>
-                <option value="shipped">Yoldadır</option>
-                <option value="delivered">Çatdırıldı</option>
-                <option value="cancelled">Ləğv edilib</option>
-              </select>
+              {nextStatuses.length === 0 ? (
+                <OrderStatusBadge status={order.status} />
+              ) : (
+                <select
+                  value={order.status}
+                  disabled={isUpdating}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                  className="px-3 py-2 rounded-lg text-xs font-bold border outline-none transition-all cursor-pointer bg-blue-50 text-blue-700 border-blue-200"
+                >
+                  {[order.status, ...nextStatuses].map((status) => (
+                    <option key={status} value={status}>
+                      {ORDER_STATUS_LABELS[status] ?? status}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="text-right">
               <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">

@@ -8,6 +8,14 @@ export const ORDER_STATUSES = [
   "cancelled",
 ];
 
+// Keep in sync with client/src/utils/orderStatus.js.
+export const ORDER_TRANSITIONS = {
+  processing: ["shipped", "delivered", "cancelled"],
+  shipped: ["delivered", "cancelled"],
+  delivered: [],
+  cancelled: [],
+};
+
 const orderSchema = new mongoose.Schema(
   {
     user: {

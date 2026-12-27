@@ -1,10 +1,36 @@
 // Models
-import Order from "../models/order.model.js";
+import Order, {
+  ORDER_STATUSES,
+  ORDER_TRANSITIONS,
+} from "../models/order.model.js";
 import Product from "../models/product.model.js";
 
 // Keep in sync with client/src/utils/cart.js.
 const FREE_SHIPPING_OVER = 500;
 const SHIPPING_FEE = 10;
+
+// Checks and changes the status in one database step, so a cancel and a
+// delivery at the same moment can't both succeed. Returns null if refused.
+const moveOrder = (id, status) => {
+  const isDelivered = status === "delivered";
+
+  return Order.findOneAndUpdate(
+    {
+      _id: id,
+      status: {
+        // $nin, so an old order with an unknown status can still move on.
+        $nin: ORDER_STATUSES.filter(
+          (from) => !ORDER_TRANSITIONS[from].includes(status),
+        ),
+      },
+    },
+    {
+      $set: { status, isDelivered, ...(isDelivered && { deliveredAt: new Date() }) },
+      ...(!isDelivered && { $unset: { deliveredAt: "" } }),
+    },
+    { returnDocument: "after" },
+  );
+};
 
 const roundPrice = (amount) => Math.round(amount * 100) / 100;
 
@@ -94,14 +120,15 @@ export const deleteOrder = async (req, res) => {
 
   // Other customers get the same answer as for an order that doesn't exist.
   if (order && canCancel) {
-    if (order.isDelivered) {
+    if (
+      order.status !== "cancelled" &&
+      !(await moveOrder(order._id, "cancelled"))
+    ) {
       return res
         .status(400)
-        .json({ message: "Çatdırılmış sifarişi ləğv etmək olmaz." });
+        .json({ message: "Bu statusda olan sifarişi ləğv etmək olmaz." });
     }
 
-    // updateOne skips validation, so old incomplete orders can be cancelled.
-    await order.updateOne({ status: "cancelled" });
     res.json({ message: "Sifariş uğurla ləğv edildi" });
   } else {
     res.status(404).json({ message: "Sifariş tapılmadı" });
@@ -119,15 +146,16 @@ export const updateOrderStatus = async (req, res) => {
   const order = await Order.findById(req.params.id);
 
   if (order) {
-    order.status = req.body.status;
+    const { status } = req.body;
+    const updatedOrder =
+      order.status === status ? order : await moveOrder(order._id, status);
 
-    if (req.body.status === "delivered") {
-      order.isDelivered = true;
-      order.deliveredAt = Date.now();
+    if (!updatedOrder) {
+      return res
+        .status(400)
+        .json({ message: "Sifarişin statusunu belə dəyişmək olmaz." });
     }
 
-    // Old orders may break newer rules, so check only what changed.
-    const updatedOrder = await order.save({ validateModifiedOnly: true });
     res.json(updatedOrder);
   } else {
     res.status(404).json({ message: "Sifariş tapılmadı" });

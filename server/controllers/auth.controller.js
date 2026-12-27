@@ -10,6 +10,9 @@ import { getFrontendUrl } from "../config/env.js";
 // Models
 import User from "../models/user.model.js";
 
+// Controllers
+import { removeAccount } from "./user.controller.js";
+
 const RESET_REQUESTED =
   "Bu email qeydiyyatdadırsa, bərpa linki göndərildi";
 
@@ -187,7 +190,12 @@ export const updateUserProfile = async (req, res) => {
 export const deleteUserAccount = async (req, res) => {
   const user = await User.findById(req.user._id);
   if (user) {
-    await User.deleteOne({ _id: user._id });
+    if (!(await removeAccount(user))) {
+      return res.status(400).json({
+        message:
+          "Tamamlanmamış sifarişiniz var. Çatdırılmasını gözləyin və ya sifarişi ləğv edin.",
+      });
+    }
     res.json({ message: "Hesab uğurla silindi" });
   } else {
     res.status(404).json({ message: "İstifadəçi tapılmadı" });
