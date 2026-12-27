@@ -74,7 +74,7 @@ stateDiagram-v2
 
 | Step | Who | Endpoint | Rule |
 |---|---|---|---|
-| Place order | Signed-in user | `POST /api/orders` | Empty cart → `400`; status starts as `processing` |
+| Place order | Signed-in user | `POST /api/orders` | Only product ids and quantities are trusted; the server sets name, image, price (`discountedPrice` or `price`), shipping (10 AZN, free over 500) and total. Empty cart, bad quantity or missing product → `400`; real total above the one the customer confirmed → `409`; status starts as `processing` |
 | My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
 | Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; refused once `isDelivered` is true; another customer's order → `404` |
 | All orders | Admin | `GET /api/orders` | Includes customer name, email, phone |
