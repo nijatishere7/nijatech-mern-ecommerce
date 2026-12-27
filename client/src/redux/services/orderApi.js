@@ -7,6 +7,10 @@ export const orderApi = baseApi.injectEndpoints({
       query: () => "/orders",
       providesTags: ["Order"],
     }),
+    searchOrders: builder.query({
+      query: (params) => ({ url: "/orders/search", params }),
+      providesTags: ["Order"],
+    }),
     updateStatus: builder.mutation({
       query: ({ id, status }) => ({
         url: `/orders/${id}`,
@@ -27,6 +31,7 @@ export const orderApi = baseApi.injectEndpoints({
 
 export const {
   useGetOrdersQuery,
+  useSearchOrdersQuery,
   useUpdateStatusMutation,
   useDeleteOrderMutation,
 } = orderApi;

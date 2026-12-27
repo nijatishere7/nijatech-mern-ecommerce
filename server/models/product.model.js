@@ -1,6 +1,9 @@
 // Packages
 import mongoose from "mongoose";
 
+// Ignores upper and lower case. A query uses the index only with this collation.
+export const CATALOG_COLLATION = { locale: "en", strength: 2 };
+
 const productSchema = new mongoose.Schema(
   {
     title: {
@@ -80,6 +83,11 @@ const productSchema = new mongoose.Schema(
     },
   },
   { timestamps: true },
+);
+
+productSchema.index(
+  { category: 1, brand: 1 },
+  { collation: CATALOG_COLLATION },
 );
 
 export default mongoose.model("Product", productSchema);

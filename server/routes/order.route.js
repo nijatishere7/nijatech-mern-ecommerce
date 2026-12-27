@@ -7,6 +7,7 @@ import {
   getMyOrders,
   deleteOrder,
   getAllOrders,
+  searchOrders,
   updateOrderStatus,
 } from "../controllers/order.controller.js";
 
@@ -28,6 +29,7 @@ router
   .get(protect, isAdmin, getAllOrders);
 
 router.get("/myorders", protect, getMyOrders);
+router.get("/search", protect, isAdmin, searchOrders);
 
 router
   .route("/:id")

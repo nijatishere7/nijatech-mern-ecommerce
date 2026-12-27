@@ -1,8 +1,24 @@
 // Packages
 import mongoose from "mongoose";
 
+// Configs
+import { containsText, getPaging } from "../config/list.js";
+
 // Models
-import Product from "../models/product.model.js";
+import Product, { CATALOG_COLLATION } from "../models/product.model.js";
+
+// Schemas
+import { productListSchema } from "../schemas/list.schema.js";
+
+const PAGE_SIZE = 12;
+
+// The _id settles ties, so no product is repeated or missed between pages.
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  "price-low": { paidPrice: 1, _id: -1 },
+  "price-high": { paidPrice: -1, _id: -1 },
+  rating: { rating: -1, _id: -1 },
+};
 
 const PRODUCT_FIELDS = [
   "title",
@@ -49,9 +65,61 @@ export const getProductById = async (req, res) => {
 };
 
 export const getProducts = async (req, res) => {
-  const products = await Product.find();
+  const products = await Product.find().lean();
 
   res.json(products);
+};
+
+export const searchProducts = async (req, res) => {
+  const { page, search, category, brand, discount, sort } =
+    productListSchema.parse(req.query);
+
+  const filter = {};
+  if (category) filter.category = category;
+  if (brand.length > 0) filter.brand = { $in: brand };
+  if (discount) filter.discountedPrice = { $gt: 0 };
+  if (search) {
+    const text = containsText(search);
+    filter.$or = [{ title: text }, { brand: text }, { category: text }];
+  }
+
+  const { skip, ...paging } = getPaging(
+    await Product.countDocuments(filter).collation(CATALOG_COLLATION),
+    page,
+    PAGE_SIZE,
+  );
+
+  const products = await Product.aggregate([
+    { $match: filter },
+    {
+      $set: {
+        paidPrice: {
+          $cond: [{ $gt: ["$discountedPrice", 0] }, "$discountedPrice", "$price"],
+        },
+      },
+    },
+    { $sort: SORTS[sort] },
+    { $skip: skip },
+    { $limit: PAGE_SIZE },
+    { $unset: "paidPrice" },
+  ]).collation(CATALOG_COLLATION);
+
+  res.json({ products, ...paging });
+};
+
+export const getBrands = async (req, res) => {
+  const groups = await Product.aggregate([
+    { $group: { _id: "$category", brands: { $addToSet: "$brand" } } },
+  ]);
+
+  res.json(
+    Object.fromEntries(
+      groups.map(({ _id, brands }) => [
+        _id,
+        brands.sort((a, b) => a.localeCompare(b)),
+      ]),
+    ),
+  );
 };
 
 export const createProduct = async (req, res) => {

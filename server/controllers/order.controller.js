@@ -7,6 +7,15 @@ import Order, {
   ORDER_TRANSITIONS,
 } from "../models/order.model.js";
 import Product from "../models/product.model.js";
+import User from "../models/user.model.js";
+
+// Configs
+import { containsText, getPaging, toCounts } from "../config/list.js";
+
+// Schemas
+import { orderListSchema } from "../schemas/list.schema.js";
+
+const PAGE_SIZE = 20;
 
 // Keep in sync with client/src/utils/cart.js.
 const FREE_SHIPPING_OVER = 500;
@@ -163,9 +172,9 @@ export const createOrder = async (req, res) => {
 };
 
 export const getMyOrders = async (req, res) => {
-  const orders = await Order.find({ user: req.user._id }).sort({
-    createdAt: -1,
-  });
+  const orders = await Order.find({ user: req.user._id })
+    .sort({ createdAt: -1 })
+    .lean();
   res.json(orders);
 };
 
@@ -194,8 +203,41 @@ export const deleteOrder = async (req, res) => {
 export const getAllOrders = async (req, res) => {
   const orders = await Order.find({})
     .populate("user", "id name email phone")
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .lean();
   res.json(orders);
+};
+
+export const searchOrders = async (req, res) => {
+  const { page, search, status, days } = orderListSchema.parse(req.query);
+
+  const filter = {};
+  if (status) filter.status = status;
+  if (days) {
+    filter.createdAt = { $gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) };
+  }
+  if (search) {
+    const text = containsText(search);
+    filter.$or = [
+      { user: { $in: await User.distinct("_id", { name: text }) } },
+      { $expr: { $regexMatch: { input: { $toString: "$_id" }, regex: text } } },
+    ];
+  }
+
+  const [total, groups] = await Promise.all([
+    Order.countDocuments(filter),
+    Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+  ]);
+  const { skip, ...paging } = getPaging(total, page, PAGE_SIZE);
+
+  const orders = await Order.find(filter)
+    .populate("user", "id name email phone")
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(PAGE_SIZE)
+    .lean();
+
+  res.json({ orders, ...paging, counts: toCounts(ORDER_STATUSES, groups) });
 };
 
 export const updateOrderStatus = async (req, res) => {

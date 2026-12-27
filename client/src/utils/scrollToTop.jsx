@@ -5,11 +5,12 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 
 export const ScrollToTop = () => {
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
+  const keepScroll = state?.keepScroll;
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname, search]); 
+    if (!keepScroll) window.scrollTo(0, 0);
+  }, [pathname, search, keepScroll]);
 
   return null;
 };

@@ -6,9 +6,11 @@ const ID = "64b000000000000000000009";
 
 const adminRoutes = [
   ["get", "/api/users"],
+  ["get", "/api/users/search"],
   ["put", `/api/users/${ID}`],
   ["delete", `/api/users/${ID}`],
   ["get", "/api/orders"],
+  ["get", "/api/orders/search"],
   ["put", `/api/orders/${ID}`],
   ["post", "/api/products"],
   ["put", `/api/products/${ID}`],

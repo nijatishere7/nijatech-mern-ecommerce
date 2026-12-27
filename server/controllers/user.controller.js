@@ -1,9 +1,15 @@
 // Config
 import { deleteImage } from "../config/cloudinary.js";
+import { containsText, getPaging, toCounts } from "../config/list.js";
 
 // Models
 import Order, { ORDER_TRANSITIONS } from "../models/order.model.js";
 import User from "../models/user.model.js";
+
+// Schemas
+import { userListSchema } from "../schemas/list.schema.js";
+
+const PAGE_SIZE = 20;
 
 const FINAL_STATUSES = Object.keys(ORDER_TRANSITIONS).filter(
   (status) => ORDER_TRANSITIONS[status].length === 0,
@@ -25,8 +31,33 @@ export const removeAccount = async (user) => {
 };
 
 export const getUsers = async (req, res) => {
-  const users = await User.find({});
+  const users = await User.find({}).lean();
   res.json(users);
+};
+
+export const searchUsers = async (req, res) => {
+  const { page, search, role } = userListSchema.parse(req.query);
+
+  const filter = {};
+  if (role) filter.role = role;
+  if (search) {
+    const text = containsText(search);
+    filter.$or = [{ name: text }, { email: text }];
+  }
+
+  const [total, groups] = await Promise.all([
+    User.countDocuments(filter),
+    User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+  ]);
+  const { skip, ...paging } = getPaging(total, page, PAGE_SIZE);
+
+  const users = await User.find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(PAGE_SIZE)
+    .lean();
+
+  res.json({ users, ...paging, counts: toCounts(["user", "admin"], groups) });
 };
 
 export const deleteUser = async (req, res) => {

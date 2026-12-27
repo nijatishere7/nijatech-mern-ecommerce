@@ -1,9 +1,10 @@
 // Hooks
-import { useState, useMemo } from "react";
+import { useState } from "react";
+import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
 import {
-  useGetOrdersQuery,
+  useSearchOrdersQuery,
   useDeleteOrderMutation,
 } from "@/redux/services/orderApi";
 
@@ -30,59 +31,25 @@ import toast from "react-hot-toast";
 import { ORDER_STATUS_LABELS, canCancelOrder } from "@/utils";
 
 // Components
-import { OrderStatusBadge } from "@/components/shared";
+import { OrderStatusBadge, Pagination } from "@/components/shared";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
 export const OrdersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
-  const { data: orders, isLoading, refetch } = useGetOrdersQuery();
+  const { filters, setFilter, setSearch, setPage } = useListFilters({
+    days: "30",
+  });
+
+  const { data, isLoading } = useSearchOrdersQuery(filters);
+
+  const orders = data?.orders ?? [];
+
+  const counts = data?.counts ?? {};
 
   const [deleteOrder] = useDeleteOrderMutation();
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [statusFilter, setStatusFilter] = useState("Bütün Statuslar");
-
-  const [dateRange, setDateRange] = useState("30");
-
-  const stats = useMemo(() => {
-    if (!orders) return { new: 0, processing: 0, shipping: 0, completed: 0 };
-    return {
-      new: orders.filter((o) => o.status === "processing").length,
-      processing: orders.filter((o) => o.status === "processing").length,
-      shipping: orders.filter((o) => o.status === "shipped").length,
-      completed: orders.filter((o) => o.status === "delivered").length,
-    };
-  }, [orders]);
-
-  const filteredOrders = useMemo(() => {
-    if (!orders) return [];
-
-    return orders.filter((order) => {
-      const orderDate = new Date(order.createdAt);
-
-      const now = new Date();
-
-      const diffDays = (now - orderDate) / (1000 * 60 * 60 * 24);
-
-      const matchesSearch =
-        order._id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.user?.name?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesStatus =
-        statusFilter === "Bütün Statuslar" ||
-        (statusFilter === "Ödənilib"
-          ? order.isPaid
-          : order.status === statusFilter);
-
-      const matchesDate = diffDays <= parseInt(dateRange);
-
-      return matchesSearch && matchesStatus && matchesDate;
-    });
-  }, [orders, searchTerm, statusFilter, dateRange]);
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
@@ -127,28 +94,28 @@ export const OrdersPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <OrderStatCard
           title="Yeni Sifariş"
-          value={stats.new}
+          value={counts.processing ?? 0}
           icon={<Clock size={22} />}
           color="text-blue-600"
           bg="bg-blue-50"
         />
         <OrderStatCard
           title="Hazırlanır"
-          value={stats.processing}
+          value={counts.processing ?? 0}
           icon={<Package size={22} />}
           color="text-amber-600"
           bg="bg-amber-50"
         />
         <OrderStatCard
           title="Yoldadır"
-          value={stats.shipping}
+          value={counts.shipped ?? 0}
           icon={<Truck size={22} />}
           color="text-purple-600"
           bg="bg-purple-50"
         />
         <OrderStatCard
           title="Çatdırıldı"
-          value={stats.completed}
+          value={counts.delivered ?? 0}
           icon={<CheckCircle2 size={22} />}
           color="text-emerald-600"
           bg="bg-emerald-50"
@@ -166,15 +133,15 @@ export const OrdersPage = () => {
               type="text"
               placeholder="Sifariş ID və ya Müştəri adı..."
               className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-100 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#135bec]/10 transition-all"
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select
               className="bg-slate-50 border border-slate-100 rounded-lg text-xs font-bold px-3 py-2 outline-none text-slate-600 cursor-pointer"
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => setFilter("status", e.target.value)}
             >
-              <option value="Bütün Statuslar">Bütün Statuslar</option>
+              <option value="">Bütün Statuslar</option>
               {Object.entries(ORDER_STATUS_LABELS).map(([status, label]) => (
                 <option key={status} value={status}>
                   {label}
@@ -186,8 +153,8 @@ export const OrdersPage = () => {
               <Calendar size={14} className="text-slate-400 ml-2" />
               <select
                 className="bg-transparent text-xs font-bold px-2 py-2 outline-none text-slate-600 cursor-pointer"
-                value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
+                value={filters.days}
+                onChange={(e) => setFilter("days", e.target.value)}
               >
                 <option value="7">Son 7 gün</option>
                 <option value="30">Son 30 gün</option>
@@ -221,7 +188,7 @@ export const OrdersPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 text-slate-700">
-              {filteredOrders.map((order) => (
+              {orders.map((order) => (
                 <tr
                   key={order._id}
                   className="hover:bg-slate-50/50 transition-colors group"
@@ -249,7 +216,7 @@ export const OrdersPage = () => {
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => {
-                          setSelectedOrderId(order._id);
+                          setSelectedOrder(order);
                           setIsModalOpen(true);
                         }}
                         className="p-2 text-slate-400 hover:text-[#135bec] hover:bg-blue-50 rounded-lg transition-all"
@@ -272,7 +239,7 @@ export const OrdersPage = () => {
           </table>
         </div>
       </div>
-      {filteredOrders.length === 0 && !isLoading && (
+      {orders.length === 0 && (
         <div className="py-20 text-center">
           <Package className="mx-auto text-slate-200 mb-4" size={64} />
           <p className="text-slate-500 text-lg font-medium">
@@ -280,11 +247,18 @@ export const OrdersPage = () => {
           </p>
         </div>
       )}
+      <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
       <OrderDetailsModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        order={orders?.find((order) => order._id === selectedOrderId)}
-        onOrderUpdate={refetch}
+        // A changed order can leave the filtered list while it is still open.
+        order={
+          orders.find((order) => order._id === selectedOrder?._id) ??
+          selectedOrder
+        }
+        onOrderUpdate={({ status }) =>
+          setSelectedOrder((order) => ({ ...order, status }))
+        }
       />
     </div>
   );

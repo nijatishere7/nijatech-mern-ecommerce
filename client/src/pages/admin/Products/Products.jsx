@@ -1,9 +1,11 @@
 // Hooks
-import { useState, useMemo } from "react";
+import { useState } from "react";
+import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
 import {
-  useGetProductsQuery,
+  useGetBrandsQuery,
+  useSearchProductsQuery,
   useDeleteProductMutation,
   useGetCategoryCountsQuery,
 } from "@/redux/services/productApi";
@@ -29,38 +31,24 @@ import {
 
 // Components
 import { ProductModal } from "./ProductModal";
+import { Pagination } from "@/components/shared";
 
 export const ProductsPage = () => {
-  const { data: products, isLoading } = useGetProductsQuery(undefined, {
+  const { filters, setFilter, setSearch, setPage } = useListFilters();
+
+  const { data, isLoading } = useSearchProductsQuery(filters, {
     refetchOnMountOrArgChange: true,
   });
 
-  const { data: counts } = useGetCategoryCountsQuery();
+  const { data: brands = {} } = useGetBrandsQuery();
+
+  const { data: counts = {} } = useGetCategoryCountsQuery();
 
   const [deleteProduct] = useDeleteProductMutation();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [selectedCategory, setSelectedCategory] = useState("Bütün");
-
-  const filteredProducts = useMemo(() => {
-    return products?.filter((product) => {
-      const searchLower = searchTerm.toLowerCase();
-      const matchesSearch =
-        product.title.toLowerCase().includes(searchLower) ||
-        product.brand.toLowerCase().includes(searchLower) ||
-        product.category.toLowerCase().includes(searchLower);
-
-      const matchesCategory =
-        selectedCategory === "Bütün" || product.category === selectedCategory;
-
-      return matchesSearch && matchesCategory;
-    });
-  }, [products, searchTerm, selectedCategory]);
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
@@ -120,19 +108,19 @@ export const ProductsPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Toplam Məhsul"
-          value={products?.length || 0}
+          value={Object.values(counts).reduce((sum, count) => sum + count, 0)}
           icon={<Box />}
           color="bg-blue-50 text-blue-600"
         />
         <StatCard
           title="Kateqoriyalar"
-          value={Object.keys(counts || {}).length}
+          value={Object.keys(counts).length}
           icon={<LayoutGrid />}
           color="bg-emerald-50 text-emerald-600"
         />
         <StatCard
           title="Brendlər"
-          value={[...new Set(products?.map((p) => p.brand))].length}
+          value={new Set(Object.values(brands).flat()).size}
           icon={<Gem />}
           color="bg-amber-50 text-amber-600"
         />
@@ -148,17 +136,17 @@ export const ProductsPage = () => {
             type="text"
             placeholder="Məhsul adı, brend və ya ID ilə axtar..."
             className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600/10 transition-all"
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
             className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none font-bold text-slate-600 text-sm cursor-pointer hover:bg-slate-100 transition-colors"
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => setFilter("category", e.target.value)}
           >
-            <option value="Bütün">Bütün Kateqoriyalar</option>
-            {Object.keys(counts || {}).map((cat) => (
+            <option value="">Bütün Kateqoriyalar</option>
+            {Object.keys(counts).map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
               </option>
@@ -188,7 +176,7 @@ export const ProductsPage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50 text-sm">
-            {filteredProducts?.map((product) => (
+            {data?.products.map((product) => (
               <tr
                 key={product._id}
                 className="hover:bg-slate-50/50 transition-colors"
@@ -270,6 +258,7 @@ export const ProductsPage = () => {
           </tbody>
         </table>
       </div>
+      <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
       <ProductModal
         isOpen={isModalOpen}
         onClose={() => {

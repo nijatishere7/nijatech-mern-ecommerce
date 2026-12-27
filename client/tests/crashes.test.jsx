@@ -109,8 +109,8 @@ describe("admin order window", () => {
 });
 
 describe("product filters", () => {
-  it("open once the products have loaded", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => json([product])));
+  it("open once the brands have loaded", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ Laptops: ["Acer"] })));
     const { ProductsPageFilters } = await import("@/pages/public/Products/components");
     await renderAt(
       "/",
@@ -123,7 +123,7 @@ describe("product filters", () => {
     );
 
     expect(await screen.findByText("Filtrlər")).toBeTruthy();
-    expect(screen.getByText("Acer")).toBeTruthy();
+    expect(await screen.findByText("Acer")).toBeTruthy();
   });
 });
 
