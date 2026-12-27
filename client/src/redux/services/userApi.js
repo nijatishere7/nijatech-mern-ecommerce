@@ -1,25 +1,7 @@
 // RTK Query
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { API_URL } from "../../api/config";
+import { baseApi } from "./baseApi";
 
-export const userApi = createApi({
-  reducerPath: "userApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_URL,
-    prepareHeaders: (headers, { getState }) => {
-      const token = getState().auth.userInfo?.token;
-      const backupToken = JSON.parse(localStorage.getItem("userInfo"))?.token;
-      const finalToken = token || backupToken;
-      if (finalToken) {
-        headers.set("authorization", `Bearer ${finalToken}`);
-      } else {
-        console.error("Token tapılmadı! İstifadəçi daxil olmayıb.");
-      }
-
-      return headers;
-    },
-  }),
-  tagTypes: ["User"],
+export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getUsers: builder.query({
       query: () => "/users",

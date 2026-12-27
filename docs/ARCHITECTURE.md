@@ -37,7 +37,7 @@ sequenceDiagram
   U->>A: POST /api/auth/login {email, password}
   A->>D: find user by email
   A->>A: bcrypt.compare(password, hash)
-  A-->>U: user profile + JWT (HS256, 30 days)
+  A-->>U: user profile + JWT (HS256, 7 days)
   U->>U: save userInfo in localStorage
   U->>A: GET /api/orders/myorders<br/>Authorization: Bearer <jwt>
   A->>A: protect: jwt.verify → load user (no password)
@@ -45,10 +45,12 @@ sequenceDiagram
 ```
 
 - **Register** (`POST /api/auth/register`): rejects a duplicate email; the `pre("save")` hook hashes the password with bcrypt (10 salt rounds); the response includes a token, so the user is signed in at once.
-- **`protect`** reads `Authorization: Bearer <token>`, verifies it with `JWT_SECRET` and attaches `req.user`. A missing or bad token returns `401`.
+- **`protect`** reads `Authorization: Bearer <token>`, verifies it with `JWT_SECRET` and attaches `req.user`. A missing, expired or bad token, or one from before the last password change, returns `401`.
 - **`isAdmin`** runs after `protect` and returns `403` unless `req.user.role === "admin"`.
 - **Client guard**: `AdminRouter` redirects anyone who is not signed in as an admin away from `/admin/*`. The API checks again, so hiding the UI is not the only protection.
-- **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response carries a fresh token.
+- **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response carries a fresh token. A wrong current password returns `400`, because `401` always means the session has ended.
+- **Ending sessions**: each user has a `tokenVersion`, which is also written into the token. Changing or resetting the password raises it, so every older token stops working. The browser that changed the password keeps working with the fresh token. Tokens and accounts from before this rule count as version 0.
+- **Client session**: `api/session.js` holds the rule for both request paths, `api/axios.js` (page requests) and `redux/services/baseApi.js` (cached queries). A `401` for the current token signs the user out with a message. Logout also clears the cached API data. The cart and wishlist are stored per user and come back at the next login; what a guest picked is added at login.
 
 ### Password reset
 

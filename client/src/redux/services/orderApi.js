@@ -1,25 +1,7 @@
 // RTK Query
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { API_URL } from "../../api/config";
+import { baseApi } from "./baseApi";
 
-export const orderApi = createApi({
-  reducerPath: "orderApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_URL,
-    prepareHeaders: (headers, { getState }) => {
-      const token = getState().auth.userInfo?.token;
-
-      const backupToken = JSON.parse(localStorage.getItem("userInfo"))?.token;
-
-      const finalToken = token || backupToken;
-
-      if (finalToken) {
-        headers.set("authorization", `Bearer ${finalToken}`);
-      }
-      return headers;
-    },
-  }),
-  tagTypes: ["Order"],
+export const orderApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getOrders: builder.query({
       query: () => "/orders",

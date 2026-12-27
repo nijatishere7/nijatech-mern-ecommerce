@@ -16,8 +16,12 @@ import { removeAccount } from "./user.controller.js";
 const RESET_REQUESTED =
   "Bu email qeydiyyatdadırsa, bərpa linki göndərildi";
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
+const generateToken = (user) => {
+  return jwt.sign(
+    { id: user._id, version: user.tokenVersion },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" },
+  );
 };
 
 export const registerUser = async (req, res) => {
@@ -41,7 +45,7 @@ export const registerUser = async (req, res) => {
       phone: user.phone || "",
       address: user.address || "",
       avatar: user.avatar || "",
-      token: generateToken(user._id),
+      token: generateToken(user),
     });
   }
 };
@@ -49,7 +53,9 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).select("+password");
+  const user = await User.findOne({ email }).select(
+    "+password +tokenVersion",
+  );
 
   if (user && (await user.comparePassword(password))) {
     res.json({
@@ -60,7 +66,7 @@ export const loginUser = async (req, res) => {
       phone: user.phone || "",
       address: user.address || "",
       avatar: user.avatar ? user.avatar : "",
-      token: generateToken(user._id),
+      token: generateToken(user),
     });
   } else {
     res.status(401).json({ message: "Email və ya şifrə yanlışdır" });
@@ -134,7 +140,7 @@ export const resetPassword = async (req, res) => {
   const user = await User.findOne({
     resetPasswordToken: hashedToken,
     resetPasswordExpires: { $gt: Date.now() },
-  });
+  }).select("+tokenVersion");
 
   if (!user)
     return res
@@ -142,6 +148,7 @@ export const resetPassword = async (req, res) => {
       .json({ message: "Token yanlışdır və ya vaxtı bitib" });
 
   user.password = password;
+  user.tokenVersion += 1;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
   await user.save();
@@ -150,7 +157,9 @@ export const resetPassword = async (req, res) => {
 };
 
 export const updateUserProfile = async (req, res) => {
-  const user = await User.findById(req.user._id).select("+password");
+  const user = await User.findById(req.user._id).select(
+    "+password +tokenVersion",
+  );
 
   if (user) {
     if (req.body.password) {
@@ -160,10 +169,11 @@ export const updateUserProfile = async (req, res) => {
 
       const isMatch = await user.comparePassword(req.body.currentPassword);
       if (!isMatch) {
-        return res.status(401).json({ message: "Cari şifrə yanlışdır" });
+        return res.status(400).json({ message: "Cari şifrə yanlışdır" });
       }
 
       user.password = req.body.password;
+      user.tokenVersion += 1;
     }
 
     user.name = req.body.name ?? user.name;
@@ -180,7 +190,7 @@ export const updateUserProfile = async (req, res) => {
       phone: updatedUser.phone,
       address: updatedUser.address,
       avatar: user.avatar,
-      token: generateToken(updatedUser._id),
+      token: generateToken(updatedUser),
     });
   } else {
     res.status(404).json({ message: "İstifadəçi tapılmadı" });

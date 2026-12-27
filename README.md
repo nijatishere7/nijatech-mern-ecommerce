@@ -47,7 +47,7 @@ This project was designed and developed end-to-end, including the frontend archi
 - Order history and cancellation until an order is delivered
 
 ### Accounts & Security
-- Register and login with JWT (30-day token), passwords hashed with bcrypt
+- Register and login with JWT (7-day token), passwords hashed with bcrypt
 - Profile edit; a password change requires the current password
 - Avatar upload to Cloudinary
 - Forgot password by email: SHA-256-hashed reset token, valid for 1 hour
