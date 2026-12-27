@@ -99,7 +99,9 @@ describe("admin pages", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (request) => {
-        const data = request.url.endsWith("/orders") ? orders : [];
+        let data = [];
+        if (request.url.endsWith("/orders")) data = orders;
+        if (request.url.includes("/orders/search")) data = { orders };
         return new Response(JSON.stringify(data), {
           headers: { "Content-Type": "application/json" },
         });

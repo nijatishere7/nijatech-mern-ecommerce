@@ -1,5 +1,5 @@
 // Hooks
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // React Router
 import { useSearchParams } from "react-router";
@@ -15,57 +15,61 @@ import {
 import { Breadcrumb } from "@/components/shared";
 
 // RTK Query
-import { useGetProductsQuery } from "@/redux/services/productApi";
+import { useSearchProductsQuery } from "@/redux/services/productApi";
 
 export const ProductsPage = () => {
-  const [searchParams] = useSearchParams();
+  // The address is the only place where the filters are kept. The server
+  // reads the same names.
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const searchFromUrl = searchParams.get("search");
-
+  const search = searchParams.get("search");
   const isDiscountPage = searchParams.get("discount") === "true";
-
-  const brandFromUrl = searchParams.get("brand");
-
-  const categoryFromUrl = searchParams.get("category");
+  const selectedCategory = searchParams.get("category");
+  const selectedBrands = searchParams
+    .getAll("brand")
+    .map((brand) => brand.toLowerCase());
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const [selectedBrands, setSelectedBrands] = useState([]);
+  const { data, isLoading, isFetching, error, refetch } =
+    useSearchProductsQuery(searchParams.toString());
 
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  // Another filter gives another list, so it starts from the first page.
+  const setFilters = (changes) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("page");
 
-  const { data: products = [], isLoading, error } = useGetProductsQuery();
-
-  const filteredCount = products.filter((p) => {
-    const matchesCat = selectedCategory
-      ? p.category === selectedCategory
-      : true;
-
-    const matchesBrand =
-      selectedBrands.length > 0
-        ? selectedBrands.includes(p.brand.toLowerCase())
-        : true;
-
-    const matchesDisc = isDiscountPage ? p.discountedPrice > 0 : true;
-
-    const matchesSearch = searchFromUrl
-      ? p.title.toLowerCase().includes(searchFromUrl.toLowerCase())
-      : true;
-
-    return matchesCat && matchesBrand && matchesDisc && matchesSearch;
-  }).length;
-  useEffect(() => {
-    if (brandFromUrl) {
-      setSelectedBrands([brandFromUrl.toLowerCase()]);
-    } else {
-      setSelectedBrands([]);
+    for (const [name, value] of Object.entries(changes)) {
+      next.delete(name);
+      [value].flat().forEach((item) => next.append(name, item));
     }
 
-    if (categoryFromUrl) setSelectedCategory(categoryFromUrl);
-  }, [brandFromUrl, categoryFromUrl]);
+    setSearchParams(next, { state: { keepScroll: true } });
+  };
 
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>Error loading products</p>;
+  const setPage = (page) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("page", page);
+    setSearchParams(next);
+  };
+
+  const setSelectedCategory = (category) => setFilters({ category, brand: [] });
+
+  const setSelectedBrands = (brand) => setFilters({ brand });
+
+  if (isLoading) return <p className="py-20 text-center">Yüklənir...</p>;
+  if (error)
+    return (
+      <div className="py-20 text-center">
+        <p className="mb-4 text-gray-600">Məhsulları yükləmək mümkün olmadı.</p>
+        <button
+          onClick={refetch}
+          className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
+        >
+          Yenidən cəhd et
+        </button>
+      </div>
+    );
 
   return (
     <>
@@ -74,10 +78,10 @@ export const ProductsPage = () => {
       />
       <ProductsPageBanner
         categoryName={isDiscountPage ? "Möhtəşəm Endirimlər" : selectedCategory}
-        count={filteredCount}
+        count={data.total}
         isDiscountPage={isDiscountPage}
-        brandName={brandFromUrl}
-        searchFromUrl={searchFromUrl}
+        brandName={selectedCategory ? null : selectedBrands.join(", ")}
+        searchFromUrl={search}
       />
       <div className="bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -121,10 +125,14 @@ export const ProductsPage = () => {
               </div>
             </div>
             <ProductsPageProducts
-              selectedBrands={selectedBrands}
-              selectedCategory={selectedCategory}
-              isDiscountPage={isDiscountPage}
-              searchTerm={searchFromUrl}
+              products={data.products}
+              page={data.page}
+              pages={data.pages}
+              isFetching={isFetching}
+              sortBy={searchParams.get("sort") ?? "newest"}
+              onSort={(sort) => setFilters({ sort })}
+              onPage={setPage}
+              onClear={() => setSearchParams({})}
               openMobileFilters={() => setMobileFiltersOpen(true)}
             />
           </div>

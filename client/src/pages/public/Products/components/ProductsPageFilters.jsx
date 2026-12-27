@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Funnel, ChevronDown } from "lucide-react";
 
 // RTK Query
-import { useGetProductsQuery } from "@/redux/services/productApi";
+import { useGetBrandsQuery } from "@/redux/services/productApi";
 
 export const ProductsPageFilters = ({
   selectedBrands,
@@ -15,16 +15,11 @@ export const ProductsPageFilters = ({
   isMobile = false,
 }) => {
   const [openCategory, setOpenCategory] = useState(null);
-  const { data: products, isLoading, error } = useGetProductsQuery();
+  const { data: brandsByCategory = {} } = useGetBrandsQuery();
 
   useEffect(() => {
-    if (selectedCategory) {
-      setOpenCategory(selectedCategory);
-    }
+    setOpenCategory(selectedCategory);
   }, [selectedCategory]);
-
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>Error loading products</p>;
 
   const categories = [
     "Laptops",
@@ -48,11 +43,6 @@ export const ProductsPageFilters = ({
     RAM: "RAM",
     Mouses: "Siçanlar",
     Headphones: "Qulaqlıqlar",
-  };
-
-  const getBrandsByCategory = (category) => {
-    const filtered = products.filter((p) => p.category === category);
-    return [...new Set(filtered.map((p) => p.brand))];
   };
 
   const handleBrandChange = (brand) => {
@@ -85,7 +75,7 @@ export const ProductsPageFilters = ({
 
         <div className="space-y-4">
           {categories.map((category) => {
-            const brands = getBrandsByCategory(category);
+            const brands = brandsByCategory[category] ?? [];
             const isOpen = openCategory === category;
 
             return (
@@ -94,7 +84,6 @@ export const ProductsPageFilters = ({
                   onClick={() => {
                     setOpenCategory(isOpen ? null : category);
                     setSelectedCategory(category);
-                    setSelectedBrands([]);
                   }}
                   className={`w-full flex items-center justify-between text-sm font-semibold transition ${
                     selectedCategory === category

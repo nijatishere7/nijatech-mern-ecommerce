@@ -29,7 +29,10 @@ beforeEach(() => {
     "fetch",
     vi.fn(async (request) => {
       if (request.method !== "GET") sent.push(await request.json());
-      const data = /\/products\/p1$/.test(request.url) ? catalog[0] : catalog;
+      let data = catalog;
+      if (/\/products\/p1$/.test(request.url)) data = catalog[0];
+      if (request.url.includes("/products/search")) data = { products: catalog };
+      if (/\/products\/(brands|category-counts)$/.test(request.url)) data = {};
       return new Response(JSON.stringify(data), {
         headers: { "Content-Type": "application/json" },
       });

@@ -1,9 +1,9 @@
 // Hooks
-import { useState, useMemo } from "react";
+import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
 import {
-  useGetUsersQuery,
+  useSearchUsersQuery,
   useDeleteUserMutation,
   useToggleUserRoleMutation,
 } from "@/redux/services/userApi";
@@ -27,30 +27,19 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
+// Components
+import { Pagination } from "@/components/shared";
+
 export const UsersPage = () => {
-  const { data: users, isLoading } = useGetUsersQuery();
+  const { filters, setFilter, setSearch, setPage } = useListFilters();
+
+  const { data, isLoading } = useSearchUsersQuery(filters);
+
+  const counts = data?.counts ?? { user: 0, admin: 0 };
 
   const [deleteUser] = useDeleteUserMutation();
 
   const [toggleRole] = useToggleUserRoleMutation();
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const [selectedRole, setSelectedRole] = useState("Bütün");
-
-  const filteredUsers = useMemo(() => {
-    return users?.filter((user) => {
-      const searchLower = searchTerm.toLowerCase();
-      const matchesSearch =
-        user.name.toLowerCase().includes(searchLower) ||
-        user.email.toLowerCase().includes(searchLower);
-
-      const matchesRole =
-        selectedRole === "Bütün" || user.role === selectedRole;
-
-      return matchesSearch && matchesRole;
-    });
-  }, [users, searchTerm, selectedRole]);
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
@@ -109,19 +98,19 @@ export const UsersPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Toplam İstifadəçi"
-          value={users?.length || 0}
+          value={counts.user + counts.admin}
           icon={<Users />}
           color="bg-blue-50 text-blue-600"
         />
         <StatCard
           title="Adminlər"
-          value={users?.filter((u) => u.role === "admin").length || 0}
+          value={counts.admin}
           icon={<ShieldCheck />}
           color="bg-emerald-50 text-emerald-600"
         />
         <StatCard
           title="Adi İstifadəçilər"
-          value={users?.filter((u) => u.role === "user").length || 0}
+          value={counts.user}
           icon={<UserIcon />}
           color="bg-amber-50 text-amber-600"
         />
@@ -137,16 +126,16 @@ export const UsersPage = () => {
             type="text"
             placeholder="Ad və ya email ilə axtar..."
             className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600/10 transition-all"
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
             className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none font-bold text-slate-600 text-sm cursor-pointer hover:bg-slate-100 transition-colors"
-            onChange={(e) => setSelectedRole(e.target.value)}
+            onChange={(e) => setFilter("role", e.target.value)}
           >
-            <option value="Bütün">Bütün Rollar</option>
+            <option value="">Bütün Rollar</option>
             <option value="admin">Adminlər</option>
             <option value="user">İstifadəçilər</option>
           </select>
@@ -164,7 +153,7 @@ export const UsersPage = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50 text-sm">
-            {filteredUsers?.map((user) => (
+            {data?.users.map((user) => (
               <tr
                 key={user._id}
                 className="hover:bg-slate-50/50 transition-colors group"
@@ -229,6 +218,7 @@ export const UsersPage = () => {
           </tbody>
         </table>
       </div>
+      <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
     </div>
   );
 };

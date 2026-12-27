@@ -57,7 +57,7 @@ export const Navbar = () => {
 
   const handleSearch = (e) => {
     if ((e.key === "Enter" || e.type === "click") && searchValue.trim()) {
-      navigate(`/products?search=${searchValue.trim()}`);
+      navigate(`/products?search=${encodeURIComponent(searchValue.trim())}`);
       setSearchValue("");
       setIsMenuOpen(false);
     }

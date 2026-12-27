@@ -82,6 +82,7 @@ describe("admin", () => {
           new Response(JSON.stringify(data), {
             headers: { "Content-Type": "application/json" },
           });
+        if (request.url.includes("/orders/search")) return json({ orders });
         if (request.method !== "PUT") return json(orders);
 
         const { status } = await request.json();

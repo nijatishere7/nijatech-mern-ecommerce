@@ -32,7 +32,7 @@ export const Transactions = () => {
 
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  const { data: orders, isLoading, refetch } = useGetOrdersQuery();
+  const { data: orders, isLoading } = useGetOrdersQuery();
 
   const [deleteOrder] = useDeleteOrderMutation();
 
@@ -172,7 +172,6 @@ export const Transactions = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         order={orders?.find((order) => order._id === selectedOrderId)}
-        onOrderUpdate={refetch}
       />
     </div>
   );

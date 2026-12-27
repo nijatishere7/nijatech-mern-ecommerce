@@ -7,6 +7,15 @@ export const productApi = baseApi.injectEndpoints({
       query: () => "/products",
       providesTags: ["Product"],
     }),
+    // Takes the filters as an object or as the text of an address.
+    searchProducts: builder.query({
+      query: (params) => ({ url: "/products/search", params }),
+      providesTags: ["Product"],
+    }),
+    getBrands: builder.query({
+      query: () => "/products/brands",
+      providesTags: ["Product"],
+    }),
     deleteProduct: builder.mutation({
       query: (id) => ({
         url: `/products/${id}`,
@@ -16,6 +25,7 @@ export const productApi = baseApi.injectEndpoints({
     }),
     getCategoryCounts: builder.query({
       query: () => "/products/category-counts",
+      providesTags: ["Product"],
     }),
     getProductById: builder.query({
       query: (id) => `/products/${id}`,
@@ -41,6 +51,8 @@ export const productApi = baseApi.injectEndpoints({
 
 export const {
   useGetProductsQuery,
+  useSearchProductsQuery,
+  useGetBrandsQuery,
   useDeleteProductMutation,
   useGetCategoryCountsQuery,
   useGetProductByIdQuery,

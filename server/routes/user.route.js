@@ -5,6 +5,7 @@ import express from "express";
 import {
   getUsers,
   deleteUser,
+  searchUsers,
   updateUserRole,
 } from "../controllers/user.controller.js";
 
@@ -14,6 +15,7 @@ import { protect, isAdmin } from "../middlewares/auth.middleware.js";
 const router = express.Router();
 
 router.route("/").get(protect, isAdmin, getUsers);
+router.get("/search", protect, isAdmin, searchUsers);
 
 router
   .route("/:id")

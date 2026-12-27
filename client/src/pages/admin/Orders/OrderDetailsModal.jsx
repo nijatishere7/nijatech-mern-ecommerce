@@ -16,8 +16,12 @@ import { ORDER_STATUS_LABELS, getNextStatuses } from "@/utils";
 // Components
 import { OrderStatusBadge } from "@/components/shared";
 
-export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
-
+export const OrderDetailsModal = ({
+  isOpen,
+  onClose,
+  order,
+  onOrderUpdate,
+}) => {
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
 
   if (!isOpen || !order) return null;
@@ -39,7 +43,11 @@ export const OrderDetailsModal = ({ isOpen, onClose, order }) => {
     }
 
     try {
-      await updateStatus({ id: order._id, status: newStatus }).unwrap();
+      const updatedOrder = await updateStatus({
+        id: order._id,
+        status: newStatus,
+      }).unwrap();
+      onOrderUpdate?.(updatedOrder);
       toast.success("Status yeniləndi!");
     } catch (error) {
       toast.error(error?.data?.message || "Xəta baş verdi");

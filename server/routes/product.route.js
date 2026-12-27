@@ -6,10 +6,12 @@ import { protect, isAdmin } from "../middlewares/auth.middleware.js";
 
 // Controller
 import {
+  getBrands,
   getProducts,
   createProduct,
   deleteProduct,
   updateProduct,
+  searchProducts,
   getProductById,
   getCategoryCounts,
 } from "../controllers/product.controller.js";
@@ -17,6 +19,8 @@ import {
 const router = express.Router();
 
 router.get("/category-counts", getCategoryCounts);
+router.get("/brands", getBrands);
+router.get("/search", searchProducts);
 
 router.route("/").get(getProducts).post(protect, isAdmin, createProduct);
 
