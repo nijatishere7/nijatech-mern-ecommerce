@@ -26,13 +26,17 @@ import Swal from "sweetalert2";
 // Toast
 import toast from "react-hot-toast";
 
+// Utils
+import { ORDER_STATUS_LABELS, canCancelOrder } from "@/utils";
+
 // Components
+import { OrderStatusBadge } from "@/components/shared";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
 export const OrdersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   const { data: orders, isLoading, refetch } = useGetOrdersQuery();
 
@@ -143,7 +147,7 @@ export const OrdersPage = () => {
           bg="bg-purple-50"
         />
         <OrderStatCard
-          title="Tamamlanıb"
+          title="Çatdırıldı"
           value={stats.completed}
           icon={<CheckCircle2 size={22} />}
           color="text-emerald-600"
@@ -171,9 +175,11 @@ export const OrdersPage = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="Bütün Statuslar">Bütün Statuslar</option>
-              <option value="delivered">Tamamlanıb</option>
-              <option value="processing">Hazırlanır</option>
-              <option value="shipped">Yoldadır</option>
+              {Object.entries(ORDER_STATUS_LABELS).map(([status, label]) => (
+                <option key={status} value={status}>
+                  {label}
+                </option>
+              ))}
             </select>
 
             <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2">
@@ -227,7 +233,7 @@ export const OrdersPage = () => {
                   </td>
                   <td className="px-6 py-4">
                     <p className="text-sm font-semibold text-slate-800">
-                      {order.user?.name || "Qonaq"}
+                      {order.user?.name || "Silinmiş hesab"}
                     </p>
                   </td>
                   <td className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
@@ -237,38 +243,20 @@ export const OrdersPage = () => {
                     {order.totalPrice} ₼
                   </td>
                   <td className="px-6 py-4 text-center">
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
-                        order.status === "delivered"
-                          ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                          : order.status === "processing"
-                            ? "bg-blue-50 text-blue-600 border-blue-100"
-                            : order.status === "cancelled"
-                              ? "bg-red-50 text-red-600 border-red-100"
-                              : "bg-amber-50 text-amber-600 border-amber-100"
-                      }`}
-                    >
-                      {order.status === "delivered"
-                        ? "Tamamlanıb"
-                        : order.status === "processing"
-                          ? "Hazırlanır"
-                          : order.status === "cancelled"
-                            ? "Ləğv edilib"
-                            : "Yoldadır"}
-                    </span>
+                    <OrderStatusBadge status={order.status} />
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => {
-                          setSelectedOrder(order);
+                          setSelectedOrderId(order._id);
                           setIsModalOpen(true);
                         }}
                         className="p-2 text-slate-400 hover:text-[#135bec] hover:bg-blue-50 rounded-lg transition-all"
                       >
                         <Eye size={18} />
                       </button>
-                      {order.status !== "cancelled" && (
+                      {canCancelOrder(order) && (
                         <button
                           onClick={() => handleDelete(order._id)}
                           className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
@@ -295,7 +283,7 @@ export const OrdersPage = () => {
       <OrderDetailsModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        order={selectedOrder}
+        order={orders?.find((order) => order._id === selectedOrderId)}
         onOrderUpdate={refetch}
       />
     </div>
