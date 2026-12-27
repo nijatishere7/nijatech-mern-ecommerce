@@ -16,11 +16,7 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ message: "İcazə yoxdur, token səhvdir" });
     }
 
-    try {
-      req.user = await User.findById(decoded.id);
-    } catch (error) {
-      return res.status(500).json({ message: "Server xətası" });
-    }
+    req.user = await User.findById(decoded.id);
 
     // The account was deleted after the token was issued.
     if (!req.user) {

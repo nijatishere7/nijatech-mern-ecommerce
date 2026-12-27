@@ -5,14 +5,16 @@ const productSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: true,
+      required: [true, "Məhsulun adını daxil edin"],
     },
     price: {
       type: Number,
-      required: true,
+      required: [true, "Qiyməti daxil edin"],
+      min: [0.01, "Qiymət 0-dan böyük olmalıdır"],
     },
     discountedPrice: {
       type: Number,
+      min: [0, "Endirimli qiymət mənfi ola bilməz"],
       default: null,
     },
     discountPercentage: {
@@ -21,12 +23,13 @@ const productSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: true,
-      default: [],
+      required: [true, "Məhsulun təsvirini daxil edin"],
     },
     rating: {
       type: Number,
-      required: true,
+      required: [true, "Reytinqi daxil edin"],
+      min: [0, "Reytinq 0 ilə 5 arasında olmalıdır"],
+      max: [5, "Reytinq 0 ilə 5 arasında olmalıdır"],
     },
     images: {
       type: Array,
@@ -34,11 +37,11 @@ const productSchema = new mongoose.Schema(
     },
     brand: {
       type: String,
-      required: true,
+      required: [true, "Brendi daxil edin"],
     },
     category: {
       type: String,
-      required: true,
+      required: [true, "Kateqoriyanı daxil edin"],
     },
     ram: {
       type: String,
@@ -62,6 +65,7 @@ const productSchema = new mongoose.Schema(
     },
     weight: {
       type: Number,
+      min: [0, "Çəki mənfi ola bilməz"],
       default: null,
     },
   },

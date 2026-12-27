@@ -9,6 +9,9 @@ import userRoutes from "./routes/user.route.js";
 import orderRoutes from "./routes/order.route.js";
 import productRoutes from "./routes/product.route.js";
 
+// Middlewares
+import { errorHandler, notFound } from "./middlewares/error.middleware.js";
+
 // Builds the Express app without opening a port or a database connection,
 // so tests can use it. Reads env vars when called, not when imported.
 export const createApp = () => {
@@ -27,7 +30,10 @@ export const createApp = () => {
   app.use("/api/users", userRoutes);
   app.use("/api/orders", orderRoutes);
   app.use("/api/products", productRoutes);
+  app.use("/api", notFound);
   app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
+
+  app.use(errorHandler);
 
   return app;
 };

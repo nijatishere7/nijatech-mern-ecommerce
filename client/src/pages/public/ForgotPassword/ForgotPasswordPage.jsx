@@ -25,9 +25,9 @@ export const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      await API.post("/auth/forgot-password", { email });
+      const { data } = await API.post("/auth/forgot-password", { email });
       setIsSent(true);
-      toast.success("Bərpa linki emailinizə göndərildi!");
+      toast.success(data.message);
     } catch (error) {
       toast.error(error.response?.data?.message || "Xəta baş verdi");
     } finally {
@@ -92,11 +92,11 @@ export const ForgotPassword = () => {
               <Send size={32} />
             </div>
             <h2 className="text-2xl font-bold text-slate-900">
-              Email göndərildi!
+              Emailinizi yoxlayın
             </h2>
             <p className="mt-4 text-gray-500 font-medium">
-              Zəhmət olmasa <strong>{email}</strong> ünvanının gələnlər qutusunu
-              (və spamı) yoxlayın.
+              <strong>{email}</strong> qeydiyyatdadırsa, bərpa linki göndərildi.
+              Gələnlər qutusunu (və spamı) yoxlayın.
             </p>
             <button
               onClick={() => setIsSent(false)}
