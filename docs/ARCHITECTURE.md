@@ -14,7 +14,7 @@ flowchart LR
 ```
 
 - **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both read the base URL from `src/api/config.js` (`VITE_API_URL`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
-- **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
+- **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.js` builds the Express app; `app.js` loads `.env`, connects to MongoDB and starts listening. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
 - **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
 
 ## Data model
@@ -103,5 +103,5 @@ Stats are computed in the browser from the admin order, product and user lists: 
 - No stock tracking or low-stock alerts.
 - No payment provider; `isPaid` is never set.
 - Product images are URLs, not uploads.
-- No automated tests yet.
+- Automated tests cover the API and client state, but not yet the pages or a full checkout.
 - The JWT is stored in `localStorage` (simple, but readable by any XSS); an httpOnly cookie would be safer.

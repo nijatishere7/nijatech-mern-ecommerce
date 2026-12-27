@@ -1,7 +1,9 @@
 {
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "type": "module",
   "dependencies": {
@@ -17,6 +19,9 @@
     "nodemailer": "^8.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "mongodb-memory-server-core": "^11.6.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.2",
+    "vitest": "^4.1.12"
   }
 }

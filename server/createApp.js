@@ -1,0 +1,33 @@
+// Packages
+import cors from "cors";
+import path from "path";
+import express from "express";
+
+// Routes
+import authRoutes from "./routes/auth.route.js";
+import userRoutes from "./routes/user.route.js";
+import orderRoutes from "./routes/order.route.js";
+import productRoutes from "./routes/product.route.js";
+
+// Builds the Express app without opening a port or a database connection,
+// so tests can use it. Reads env vars when called, not when imported.
+export const createApp = () => {
+  const app = express();
+
+  const __dirname = path.resolve();
+
+  app.use(
+    cors({
+      origin: (process.env.FRONTEND_URL || "https://nijatech.vercel.app").replace(/\/$/, ""),
+      credentials: true,
+    }),
+  );
+  app.use(express.json());
+  app.use("/api/auth", authRoutes);
+  app.use("/api/users", userRoutes);
+  app.use("/api/orders", orderRoutes);
+  app.use("/api/products", productRoutes);
+  app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
+
+  return app;
+};
