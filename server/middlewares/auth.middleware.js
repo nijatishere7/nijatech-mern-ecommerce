@@ -16,11 +16,16 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ message: "İcazə yoxdur, token səhvdir" });
     }
 
-    req.user = await User.findById(decoded.id);
+    req.user = await User.findById(decoded.id).select("+tokenVersion");
 
     // The account was deleted after the token was issued.
     if (!req.user) {
       return res.status(401).json({ message: "İcazə yoxdur, hesab tapılmadı" });
+    }
+
+    // Tokens from before versions existed count as version 0.
+    if ((decoded.version ?? 0) !== req.user.tokenVersion) {
+      return res.status(401).json({ message: "Sessiyanız bitib. Yenidən daxil olun." });
     }
 
     return next();

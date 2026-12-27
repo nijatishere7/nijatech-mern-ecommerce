@@ -120,8 +120,9 @@ describe("profile", () => {
 
     expect((await change({ password: "next-password" })).status).toBe(400);
     expect(
+      // Not 401: that would mean the session has ended.
       (await change({ password: "next-password", currentPassword: "wrong" })).status,
-    ).toBe(401);
+    ).toBe(400);
     expect((await login(user.email, PASSWORD)).status).toBe(200);
 
     expect(

@@ -76,10 +76,13 @@ export const ProfilePage = () => {
     }
 
     try {
-      await API.put("/auth/profile", {
+      const { data } = await API.put("/auth/profile", {
         currentPassword: passwordData.currentPassword,
         password: passwordData.newPassword,
       });
+
+      // Every older token stops working, so keep the new one.
+      dispatch(setUser(data));
 
       toast.success("Şifrəniz uğurla yeniləndi!");
       setPasswordData({
@@ -112,6 +115,7 @@ export const ProfilePage = () => {
           dispatch(clearCart());
           localStorage.removeItem("userInfo");
           localStorage.removeItem(cartKey);
+          localStorage.removeItem(`wishlist_${user._id}`);
           toast.success("Hesabınız uğurla silindi.");
           navigate("/auth");
         } catch (error) {
@@ -173,9 +177,7 @@ export const ProfilePage = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      const updatedUser = { ...user, avatar: data.avatar };
-
-      dispatch(setUser(updatedUser));
+      dispatch(setUser(data));
       toast.success("Profil şəkli yeniləndi!");
     } catch (error) {
       toast.error(

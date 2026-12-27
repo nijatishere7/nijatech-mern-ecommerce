@@ -31,6 +31,9 @@ const authSlice = createSlice({
       localStorage.removeItem("cart");
     },
     setUser: (state, action) => {
+      // A slow answer must not sign someone back in after logout.
+      if (state.user?._id !== action.payload._id) return;
+
       const updatedUser = { ...state.user, ...action.payload };
       state.user = updatedUser;
       state.isAuthenticated = true;

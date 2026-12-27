@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     address: { type: String, default: "" },
     avatar: { type: String, default: "" },
+    // Goes up when the password changes, which ends all earlier sessions.
+    tokenVersion: { type: Number, default: 0, select: false },
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
   },

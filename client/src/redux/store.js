@@ -2,28 +2,27 @@
 import { configureStore } from "@reduxjs/toolkit";
 
 // Services
-import { userApi } from "./services/userApi";
-import { orderApi } from "./services/orderApi";
-import { productApi } from "./services/productApi";
+import { baseApi } from "./services/baseApi";
 
 // Slices
-import authReducer from "./slices/authSlice";
+import authReducer, { logout } from "./slices/authSlice";
 import cartReducer from "./slices/cartSlice.js";
 import wishlistReducer from "./slices/wishlistSlice";
 
+// Nothing loaded for one user may stay in memory for the next.
+const clearApiOnLogout = (store) => (next) => (action) => {
+  const result = next(action);
+  if (logout.match(action)) store.dispatch(baseApi.util.resetApiState());
+  return result;
+};
+
 export const store = configureStore({
   reducer: {
-    [productApi.reducerPath]: productApi.reducer,
-    [userApi.reducerPath]: userApi.reducer,
-    [orderApi.reducerPath]: orderApi.reducer,
+    [baseApi.reducerPath]: baseApi.reducer,
     auth: authReducer,
     cart: cartReducer,
     wishlist: wishlistReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(
-      productApi.middleware,
-      userApi.middleware,
-      orderApi.middleware,
-    ),
+    getDefaultMiddleware().concat(baseApi.middleware, clearApiOnLogout),
 });

@@ -1,20 +1,7 @@
 // Redux
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { API_URL } from "../../api/config";
+import { baseApi } from "./baseApi";
 
-export const productApi = createApi({
-  reducerPath: "productApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_URL,
-    prepareHeaders: (headers) => {
-      const userInfo = JSON.parse(localStorage.getItem("userInfo"));
-      if (userInfo?.token) {
-        headers.set("authorization", `Bearer ${userInfo.token}`);
-      }
-      return headers;
-    },
-  }),
-  tagTypes: ["Product"],
+export const productApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.query({
       query: () => "/products",
