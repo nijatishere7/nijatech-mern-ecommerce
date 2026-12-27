@@ -1,17 +1,68 @@
+// Packages
+import mongoose from "mongoose";
+
 // Models
 import Order from "../models/order.model.js";
+import Product from "../models/product.model.js";
+
+// Keep in sync with CartPage.jsx and CheckoutPage.jsx.
+const FREE_SHIPPING_OVER = 500;
+const SHIPPING_FEE = 10;
+
+const roundPrice = (amount) => Math.round(amount * 100) / 100;
 
 export const createOrder = async (req, res) => {
   const { orderItems, totalPrice, shippingAddress, phone } = req.body;
 
-  if (orderItems && orderItems.length === 0) {
+  if (!Array.isArray(orderItems) || orderItems.length === 0) {
     return res.status(400).json({ message: "Səbətiniz boşdur" });
   }
+  if (!orderItems.every((item) => Number.isInteger(item?.qty) && item.qty > 0)) {
+    return res.status(400).json({ message: "Məhsulun sayı yanlışdır" });
+  }
   try {
+    const ids = orderItems
+      .map((item) => item.product)
+      .filter((id) => typeof id === "string" && mongoose.isValidObjectId(id));
+    const products = await Product.find({ _id: { $in: ids } });
+    const productsById = new Map(products.map((p) => [p.id, p]));
+
+    if (!orderItems.every((item) => productsById.has(item.product))) {
+      return res.status(400).json({
+        message: "Səbətdəki məhsullardan biri artıq satışda deyil",
+      });
+    }
+
+    // Only the product and quantity come from the browser.
+    const pricedItems = orderItems.map(({ product: id, qty }) => {
+      const product = productsById.get(id);
+      return {
+        product: product._id,
+        name: product.title,
+        image: product.images[0],
+        price: product.discountedPrice || product.price,
+        qty,
+      };
+    });
+
+    const subtotal = roundPrice(
+      pricedItems.reduce((acc, item) => acc + item.price * item.qty, 0),
+    );
+    const shipping = subtotal > FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE;
+    const total = roundPrice(subtotal + shipping);
+
+    // Carts keep old prices. Never charge more than the customer confirmed.
+    if (totalPrice !== undefined && total > roundPrice(totalPrice)) {
+      return res.status(409).json({
+        message:
+          "Qiymətlər dəyişib. Məhsulları səbətdən silib yenidən əlavə edin.",
+      });
+    }
+
     const order = new Order({
       user: req.user._id,
-      orderItems,
-      totalPrice,
+      orderItems: pricedItems,
+      totalPrice: total,
       address: shippingAddress,
       phone,
       status: "processing",
