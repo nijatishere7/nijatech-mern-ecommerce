@@ -8,8 +8,16 @@ import { store } from "./redux/store";
 //Components
 import { App } from "./App.jsx";
 
-createRoot(document.getElementById("root")).render(
-  <Provider store={store}>
-    <App />
-  </Provider>,
-);
+// Routes
+import { preloadPage } from "./routes/pages";
+
+const showSite = () =>
+  createRoot(document.getElementById("root")).render(
+    <Provider store={store}>
+      <App />
+    </Provider>,
+  );
+
+// The first page appears without a loading text. When its file is missing, the
+// site shows the error page.
+preloadPage(window.location.pathname).then(showSite, showSite);

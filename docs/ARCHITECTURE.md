@@ -148,6 +148,13 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 ### Notifications
 `GET /api/admin/notifications` returns new orders and new accounts in one list, newest first, 10 per page. The admin header asks for the first page every 15 seconds. The header search uses the three search endpoints.
 
+## Loading the site
+
+- **Pages:** each page is its own file, listed in `client/src/routes/pages.js`. `main.jsx` loads the file of the first page before it draws anything. A deploy removes the old files, so an open tab that misses one reloads itself once (`lazyPage`).
+- **Pictures:** products and past orders store the path of a picture, so replace a file in `client/public/images` under the same name. Keep pictures at 900px or less; a test refuses files over 200 KB. Browsers keep them for a day.
+- **Fonts:** Montserrat as WOFF2 in the six weights the site uses. The `latin` files cover Azerbaijani and English; the `other` files (Cyrillic and more) load only when a text needs them.
+- **Caching:** files in `/assets` have a hash in their name, so browsers keep them for a year (`client/vercel.json`).
+
 ## Known limits / next steps
 
 - No low-stock alerts.

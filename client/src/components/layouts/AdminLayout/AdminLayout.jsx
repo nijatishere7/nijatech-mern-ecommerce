@@ -1,5 +1,5 @@
 // Hooks
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 // React Router
 import { Outlet } from "react-router";
@@ -10,6 +10,7 @@ import { Toaster } from "react-hot-toast";
 // Components
 import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
+import { Loading } from "@/components/shared";
 
 // Icons
 import { Menu, X } from "lucide-react";
@@ -45,7 +46,9 @@ export const AdminLayout = () => {
         <Header />
 
         <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

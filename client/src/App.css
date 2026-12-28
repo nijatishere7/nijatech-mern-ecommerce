@@ -7,64 +7,125 @@
   --color-primary-dark: var(--color-blue-700);
 }
 
-/* Montserrat Font */
+/* Montserrat Font. A browser loads the "other" files only when a text needs
+   them, for example a name in Cyrillic. */
 @font-face {
-  font-weight: 100;
+  font-weight: 400;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratThin.ttf);
-}
-
-@font-face {
-  font-weight: 200;
-  font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratExtraLight.ttf);
-}
-
-@font-face {
-  font-weight: 300;
-  font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratLight.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratRegular-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
 }
 
 @font-face {
   font-weight: 400;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratRegular.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratRegular-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 @font-face {
   font-weight: 500;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratMedium.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratMedium-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-weight: 500;
+  font-family: Montserrat;
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratMedium-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 @font-face {
   font-weight: 600;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratSemiBold.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratSemiBold-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-weight: 600;
+  font-family: Montserrat;
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratSemiBold-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 @font-face {
   font-weight: 700;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratBold.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratBold-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-weight: 700;
+  font-family: Montserrat;
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratBold-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 @font-face {
   font-weight: 800;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratExtraBold.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratExtraBold-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-weight: 800;
+  font-family: Montserrat;
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratExtraBold-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 @font-face {
   font-weight: 900;
   font-family: Montserrat;
-  src: url(./assets/fonts/Montserrat/MontserratBlack.ttf);
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratBlack-latin.woff2) format("woff2");
+  unicode-range:
+    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
+    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-weight: 900;
+  font-family: Montserrat;
+  font-display: swap;
+  src: url(./assets/fonts/Montserrat/MontserratBlack-other.woff2) format("woff2");
+  unicode-range:
+    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
 /* Body */
 body {
-  font-family: "Montserrat";
+  font-family: "Montserrat", sans-serif;
   background-color: white;
 }
 

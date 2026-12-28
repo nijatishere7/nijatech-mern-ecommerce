@@ -129,6 +129,8 @@ export const HomePageHero = () => {
                         <img
                           src={product.images[0]}
                           alt={product.title}
+                          loading={index === 0 ? "eager" : "lazy"}
+                          fetchPriority={index === 0 ? "high" : "auto"}
                           className="relative z-10 w-112.5 max-w-full object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transform hover:rotate-3 transition-transform duration-500"
                         />
                       </div>

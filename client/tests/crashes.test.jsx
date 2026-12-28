@@ -173,7 +173,7 @@ describe("dead ends", () => {
     const { PublicRouter } = await import("@/routes/PublicRouter");
     await renderAt("/no-such-page", <PublicRouter />);
 
-    expect(screen.getByText("Səhifə tapılmadı")).toBeTruthy();
+    expect(await screen.findByText("Səhifə tapılmadı")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Ana səhifəyə qayıt" }).getAttribute("href"),
     ).toBe("/");
@@ -190,7 +190,7 @@ describe("dead ends", () => {
       </Routes>,
     );
 
-    expect(screen.getByText("Səhifə tapılmadı")).toBeTruthy();
+    expect(await screen.findByText("Səhifə tapılmadı")).toBeTruthy();
   });
 
   it("the support link after an order opens an email", async () => {
