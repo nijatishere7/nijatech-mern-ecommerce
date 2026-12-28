@@ -20,7 +20,7 @@ import {
 import { confirmAction } from "@/utils/confirm";
 
 // Components
-import { OrderStatusBadge } from "@/components/shared";
+import { OrderStatusBadge, ProductImage } from "@/components/shared";
 
 // Types
 import type { AdminOrder, Order, OrderStatus } from "@/types";
@@ -152,7 +152,7 @@ export const OrderDetailsModal = ({
                 >
                   <div className="flex items-center gap-4">
                     <div className="size-14 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
-                      <img
+                      <ProductImage
                         src={item.image}
                         alt={item.name}
                         className="w-full h-full object-contain"

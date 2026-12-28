@@ -14,7 +14,7 @@ import {
 import { formatPrice } from "@/utils";
 
 // Components
-import { Loading } from "@/components/shared";
+import { ErrorMessage, Loading } from "@/components/shared";
 
 type StatCardProps = {
   title: string;
@@ -52,15 +52,16 @@ const StatCard = ({
 );
 
 export const QuickStats = () => {
-  const { data: stats, isLoading } = useGetStatsQuery();
+  const { data: stats, isLoading, refetch } = useGetStatsQuery();
 
   if (isLoading) return <Loading text="Məlumatlar yüklənir..." />;
 
   if (!stats) {
     return (
-      <p className="py-10 text-center text-slate-500">
-        Statistikanı yükləmək mümkün olmadı.
-      </p>
+      <ErrorMessage
+        text="Statistikanı yükləmək mümkün olmadı."
+        onRetry={refetch}
+      />
     );
   }
 

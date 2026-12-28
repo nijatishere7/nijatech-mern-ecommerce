@@ -19,7 +19,7 @@ export const confirmAction = async ({
   isDanger = false,
 }: Question) => {
   const { isConfirmed } = await Swal.fire({
-    title,
+    titleText: title, // "title" would run HTML, for example from a user's name
     text,
     icon: isDanger ? "warning" : "question",
     showCancelButton: true,

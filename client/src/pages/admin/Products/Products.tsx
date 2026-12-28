@@ -3,6 +3,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 import { useListFilters } from "@/hooks/useListFilters";
 
+// React Router
+import { useSearchParams } from "react-router";
+
 // Redux
 import {
   useGetBrandsQuery,
@@ -31,8 +34,14 @@ import {
 
 // Components
 import { StatCard } from "../StatCard";
+import { EmptyList } from "../EmptyList";
 import { ProductModal } from "./ProductModal";
-import { Loading, Pagination, ProductImage } from "@/components/shared";
+import {
+  ErrorMessage,
+  Loading,
+  Pagination,
+  ProductImage,
+} from "@/components/shared";
 
 // Types
 import type { Product } from "@/types";
@@ -40,15 +49,26 @@ import type { Product } from "@/types";
 export const ProductsPage = () => {
   usePageTitle("Məhsullar");
 
-  const { filters, setFilter, setSearch, setPage } = useListFilters();
+  const [searchParams] = useSearchParams();
 
-  const { data, isLoading } = useSearchProductsQuery(filters, {
-    refetchOnMountOrArgChange: true,
-  });
+  const {
+    filters,
+    searchText,
+    hasFilters,
+    setFilter,
+    setSearch,
+    setPage,
+    reset,
+  } = useListFilters(searchParams.get("search") ?? "");
 
-  const { data: brands = {} } = useGetBrandsQuery();
+  const { data, isLoading, isError, refetch } = useSearchProductsQuery(
+    filters,
+    { refetchOnMountOrArgChange: true },
+  );
 
-  const { data: counts = {} } = useGetCategoryCountsQuery();
+  const { data: brands } = useGetBrandsQuery();
+
+  const { data: counts } = useGetCategoryCountsQuery();
 
   const [deleteProduct] = useDeleteProductMutation();
 
@@ -84,26 +104,27 @@ export const ProductsPage = () => {
     setIsModalOpen(true);
   };
 
-  if (isLoading) return <Loading />;
-
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Toplam Məhsul"
-          value={Object.values(counts).reduce((sum, count) => sum + count, 0)}
+          value={
+            counts &&
+            Object.values(counts).reduce((sum, count) => sum + count, 0)
+          }
           icon={<Box />}
           color="bg-blue-50 text-primary"
         />
         <StatCard
           title="Kateqoriyalar"
-          value={Object.keys(counts).length}
+          value={counts && Object.keys(counts).length}
           icon={<LayoutGrid />}
           color="bg-emerald-50 text-emerald-700"
         />
         <StatCard
           title="Brendlər"
-          value={new Set(Object.values(brands).flat()).size}
+          value={brands && new Set(Object.values(brands).flat()).size}
           icon={<Gem />}
           color="bg-amber-50 text-amber-600"
         />
@@ -117,9 +138,10 @@ export const ProductsPage = () => {
           />
           <input
             type="text"
-            placeholder="Məhsul adı, brend və ya ID ilə axtar..."
+            placeholder="Məhsul adı və ya brend ilə axtar..."
             aria-label="Məhsul axtar"
             className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+            value={searchText}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
@@ -128,10 +150,11 @@ export const ProductsPage = () => {
           <select
             aria-label="Kateqoriyaya görə"
             className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            value={filters.category ?? ""}
             onChange={(e) => setFilter("category", e.target.value)}
           >
             <option value="">Bütün Kateqoriyalar</option>
-            {Object.keys(counts).map((cat) => (
+            {Object.keys(counts ?? {}).map((cat) => (
               <option key={cat} value={cat}>
                 {CATEGORY_LABELS[cat] ?? cat}
               </option>
@@ -149,93 +172,104 @@ export const ProductsPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
-            <tr>
-              <th className="px-6 py-4">Məhsul / Brend</th>
-              <th className="px-6 py-4">Kateqoriya</th>
-              <th className="px-6 py-4">Qiymət</th>
-              <th className="px-6 py-4">Stok</th>
-              <th className="px-6 py-4">Reytinq</th>
-              <th className="px-6 py-4 text-right">Fəaliyyət</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50 text-sm">
-            {data?.products.map((product) => (
-              <tr
-                key={product._id}
-                className="hover:bg-slate-50/50 transition-colors"
-              >
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="size-10 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
-                      <ProductImage
-                        src={product.images?.[0]}
-                        alt={product.title}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <div>
-                      <p className="font-bold text-slate-800">
-                        {product.title}
-                      </p>
-                      <p className="text-[10px] text-slate-500 uppercase font-mono">
-                        {product.brand}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-slate-600 font-medium">
-                  {CATEGORY_LABELS[product.category] ?? product.category}
-                </td>
-                <td className="px-6 py-4">
-                  {product.discountedPrice ? (
-                    <>
-                      <div className="font-bold text-slate-900">
-                        {formatPrice(product.discountedPrice)} ₼
+      {isLoading ? (
+        <Loading />
+      ) : isError ? (
+        <ErrorMessage text="Məhsulları yükləmək mümkün olmadı." onRetry={refetch} />
+      ) : data?.products.length === 0 ? (
+        <EmptyList
+          text="Heç bir məhsul tapılmadı."
+          onReset={hasFilters ? reset : undefined}
+        />
+      ) : (
+        <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
+              <tr>
+                <th className="px-6 py-4">Məhsul / Brend</th>
+                <th className="px-6 py-4">Kateqoriya</th>
+                <th className="px-6 py-4">Qiymət</th>
+                <th className="px-6 py-4">Stok</th>
+                <th className="px-6 py-4">Reytinq</th>
+                <th className="px-6 py-4 text-right">Fəaliyyət</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 text-sm">
+              {data?.products.map((product) => (
+                <tr
+                  key={product._id}
+                  className="hover:bg-slate-50/50 transition-colors"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="size-10 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
+                        <ProductImage
+                          src={product.images?.[0]}
+                          alt={product.title}
+                          className="w-full h-full object-contain"
+                        />
                       </div>
-                      <div className="text-[10px] text-slate-500 line-through">
+                      <div>
+                        <p className="font-bold text-slate-800">
+                          {product.title}
+                        </p>
+                        <p className="text-[10px] text-slate-500 uppercase font-mono">
+                          {product.brand}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-slate-600 font-medium">
+                    {CATEGORY_LABELS[product.category] ?? product.category}
+                  </td>
+                  <td className="px-6 py-4">
+                    {product.discountedPrice ? (
+                      <>
+                        <div className="font-bold text-slate-900">
+                          {formatPrice(product.discountedPrice)} ₼
+                        </div>
+                        <div className="text-[10px] text-slate-500 line-through">
+                          {formatPrice(product.price)} ₼
+                        </div>
+                      </>
+                    ) : (
+                      <div className="font-bold text-slate-900">
                         {formatPrice(product.price)} ₼
                       </div>
-                    </>
-                  ) : (
-                    <div className="font-bold text-slate-900">
-                      {formatPrice(product.price)} ₼
-                    </div>
-                  )}
-                </td>
-                <td className="px-6 py-4 font-semibold text-slate-600">
-                  {product.stock === 0 ? (
-                    <span className="text-red-600">Stokda yoxdur</span>
-                  ) : (
-                    (product.stock ?? "Limitsiz")
-                  )}
-                </td>
-                <td className="px-6 py-4 text-amber-700 font-bold">
-                  ★ {product.rating}
-                </td>
-                <td className="px-6 py-4 text-right space-x-2">
-                  <button
-                    onClick={() => handleEdit(product)}
-                    aria-label="Redaktə et"
-                    className="p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
-                  >
-                    <Edit2 size={16} />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(product._id)}
-                    aria-label="Sil"
-                    className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 font-semibold text-slate-600">
+                    {product.stock === 0 ? (
+                      <span className="text-red-600">Stokda yoxdur</span>
+                    ) : (
+                      (product.stock ?? "Limitsiz")
+                    )}
+                  </td>
+                  <td className="px-6 py-4 text-amber-700 font-bold">
+                    ★ {product.rating}
+                  </td>
+                  <td className="px-6 py-4 text-right space-x-2">
+                    <button
+                      onClick={() => handleEdit(product)}
+                      aria-label="Redaktə et"
+                      className="p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
+                    >
+                      <Edit2 size={16} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(product._id)}
+                      aria-label="Sil"
+                      className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
       {isModalOpen && (
         <ProductModal

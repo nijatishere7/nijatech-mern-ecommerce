@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type StatCardProps = {
   title: string;
-  value: number;
+  value?: number; // missing until it loads
   icon: ReactNode;
   color: string;
 };
@@ -12,7 +12,7 @@ export const StatCard = ({ title, value, icon, color }: StatCardProps) => (
     <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
     <div>
       <p className="text-slate-500 text-[10px] font-bold uppercase">{title}</p>
-      <h3 className="text-xl font-bold text-slate-800">{value}</h3>
+      <h3 className="text-xl font-bold text-slate-800">{value ?? "—"}</h3>
     </div>
   </div>
 );

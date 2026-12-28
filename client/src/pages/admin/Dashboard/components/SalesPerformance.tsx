@@ -41,6 +41,9 @@ export const SalesPerformance = () => {
   );
   const highest = Math.max(...totals, 1);
 
+  // QuickStats shows the loading and the error of the same request.
+  if (!stats) return null;
+
   return (
     <div className="col-span-12 bg-white p-4 md:p-6 rounded-xl border border-slate-100 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">

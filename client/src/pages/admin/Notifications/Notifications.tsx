@@ -18,7 +18,7 @@ import {
 import { Link } from "react-router";
 
 // Components
-import { Loading, Pagination } from "@/components/shared";
+import { ErrorMessage, Loading, Pagination } from "@/components/shared";
 
 // Utils
 import { describeNotification } from "@/utils";
@@ -28,7 +28,7 @@ export const NotificationsPage = () => {
 
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useGetNotificationsQuery(page);
+  const { data, isLoading, isError, refetch } = useGetNotificationsQuery(page);
 
   const notifications = (data?.notifications ?? []).map((notification) => ({
     ...notification,
@@ -36,6 +36,14 @@ export const NotificationsPage = () => {
   }));
 
   if (isLoading) return <Loading />;
+
+  if (isError)
+    return (
+      <ErrorMessage
+        text="Bildirişləri yükləmək mümkün olmadı."
+        onRetry={refetch}
+      />
+    );
 
   return (
     <div className="p-8 max-w-4xl mx-auto">

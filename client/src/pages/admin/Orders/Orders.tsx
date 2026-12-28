@@ -3,6 +3,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, type ReactNode } from "react";
 import { useListFilters } from "@/hooks/useListFilters";
 
+// React Router
+import { useSearchParams } from "react-router";
+
 // Redux
 import {
   useSearchOrdersQuery,
@@ -34,7 +37,13 @@ import {
 import { confirmAction } from "@/utils/confirm";
 
 // Components
-import { Loading, OrderStatusBadge, Pagination } from "@/components/shared";
+import {
+  ErrorMessage,
+  Loading,
+  OrderStatusBadge,
+  Pagination,
+} from "@/components/shared";
+import { EmptyList } from "../EmptyList";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
 // Types
@@ -69,7 +78,10 @@ const STATUS_CARDS: (CardStyle & { status: OrderStatus })[] = [
   },
 ];
 
-type OrderStatCardProps = CardStyle & { title: string; value: number };
+type OrderStatCardProps = CardStyle & {
+  title: string;
+  value?: number; // missing until it loads
+};
 
 const OrderStatCard = ({
   title,
@@ -83,7 +95,7 @@ const OrderStatCard = ({
       <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
         {title}
       </p>
-      <h3 className="text-2xl font-bold text-slate-800 mt-1">{value}</h3>
+      <h3 className="text-2xl font-bold text-slate-800 mt-1">{value ?? "—"}</h3>
     </div>
     <div className={`p-3 rounded-xl ${bg} ${color}`}>{icon}</div>
   </div>
@@ -96,9 +108,19 @@ export const OrdersPage = () => {
 
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
 
-  const { filters, setFilter, setSearch, setPage } = useListFilters();
+  const [searchParams] = useSearchParams();
 
-  const { data, isLoading } = useSearchOrdersQuery(filters);
+  const {
+    filters,
+    searchText,
+    hasFilters,
+    setFilter,
+    setSearch,
+    setPage,
+    reset,
+  } = useListFilters(searchParams.get("search") ?? "");
+
+  const { data, isLoading, isError, refetch } = useSearchOrdersQuery(filters);
 
   const orders = data?.orders ?? [];
 
@@ -121,8 +143,6 @@ export const OrdersPage = () => {
     }
   };
 
-  if (isLoading) return <Loading />;
-
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -130,7 +150,7 @@ export const OrdersPage = () => {
           <OrderStatCard
             key={status}
             title={ORDER_STATUS_LABELS[status]}
-            value={counts?.[status] ?? 0}
+            value={counts?.[status]}
             {...card}
           />
         ))}
@@ -148,6 +168,7 @@ export const OrdersPage = () => {
               placeholder="Sifariş ID və ya Müştəri adı..."
               aria-label="Sifariş axtar"
               className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+              value={searchText}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
@@ -155,6 +176,7 @@ export const OrdersPage = () => {
             <select
               aria-label="Status"
               className="bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
+              value={filters.status ?? ""}
               onChange={(e) => setFilter("status", e.target.value)}
             >
               <option value="">Bütün Statuslar</option>
@@ -184,87 +206,90 @@ export const OrdersPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
-                <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
-                <th className="px-6 py-4 border-b border-slate-50">Müştəri</th>
-                <th className="px-6 py-4 border-b border-slate-50 text-center">
-                  Tarix
-                </th>
-                <th className="px-6 py-4 border-b border-slate-50 text-center">
-                  Məbləğ
-                </th>
-                <th className="px-6 py-4 border-b border-slate-50 text-center">
-                  Status
-                </th>
-                <th className="px-6 py-4 border-b border-slate-50 text-right">
-                  Fəaliyyət
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 text-slate-700">
-              {orders.map((order) => (
-                <tr
-                  key={order._id}
-                  className="hover:bg-slate-50/50 transition-colors group"
-                >
-                  <td className="px-6 py-4">
-                    <span className="text-xs font-bold text-primary">
-                      #ORD-{order._id.slice(-4).toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-sm font-semibold text-slate-800">
-                      {order.user?.name || "Silinmiş hesab"}
-                    </p>
-                  </td>
-                  <td className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
-                    {new Date(order.createdAt).toLocaleDateString("az-AZ")}
-                  </td>
-                  <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
-                    {formatPrice(order.totalPrice)} ₼
-                  </td>
-                  <td className="px-6 py-4 text-center">
-                    <OrderStatusBadge status={order.status} />
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => {
-                          setSelectedOrder(order);
-                          setIsModalOpen(true);
-                        }}
-                        aria-label="Sifarişə bax"
-                        className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
-                      >
-                        <Eye size={18} />
-                      </button>
-                      {canCancelOrder(order) && (
-                        <button
-                          onClick={() => handleDelete(order._id)}
-                          aria-label="Sifarişi ləğv et"
-                          className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+      {isLoading ? (
+        <Loading />
+      ) : isError ? (
+        <ErrorMessage text="Sifarişləri yükləmək mümkün olmadı." onRetry={refetch} />
+      ) : orders.length === 0 ? (
+        <EmptyList
+          text="Heç bir sifariş tapılmadı."
+          onReset={hasFilters ? reset : undefined}
+        />
+      ) : (
+        <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+                  <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
+                  <th className="px-6 py-4 border-b border-slate-50">Müştəri</th>
+                  <th className="px-6 py-4 border-b border-slate-50 text-center">
+                    Tarix
+                  </th>
+                  <th className="px-6 py-4 border-b border-slate-50 text-center">
+                    Məbləğ
+                  </th>
+                  <th className="px-6 py-4 border-b border-slate-50 text-center">
+                    Status
+                  </th>
+                  <th className="px-6 py-4 border-b border-slate-50 text-right">
+                    Fəaliyyət
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {orders.length === 0 && (
-        <div className="py-20 text-center">
-          <Package className="mx-auto text-slate-200 mb-4" size={64} />
-          <p className="text-slate-500 text-lg font-medium">
-            Heç bir sifariş tapılmadı.
-          </p>
+              </thead>
+              <tbody className="divide-y divide-slate-50 text-slate-700">
+                {orders.map((order) => (
+                  <tr
+                    key={order._id}
+                    className="hover:bg-slate-50/50 transition-colors group"
+                  >
+                    <td className="px-6 py-4">
+                      <span className="text-xs font-bold text-primary">
+                        #ORD-{order._id.slice(-4).toUpperCase()}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-sm font-semibold text-slate-800">
+                        {order.user?.name || "Silinmiş hesab"}
+                      </p>
+                    </td>
+                    <td className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
+                      {new Date(order.createdAt).toLocaleDateString("az-AZ")}
+                    </td>
+                    <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
+                      {formatPrice(order.totalPrice)} ₼
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <OrderStatusBadge status={order.status} />
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => {
+                            setSelectedOrder(order);
+                            setIsModalOpen(true);
+                          }}
+                          aria-label="Sifarişə bax"
+                          className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
+                        >
+                          <Eye size={18} />
+                        </button>
+                        {canCancelOrder(order) && (
+                          <button
+                            onClick={() => handleDelete(order._id)}
+                            aria-label="Sifarişi ləğv et"
+                            className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
       <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />

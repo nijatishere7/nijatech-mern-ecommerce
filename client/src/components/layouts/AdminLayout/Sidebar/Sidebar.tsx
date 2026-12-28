@@ -61,10 +61,10 @@ const SidebarLink = ({ to, name, icon: Icon, onClose }: SidebarLinkProps) => (
 type SidebarProps = { isOpen: boolean; onClose: () => void };
 
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
-  const { data: categoryCounts = {} } = useGetCategoryCountsQuery();
+  const { data: categoryCounts } = useGetCategoryCountsQuery();
 
   const limit = 200;
-  const currentCount = Object.values(categoryCounts).reduce(
+  const currentCount = Object.values(categoryCounts ?? {}).reduce(
     (sum, count) => sum + count,
     0,
   );
@@ -123,7 +123,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
         <div className="p-4 border-t border-[#e7ebf3]">
           <div
-            className={`${bgColor} rounded-xl p-4 transition-colors duration-500`}
+            className={`${bgColor} rounded-xl p-4 transition-colors duration-500 ${categoryCounts ? "" : "invisible"}`}
           >
             <div className="flex justify-between items-center mb-1">
               <p className="text-[10px] font-bold text-[#0d121b] tracking-wider">

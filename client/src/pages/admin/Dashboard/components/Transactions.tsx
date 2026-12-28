@@ -18,7 +18,7 @@ import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
 // Components
-import { Loading, OrderStatusBadge } from "@/components/shared";
+import { ErrorMessage, Loading, OrderStatusBadge } from "@/components/shared";
 import { OrderDetailsModal } from "../../Orders/OrderDetailsModal";
 
 // React Router
@@ -30,7 +30,9 @@ export const Transactions = () => {
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-  const { data, isLoading } = useSearchOrdersQuery({ page: 1 });
+  const { data, isLoading, isError, refetch } = useSearchOrdersQuery({
+    page: 1,
+  });
 
   const recentOrders = data?.orders.slice(0, 5) ?? [];
 
@@ -53,6 +55,14 @@ export const Transactions = () => {
   };
 
   if (isLoading) return <Loading />;
+
+  if (isError)
+    return (
+      <ErrorMessage
+        text="Son sifarişləri yükləmək mümkün olmadı."
+        onRetry={refetch}
+      />
+    );
 
   return (
     <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden col-span-12">
