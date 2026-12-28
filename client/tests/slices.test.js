@@ -126,7 +126,7 @@ describe("cart quantities and merging", () => {
   });
 });
 
-// The same rule as server/controllers/order.controller.js.
+// The same rule as server/controllers/order.controller.ts.
 describe("cart totals", () => {
   it.each([
     ["an empty cart", [], { subtotal: 0, shipping: 0, total: 0 }],

@@ -4,7 +4,7 @@ Local setup, environment variables, data and deployment. For the project overvie
 
 ## Local setup
 
-Requires Node.js 20+, a MongoDB database (Atlas, or a local **replica set**, because orders use transactions) and a Cloudinary account.
+Requires Node.js 22.18+ (the server is TypeScript that Node runs directly), a MongoDB database (Atlas, or a local **replica set**, because orders use transactions) and a Cloudinary account.
 
 Server:
 
@@ -48,6 +48,7 @@ The API refuses to start without `MONGO_URI` and `JWT_SECRET`, and names what is
 ## Checks
 
 ```powershell
+cd server; npm run typecheck  # TypeScript; Node itself doesn't check types
 cd server; npm test        # API tests against an in-memory MongoDB
 cd client; npm test        # cart, session, wishlist and admin-guard tests
 cd client; npm run build   # must pass; Vercel runs the same build
@@ -57,17 +58,17 @@ cd client; npm run lint    # ESLint; must report nothing
 - `npm run test:watch` reruns tests while you edit.
 - Tests never read `.env`, never touch the real database and never send email.
 - The first server run downloads a MongoDB binary (about 780 MB on Windows) and caches it in `~/.cache/mongodb-binaries`.
-- GitHub Actions (`.github/workflows/ci.yml`) runs both test suites, the client lint and the client build on every pull request and every push to `main`. It does not block a deploy by itself.
+- GitHub Actions (`.github/workflows/ci.yml`) runs both test suites, the server type check, the client lint and the client build on every pull request and every push to `main`. It does not block a deploy by itself.
 
 ## Data
 
 ### Sample catalog
 
 ```powershell
-cd server; node seeder.js
+cd server; node seeder.ts
 ```
 
-> **Warning:** `seeder.js` **deletes all products** and then inserts the catalog from `server/products.js`. Orders and users are not touched. For a database that is not on this computer (Atlas) it stops and shows the host; add `--confirm-wipe` only if you really want to replace that catalog.
+> **Warning:** `seeder.ts` **deletes all products** and then inserts the catalog from `server/products.ts`. Orders and users are not touched. For a database that is not on this computer (Atlas) it stops and shows the host; add `--confirm-wipe` only if you really want to replace that catalog.
 
 ### First admin
 
@@ -85,7 +86,7 @@ Recommended service settings:
 
 - Root directory: `server`.
 - Build: `npm ci`.
-- Start: `node app.js`, so that Render's stop signal reaches the server directly.
+- Start: `node app.js` (it starts `app.ts`, so Node must be 22.18 or newer), so that Render's stop signal reaches the server directly.
 - Health check path: `/api/health`. Render then sends visitors to a new version only once it answers `200`.
 - Env: `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL=https://nijatech.vercel.app`, `API_PROXY_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUDINARY_*`.
 - Free tier sleeps after ~15 min idle; the first request then takes ~30 s.

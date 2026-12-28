@@ -1,4 +1,4 @@
-// Keep in sync with server/models/product.model.js.
+// Keep in sync with server/models/product.model.ts.
 export const CATEGORY_LABELS = {
   Laptops: "Noutbuklar",
   Monitors: "Monitorlar",

@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 - **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both call `/api` on the site's own address (`src/api/config.js`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
-- **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.js` builds the Express app; `app.js` loads `.env`, connects to MongoDB and starts listening. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
+- **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.ts` builds the Express app; `app.ts` loads `.env`, connects to MongoDB and starts listening. It is written in strict TypeScript without a build step: Node removes the types itself, so only syntax that can simply be removed is allowed (no `enum`), and imports name the `.ts` file. `app.js` only starts `app.ts`. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
 - **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
 
 ## Data model
@@ -55,9 +55,9 @@ sequenceDiagram
 
 ### Session cookie
 
-- The token is only in the cookie, never in a response body, `localStorage` or a header, so a script injected into the page can't steal it. `config/session.js` sets it: `HttpOnly`, `SameSite=Strict`, `Path=/api`, and `Secure` when `FRONTEND_URL` is HTTPS.
+- The token is only in the cookie, never in a response body, `localStorage` or a header, so a script injected into the page can't steal it. `config/session.ts` sets it: `HttpOnly`, `SameSite=Strict`, `Path=/api`, and `Secure` when `FRONTEND_URL` is HTTPS.
 - Browsers block cookies between different sites, so the client always calls `/api` on the site's own address. Vercel (`client/vercel.json`) or, during development, Vite (`client/vite.config.js`) forwards the request to the API.
-- **Other sites** can't use a visitor's login: the browser doesn't send them the cookie, and `middlewares/origin.middleware.js` refuses every change that names another `Origin`.
+- **Other sites** can't use a visitor's login: the browser doesn't send them the cookie, and `middlewares/origin.middleware.ts` refuses every change that names another `Origin`.
 - **Logout** (`POST /api/auth/logout`) removes the cookie, because page scripts can't. If the request fails, the user stays signed in and is told so.
 
 ### Password reset
@@ -70,13 +70,13 @@ A leaked database row cannot be used to reset a password, because only the hash 
 
 ## Validation and errors
 
-- **Requests:** `middlewares/validate.middleware.js` checks auth and order bodies against the Zod schemas in `schemas/` and drops unknown fields. New passwords need at least 6 characters.
-- **Products:** the controller keeps only the known product fields; the rules (price above 0, rating 0–5, …) live in `models/product.model.js`.
-- **Errors:** every API error is JSON in the form `{ "message": "…" }`. Handlers don't catch errors themselves: `middlewares/error.middleware.js` turns bad input into `400` and anything unexpected into a logged `500` without internal details.
+- **Requests:** `middlewares/validate.middleware.ts` checks auth and order bodies against the Zod schemas in `schemas/` and drops unknown fields. A handler typed with `BodyHandler<typeof schema>` gets the type of `req.body` from the same schema. New passwords need at least 6 characters.
+- **Products:** the controller keeps only the known product fields; the rules (price above 0, rating 0–5, …) live in `models/product.model.ts`.
+- **Errors:** every API error is JSON in the form `{ "message": "…" }`. Handlers don't catch errors themselves: `middlewares/error.middleware.ts` turns bad input into `400` and anything unexpected into a logged `500` without internal details.
 
 ## Abuse protection
 
-Limits live in `middlewares/rateLimit.middleware.js`; going over one returns `429`.
+Limits live in `middlewares/rateLimit.middleware.ts`; going over one returns `429`.
 
 | Action | Limit |
 |---|---|
@@ -131,7 +131,7 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 - **Create / edit** (`POST /api/products`, `PUT /api/products/:id`): the admin modal sends title, brand, category, prices, discount, rating, specs and a list of **image URLs**. The category must be one of `PRODUCT_CATEGORIES`. The discounted price must be below the price (`400` otherwise), and the server calculates the discount percentage.
 - **Delete** (`DELETE /api/products/:id`): invalid ids return `400`. Past orders are unaffected thanks to the item snapshot.
 - **Catalog counts**: `GET /api/products/category-counts` counts the products of each category for the home page and the admin product page.
-- **Bulk load**: `node seeder.js` replaces the whole product collection with `server/products.js`.
+- **Bulk load**: `node seeder.ts` replaces the whole product collection with `server/products.ts`.
 - **Stock**: an empty stock number means the product is not tracked and has no limit. With a number, placing an order lowers it and cancelling puts it back, each in one database transaction with the order. `fromStock` on the order item records whether anything was taken. The admin window sends the stock only when it was changed, so sales made in the meantime are kept.
 
 ### Users
