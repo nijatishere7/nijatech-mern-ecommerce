@@ -247,12 +247,14 @@ export const searchOrders: RequestHandler = async (req, res) => {
   }
   if (search) {
     const text = containsText(search);
+    // The panel shows an order as #ORD-3DAA or #0ABCDE.
+    const code = containsText(search.replace(/^#?(ORD-)?/i, "") || search);
     const customers = (await User.distinct("_id", {
       name: text,
     })) as Types.ObjectId[];
     filter.$or = [
       { user: { $in: customers } },
-      { $expr: { $regexMatch: { input: { $toString: "$_id" }, regex: text } } },
+      { $expr: { $regexMatch: { input: { $toString: "$_id" }, regex: code } } },
     ];
   }
 

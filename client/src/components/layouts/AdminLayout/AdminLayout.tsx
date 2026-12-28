@@ -2,7 +2,7 @@
 import { Suspense, useState } from "react";
 
 // React Router
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 
 // Components
 import { Header } from "./Header/Header";
@@ -14,6 +14,8 @@ import { Menu, X } from "lucide-react";
 
 export const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const { key, pathname, search } = useLocation();
 
   return (
     <div className="flex min-h-screen bg-gray-100 relative">
@@ -44,7 +46,8 @@ export const AdminLayout = () => {
 
         <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
           <Suspense fallback={<Loading />}>
-            <Outlet />
+            {/* A search from the header starts its list afresh. */}
+            <Outlet key={search ? key : pathname} />
           </Suspense>
         </main>
       </div>

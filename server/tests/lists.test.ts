@@ -216,6 +216,17 @@ describe("GET /api/orders/search", () => {
     expect(ids(await search("?status=shipped&search=aysel"))).toEqual([]);
   });
 
+  it("finds an order by its code as the panel shows it", async () => {
+    const user = await createUser();
+    const order = await createOrder(user);
+    await createOrder(user);
+    const code = order.id.slice(-4).toUpperCase();
+
+    for (const text of [`#ORD-${code}`, `ord-${code}`, `#${code}`, order.id])
+      expect(ids(await search(`?search=${encodeURIComponent(text)}`))).toEqual([order.id]);
+    expect(ids(await search(`?search=${encodeURIComponent("#ORD-")}`))).toEqual([]);
+  });
+
   it("counts every status, whatever the filter", async () => {
     const user = await createUser();
     await createOrder(user);

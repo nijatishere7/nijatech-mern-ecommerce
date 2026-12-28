@@ -30,3 +30,11 @@ afterEach(() => {
 // SweetAlert gives the focus back 100 ms after a dialog closes, which crashes
 // if the page is gone by then.
 afterAll(() => new Promise<void>((resolve) => setTimeout(resolve, 100)));
+
+// jsdom has no innerText, and SweetAlert writes its titles with it.
+Object.defineProperty(HTMLElement.prototype, "innerText", {
+  configurable: true,
+  set(this: HTMLElement, text: string) {
+    this.textContent = text;
+  },
+});

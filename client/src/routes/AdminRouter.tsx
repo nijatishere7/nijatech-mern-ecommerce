@@ -1,5 +1,5 @@
 // React router
-import { Route, Routes, Navigate } from "react-router";
+import { Route, Routes, Navigate, useLocation } from "react-router";
 
 // Redux
 import { useSelector } from "react-redux";
@@ -45,9 +45,13 @@ const NotificationsPage = lazyPage(
 export const AdminRouter = () => {
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
 
-  if (!isAuthenticated || user?.role !== "admin") {
-    return <Navigate to="/" replace />;
+  const { pathname, search } = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace state={{ from: pathname + search }} />;
   }
+
+  if (user?.role !== "admin") return <Navigate to="/" replace />;
 
   return (
     <Routes>

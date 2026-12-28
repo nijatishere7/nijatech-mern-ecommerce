@@ -267,7 +267,8 @@ describe("users page", () => {
   it("sends the role it asks for", async () => {
     const row = await openUsers();
 
-    fireEvent.click(row.getByTitle("Admin et"));
+    fireEvent.click(row.getByRole("button", { name: "Admin et" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Bəli" }));
 
     await waitFor(() => expect(requests.some(({ method }) => method === "PUT")).toBe(true));
     const sent = requests.find(({ method }) => method === "PUT");
@@ -278,8 +279,8 @@ describe("users page", () => {
     await openUsers();
 
     const own = within(screen.getByText("admin@example.com").closest("tr")!);
-    expect(own.queryByTitle("Admin et")).toBeNull();
-    expect(own.queryByTitle("Adi istifadəçi et")).toBeNull();
+    expect(own.queryByRole("button", { name: "Admin et" })).toBeNull();
+    expect(own.queryByRole("button", { name: "Adi istifadəçi et" })).toBeNull();
   });
 });
 

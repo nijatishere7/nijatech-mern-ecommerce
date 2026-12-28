@@ -2,7 +2,7 @@
 import { useState, type ChangeEvent } from "react";
 
 // Icons
-import { Edit3, LogOut, ChevronRight } from "lucide-react";
+import { ChevronRight, Edit3, LogOut, ShieldCheck } from "lucide-react";
 
 // Redux
 import { useDispatch } from "react-redux";
@@ -17,7 +17,7 @@ import { signOut } from "@/api/session";
 import toast from "react-hot-toast";
 
 // React Router
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 // Utils
 import { getErrorMessage } from "@/utils";
@@ -147,6 +147,15 @@ export const ProfileSidebar = ({
             </button>
           ))}
         </nav>
+
+        {user.role === "admin" && (
+          <Link
+            to="/admin"
+            className="mt-2 flex items-center justify-center lg:justify-start gap-3 p-2.5 text-sm rounded-xl font-medium text-gray-600 max-lg:bg-gray-50 hover:bg-gray-100 transition-all"
+          >
+            <ShieldCheck size={20} /> Admin panel
+          </Link>
+        )}
 
         <div className="max-lg:hidden h-px bg-gray-100 my-4"></div>
 

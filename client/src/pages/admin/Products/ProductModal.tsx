@@ -13,6 +13,7 @@ import {
 
 // Utils
 import { CATEGORY_LABELS, getErrorMessage } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Toast
 import toast from "react-hot-toast";
@@ -50,13 +51,32 @@ const SPECS = [
 type ProductModalProps = { onClose: () => void; editData: Product | null };
 
 export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
-  const [formData, setFormData] = useState<ProductFields>(editData ?? EMPTY_PRODUCT);
+  const savedData: ProductFields = editData ?? EMPTY_PRODUCT;
 
-  const [createProduct, { isLoading }] = useCreateProductMutation();
+  const [formData, setFormData] = useState(savedData);
 
-  const [updateProduct] = useUpdateProductMutation();
+  const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
 
-  const dialog = useDialog(true, onClose);
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
+
+  const isSaving = isCreating || isUpdating;
+
+  const handleClose = async () => {
+    if (isSaving) return;
+
+    const canClose =
+      formData === savedData ||
+      (await confirmAction({
+        title: "Dəyişikliklər saxlanılmasın?",
+        text: "Yazdıqlarınız itəcək.",
+        confirmText: "Bəli, bağla",
+        cancelText: "Redaktəyə qayıt",
+        isDanger: true,
+      }));
+    if (canClose) onClose();
+  };
+
+  const dialog = useDialog(true, handleClose);
 
   const title = editData ? "Məhsulu Redaktə Et" : "Yeni Məhsul Əlavə Et";
 
@@ -121,7 +141,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
             {title}
           </h2>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Bağla"
             className="p-2 hover:bg-slate-100 rounded-full transition-colors"
           >
@@ -339,17 +359,17 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-6 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors"
             >
               Ləğv et
             </button>
             <button
-              disabled={isLoading}
+              disabled={isSaving}
               type="submit"
               className="flex items-center gap-2 px-10 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
             >
-              {isLoading ? (
+              {isSaving ? (
                 "Yadda saxlanılır..."
               ) : (
                 <>
