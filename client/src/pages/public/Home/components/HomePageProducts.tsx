@@ -23,8 +23,6 @@ export const HomePageProducts = () => {
         return products.filter((p) => p.discountedPrice).slice(0, 8);
       case "new":
         return [...products].reverse().slice(0, 8);
-      case "rating":
-        return [...products].sort((a, b) => b.rating - a.rating).slice(0, 8);
       default:
         return products.slice(0, 8);
     }
@@ -35,13 +33,12 @@ export const HomePageProducts = () => {
   const tabs = [
     { id: "discount", label: "Endirimlər" },
     { id: "new", label: "Yeni məhsullar" },
-    { id: "rating", label: "Ən yüksək reytinq" },
   ];
 
   return (
-    <div className="py-16">
+    <div className="py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex justify-center sm:justify-start">
+        <div className="mb-6 flex justify-center sm:justify-start">
           <div className="inline-flex bg-gray-200/50 p-1 rounded-2xl">
             {tabs.map((tab) => (
               <button
@@ -77,7 +74,7 @@ export const HomePageProducts = () => {
           )}
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-8 text-center">
           <Link
             to="/products"
             className="btn-secondary"

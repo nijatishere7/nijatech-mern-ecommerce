@@ -22,21 +22,23 @@ const products = [
   product("p1"),
   product("p2", { rating: 5 }),
   product("p3"),
-  product("p4", { discountedPrice: 900, discountPercentage: 10 }),
+  product("p4", { discountedPrice: 900, discountPercentage: 9.6 }),
   product("p5"),
 ];
 
+let catalog = products;
 let brandsFail = false;
 let sent: string[];
 
 beforeEach(() => {
+  catalog = products;
   brandsFail = false;
   sent = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (request: Request) => {
       if (request.method !== "GET") sent.push(`${request.method} ${request.url}`);
-      let data: object = products;
+      let data: object = catalog;
       if (request.url.endsWith("/category-counts")) data = { Laptops: 5 };
       if (request.url.endsWith("/brands"))
         data = { Laptops: ["Acer", "Logitech"], SSD: ["Acer", "Western Digital"] };
@@ -72,8 +74,10 @@ describe("the home page", () => {
   const openHome = async () => {
     const { HomePage } = await import("@/pages/public/Home/HomePage");
     await open(HomePage);
-    await screen.findByRole("heading", { name: "Laptop p3" });
+    await waitFor(() => expect(slides()).toHaveLength(3));
   };
+  const slides = () => [...document.querySelectorAll(".mySwiper .swiper-slide")];
+  const slideTitles = () => slides().map((slide) => slide.querySelector("h2")!.textContent);
 
   it("has one main heading", async () => {
     await openHome();
@@ -85,24 +89,61 @@ describe("the home page", () => {
   it("has one button per slide, and an offer only on a cheaper product", async () => {
     await openHome();
 
-    const slides = [...document.querySelectorAll(".mySwiper .swiper-slide")];
-    expect(slides).toHaveLength(3);
-    slides.forEach((slide) =>
+    slides().forEach((slide) =>
       expect(slide.querySelectorAll('a[href^="/product/"]:not([aria-hidden])')).toHaveLength(1),
     );
-    expect(slides.map((slide) => slide.textContent!.includes("Endirim"))).toEqual([
-      false,
+    expect(slides().map((slide) => slide.textContent!.includes("Endirim"))).toEqual([
       true,
       false,
+      false,
     ]);
+    expect(slides()[0].textContent).toContain("Endirim -10%");
     expect(document.body.textContent).not.toMatch(/Yeni Təklif/);
+  });
+
+  it("shows the products with a discount from 7% in the slider", async () => {
+    catalog = [6.9, 7, null, 12, 8, 9].map((discountPercentage, i) =>
+      product(`d${i}`, { discountedPrice: discountPercentage && 900, discountPercentage }),
+    );
+    await openHome();
+
+    expect(slideTitles()).toEqual(["Laptop d1", "Laptop d3", "Laptop d4"]);
+  });
+
+  it("fills the slider with other products when there are few offers", async () => {
+    await openHome();
+
+    expect(slideTitles()).toEqual(["Laptop p4", "Laptop p1", "Laptop p2"]);
   });
 
   it("keeps the hidden slides out of the tab order", async () => {
     await openHome();
 
-    const slides = [...document.querySelectorAll(".mySwiper .swiper-slide > div")];
-    expect(slides.map((slide) => slide.hasAttribute("inert"))).toEqual([false, true, true]);
+    expect(slides().map((slide) => slide.firstElementChild!.hasAttribute("inert"))).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("shows every category at once", async () => {
+    await openHome();
+
+    expect(document.querySelectorAll('a[href^="/products?category="]')).toHaveLength(9);
+    expect(screen.queryByRole("button", { name: /kateqoriyalar/ })).toBeNull();
+  });
+
+  it("names the brands in a row below the products", async () => {
+    await openHome();
+
+    const brands = screen.getByRole("heading", { name: "Brendlər" });
+    const lastProduct = screen.getByRole("link", { name: "Bütün məhsullara bax" });
+    expect(lastProduct.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    const acer = screen.getByRole("link", { name: "Acer" });
+    expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
+    expect(acer.getAttribute("lang")).toBe("en");
+    expect(screen.getByRole("link", { name: "Bütün brendlər" }).getAttribute("href")).toBe("/brands");
   });
 
   it("names the lists after what they show", async () => {
@@ -110,10 +151,15 @@ describe("the home page", () => {
     await open(HomePageProducts);
     const titles = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ən yüksək reytinq" }));
-    await waitFor(() => expect(titles()[0]).toBe("Laptop p2"));
+    await waitFor(() => expect(titles()).toEqual(["Laptop p4"]));
     fireEvent.click(screen.getByRole("button", { name: "Yeni məhsullar" }));
     expect(titles()[0]).toBe("Laptop p5");
+    // No list by rating: the shop has no reviews.
+    const tabs = screen.getByRole("button", { name: "Yeni məhsullar" }).parentElement!;
+    expect([...tabs.children].map((tab) => tab.textContent)).toEqual([
+      "Endirimlər",
+      "Yeni məhsullar",
+    ]);
   });
 });
 
@@ -166,6 +212,14 @@ describe("contacts and links", () => {
       "mailto:azwebss@gmail.com",
     );
     expect(screen.queryByText("Canlı Dəstək")).toBeNull();
+  });
+
+  it("the menus name the discounts without a moving dot", async () => {
+    const { Navbar } = await import("@/components/layouts/MainLayout/Header/Navbar");
+    await open(Navbar);
+
+    const links = [...document.querySelectorAll('a[href="/products?discount=true"]')];
+    expect(links.map((link) => link.innerHTML)).toEqual(["Endirimlər", "Endirimlər"]);
   });
 
   it("the footer has links to pages, not buttons", async () => {

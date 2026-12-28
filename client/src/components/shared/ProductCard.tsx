@@ -13,7 +13,7 @@ import type { RootState } from "@/redux/store";
 import { ShoppingCart, Check, Heart } from "lucide-react";
 
 // Utils
-import { formatPrice, getMaxQuantity } from "@/utils";
+import { formatPrice, getMaxQuantity, hasBigDiscount } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
 // Components
@@ -21,9 +21,6 @@ import { ProductImage } from "./ProductImage";
 
 // Types
 import type { Product } from "@/types";
-
-// Nearly every product has a small discount, so only the larger ones get a badge.
-const MIN_BADGE_DISCOUNT = 7;
 
 type ProductCardProps = {
   product: Product;
@@ -42,8 +39,6 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
   const isWishlisted = useSelector((state: RootState) =>
     state.wishlist?.items?.some((item) => item._id === product._id),
   );
-
-  const discount = product.discountPercentage ?? 0;
 
   const specs = [
     product.ram,
@@ -78,9 +73,9 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
         <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
       </button>
       <div className="aspect-4/3 p-4 sm:p-6 flex items-center justify-center relative overflow-hidden">
-        {discount >= MIN_BADGE_DISCOUNT && (
+        {hasBigDiscount(product) && (
           <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-sale text-ink text-xs font-bold px-2 py-1 rounded-lg z-10">
-            -{Math.round(discount)}%
+            -{Math.round(product.discountPercentage ?? 0)}%
           </div>
         )}
         <ProductImage

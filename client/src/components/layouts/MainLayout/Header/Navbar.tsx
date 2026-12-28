@@ -125,13 +125,9 @@ export const Navbar = () => {
               ))}
               <Link
                 to="/products?discount=true"
-                className="relative group mr-2 text-gray-600 hover:text-red-600 transition-all"
+                className="text-gray-600 hover:text-red-600 transition-all"
               >
                 Endirimlər
-                <span className="absolute -top-1 -right-4 flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                </span>
               </Link>
             </div>
 
@@ -305,10 +301,9 @@ export const Navbar = () => {
               ))}
               <Link
                 to="/products?discount=true"
-                className="flex items-center justify-between p-4 bg-red-50 text-red-600 rounded-xl font-bold"
+                className="block p-4 bg-red-50 text-red-600 rounded-xl font-bold"
               >
                 Endirimlər
-                <span className="flex h-2 w-2 rounded-full bg-red-600 animate-pulse"></span>
               </Link>
             </nav>
 

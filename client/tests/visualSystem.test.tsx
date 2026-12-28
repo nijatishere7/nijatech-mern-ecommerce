@@ -187,6 +187,13 @@ describe("the styles", () => {
     expect(using(dark).filter((found) => found.includes("MainLayout"))).toEqual([]);
   });
 
+  it("have a yellow home page slider and no dark blocks around it", () => {
+    const onHome = (pattern: RegExp) =>
+      using(pattern).filter((found) => /[\\/]Home[\\/]/.test(found));
+    expect(onHome(/\bbg-hero\b/g)).not.toEqual([]);
+    expect(onHome(/\bbg-(slate|gray)-[89]00\b|\btext-white\/\d+/g)).toEqual([]);
+  });
+
   it("have flat colours", () => {
     expect(using(/bg-(linear|radial|gradient)-\S+/g)).toEqual([]);
   });
