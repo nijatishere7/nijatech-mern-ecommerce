@@ -97,17 +97,17 @@ export const EditProfileModal = ({
             />
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex flex-wrap gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary flex-1"
+              className="btn-secondary grow sm:flex-1 whitespace-nowrap"
             >
               Ləğv et
             </button>
             <button
               type="submit"
-              className="btn-primary flex-1"
+              className="btn-primary grow sm:flex-1 whitespace-nowrap"
             >
               <Save size={20} />
               Yadda saxla

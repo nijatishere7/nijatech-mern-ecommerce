@@ -182,26 +182,21 @@ describe("the styles", () => {
     expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("have a light header and footer", () => {
-    const dark = /\bbg-(slate|gray)-[89]00\b|\bbg-\[#\w+\]|\btext-white\/\d+/g;
-    expect(using(dark).filter((found) => found.includes("MainLayout"))).toEqual([]);
+  it("have no dark blocks", () => {
+    expect(using(/\bbg-(slate|gray)-[89]00\S*|\bbg-\[#\w+\]/g)).toEqual([]);
+    // White text with some transparency only makes sense on a dark block.
+    expect(using(/\btext-white\/\d+/g)).toEqual([]);
   });
 
-  it("have a yellow home page slider and no dark blocks around it", () => {
-    const onHome = (pattern: RegExp) =>
-      using(pattern).filter((found) => /[\\/]Home[\\/]/.test(found));
-    expect(onHome(/\bbg-hero\b/g)).not.toEqual([]);
-    expect(onHome(/\bbg-(slate|gray)-[89]00\b|\btext-white\/\d+/g)).toEqual([]);
+  it("take their blue and yellow from the tokens", () => {
+    // Green, amber and red may stay: they say that something is good or bad.
+    expect(
+      using(/\b(bg|text|border|ring|shadow)-(blue|indigo|purple|orange|yellow)-\d+\S*|\b(text|border)-\[#\w+\]/g),
+    ).toEqual([]);
   });
 
-  it("have no dark blocks or loose colours in the catalog and on the product page", () => {
-    const loose = /\bbg-(slate|gray)-[89]00\b|\bbg-(blue|green|purple|yellow)-\d+\b|\btext-yellow-\d+/g;
-    expect(using(loose).filter((found) => /[\\/]Products?[\\/]/.test(found) && !/admin/.test(found))).toEqual([]);
-  });
-
-  it("have no dark blocks or loose colours in the cart and the profile", () => {
-    const loose = /\bbg-(slate|gray)-[89]00\b|\bbg-(blue|green|purple|yellow)-\d+\b|\btext-(green|red)-500\b/g;
-    expect(using(loose).filter((found) => /[\\/](Cart|Profile)[\\/]/.test(found))).toEqual([]);
+  it("have a yellow home page slider", () => {
+    expect(using(/\bbg-hero\b/g).filter((found) => /[\\/]Home[\\/]/.test(found))).not.toEqual([]);
   });
 
   it("have flat colours", () => {
@@ -216,5 +211,24 @@ describe("the styles", () => {
     // The blue is written once, in .btn-primary.
     expect(using(/\bhover:bg-(primary-dark|slate-800)\b/g)).toEqual([]);
     expect(using(/\bbtn-primary\b/g).length).toBeGreaterThan(15);
+  });
+});
+
+describe("the brands page", () => {
+  it("shows what each brand sells, in Azerbaijani", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ Laptops: ["HP", "Samsung"], Monitors: ["Samsung"], SSD: ["Samsung"] }),
+      ),
+    );
+    const { BrandsPage } = await import("@/pages/public/Brands");
+    await open(BrandsPage);
+
+    const samsung = await screen.findByRole("link", { name: /Samsung/ });
+    expect(samsung.textContent).toContain("Noutbuklar, Monitorlar, SSD");
+    const hp = screen.getByRole("link", { name: /HP/ });
+    expect(hp.textContent).toContain("Noutbuklar");
+    expect(hp.textContent).not.toContain("Keep Reinventing");
   });
 });

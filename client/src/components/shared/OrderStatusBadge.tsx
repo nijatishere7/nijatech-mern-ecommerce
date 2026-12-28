@@ -14,7 +14,7 @@ import { ORDER_STATUS_LABELS } from "@/utils";
 import type { OrderStatus } from "@/types";
 
 const STYLES: Record<OrderStatus, { icon: LucideIcon; color: string }> = {
-  processing: { icon: Clock, color: "bg-blue-50 text-blue-700 border-blue-100" },
+  processing: { icon: Clock, color: "bg-tint text-primary border-tint" },
   shipped: { icon: Truck, color: "bg-amber-50 text-amber-800 border-amber-100" },
   delivered: {
     icon: CheckCircle2,

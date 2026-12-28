@@ -69,7 +69,7 @@ export const OrderDetailsModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/40 p-4">
       <div
         {...dialog}
         aria-label="Sifariş Detalları"
@@ -95,7 +95,7 @@ export const OrderDetailsModal = ({
 
         <div className="p-6 overflow-y-auto max-h-[75vh] space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
+            <div className="p-4 rounded-xl bg-page border border-line">
               <div className="flex items-center gap-2 mb-3 text-primary">
                 <User size={16} />{" "}
                 <span className="text-xs font-bold uppercase tracking-tight">
@@ -107,7 +107,7 @@ export const OrderDetailsModal = ({
               </p>
               <p className="text-xs text-slate-500 mb-2">{order.user?.email}</p>
 
-              <div className="flex items-center gap-2 text-slate-700 mt-2 pt-2 border-t border-blue-100/50">
+              <div className="flex items-center gap-2 text-slate-700 mt-2 pt-2 border-t border-line">
                 <Phone size={14} className="text-primary" />
                 <span className="text-xs font-bold">
                   {order.phone
@@ -189,7 +189,7 @@ export const OrderDetailsModal = ({
                   value={order.status}
                   disabled={isUpdating}
                   onChange={(e) => handleStatusChange(e.target.value as OrderStatus)}
-                  className="px-3 py-2 rounded-lg text-base sm:text-xs font-bold border outline-none focus:ring-2 focus:ring-primary/40 transition-all cursor-pointer bg-blue-50 text-blue-700 border-blue-200"
+                  className="px-3 py-2 rounded-lg text-base sm:text-xs font-bold border outline-none focus:ring-2 focus:ring-primary/40 transition-all cursor-pointer bg-tint text-primary border-line"
                 >
                   {[order.status, ...nextStatuses].map((status) => (
                     <option key={status} value={status}>

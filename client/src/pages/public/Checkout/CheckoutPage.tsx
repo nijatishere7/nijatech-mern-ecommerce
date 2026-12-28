@@ -14,10 +14,8 @@ import { useState, useRef, type SubmitEvent } from "react";
 // Icons
 import {
   ChevronLeft,
-  CreditCard,
   Truck,
   ShieldCheck,
-  MapPin,
 } from "lucide-react";
 
 // Toast
@@ -166,14 +164,11 @@ export const CheckoutPage = () => {
           <span>Səbətə qayıt</span>
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 space-y-8">
-            <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="bg-blue-100 p-2 rounded-lg text-primary">
-                  <MapPin size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">
+            <section className="bg-white p-5 sm:p-8 rounded-2xl border border-line">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold">
                   Çatdırılma Məlumatları
                 </h2>
               </div>
@@ -199,7 +194,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
                   />
                   <FieldNote
                     id="checkout-name"
@@ -221,7 +216,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
                   />
                   <FieldNote
                     id="checkout-phone"
@@ -244,7 +239,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500 resize-none"
+                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 resize-none"
                   ></textarea>
                   <FieldNote
                     id="checkout-address"
@@ -254,18 +249,15 @@ export const CheckoutPage = () => {
               </form>
             </section>
 
-            <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="bg-blue-100 p-2 rounded-lg text-primary">
-                  <CreditCard size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">
+            <section className="bg-white p-5 sm:p-8 rounded-2xl border border-line">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold">
                   Ödəniş Metodu
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="relative flex items-center p-4 border-2 border-blue-200 rounded-xl cursor-pointer transition-all">
+                <label className="relative flex items-center p-4 border-2 border-primary rounded-xl cursor-pointer transition-all">
                   <input
                     type="radio"
                     name="payment"
@@ -281,7 +273,7 @@ export const CheckoutPage = () => {
                   <Truck className="ml-auto text-gray-300" />
                 </label>
 
-                <label className="relative flex items-center p-4 border-2 border-gray-100 bg-gray-50 rounded-xl cursor-not-allowed">
+                <label className="relative flex items-center p-4 border-2 border-line bg-page rounded-xl cursor-not-allowed">
                   <input
                     type="radio"
                     name="payment"
@@ -307,7 +299,7 @@ export const CheckoutPage = () => {
           </div>
 
           <div className="lg:col-span-4">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 sticky top-28">
+            <div className="bg-white p-5 sm:p-8 rounded-2xl border border-line sticky top-28">
               <h3 className="text-xl font-bold text-slate-900 mb-6 text-center">
                 Sifariş Xülasəsi
               </h3>
@@ -342,7 +334,7 @@ export const CheckoutPage = () => {
                 ))}
               </ul>
 
-              <div className="space-y-3 pt-6 border-t border-gray-100">
+              <div className="space-y-3 pt-6 border-t border-line">
                 <div className="flex justify-between text-gray-600">
                   <span>Məhsullar:</span>
                   <span className="font-semibold">{formatPrice(subtotal)} AZN</span>
@@ -386,7 +378,7 @@ export const CheckoutPage = () => {
               </button>
 
               <div className="mt-6 flex items-center justify-center gap-2 text-gray-500">
-                <ShieldCheck size={18} className="text-green-500" />
+                <ShieldCheck size={18} className="text-green-700" />
                 <span className="text-xs">256-bit SSL ilə qorunur</span>
               </div>
             </div>

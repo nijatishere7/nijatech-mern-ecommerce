@@ -69,30 +69,25 @@ export const OrderSuccessPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4">
       <div className="max-w-2xl w-full">
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200 relative">
-          <div className="h-3 bg-primary w-full"></div>
-
-          <div className="p-8 md:p-12 text-center">
+        <div className="bg-white rounded-2xl overflow-hidden border border-line">
+          <div className="p-5 sm:p-8 md:p-12 text-center">
             <div className="mb-8 flex justify-center">
-              <div className="relative">
-                <div className="absolute inset-0 bg-green-100 rounded-full animate-ping opacity-25"></div>
-                <div className="relative bg-green-50 w-24 h-24 rounded-full flex items-center justify-center border-4 border-white shadow-lg">
-                  <CheckCircle2 size={48} className="text-green-600" />
-                </div>
+              <div className="bg-green-50 w-20 h-20 rounded-full flex items-center justify-center">
+                <CheckCircle2 size={40} className="text-green-700" />
               </div>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h1 className="text-3xl font-bold mb-4">
               Sifarişiniz Tamamlandı!
             </h1>
-            <p className="text-gray-500 text-lg mb-8 max-w-md mx-auto">
+            <p className="text-muted text-lg mb-8 max-w-md mx-auto">
               Təşəkkür edirik! Sifarişiniz uğurla qəbul edildi və hazırda emal
               olunur.
             </p>
 
-            <div className="bg-slate-50 rounded-2xl p-6 mb-10 grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-100">
+            <div className="bg-page rounded-2xl p-5 sm:p-6 mb-8 grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 border border-line">
               <div className="text-left space-y-1">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <p className="text-sm text-muted">
                   Sifariş Nömrəsi
                 </p>
                 <p className="text-lg font-bold text-slate-900">
@@ -100,7 +95,7 @@ export const OrderSuccessPage = () => {
                 </p>
               </div>
               <div className="text-left md:text-right space-y-1">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <p className="text-sm text-muted">
                   Təxmini Çatdırılma
                 </p>
                 <p className="text-lg font-bold text-slate-900">
@@ -131,7 +126,7 @@ export const OrderSuccessPage = () => {
             </div>
           </div>
 
-          <div className="bg-slate-50 p-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-gray-500">
+          <div className="bg-page p-6 border-t border-line flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-muted">
             <div className="flex items-center gap-2">
               <Package size={16} className="text-primary" />
               <span>Sifariş statusunu profilinizdən izləyə bilərsiniz.</span>
@@ -139,7 +134,7 @@ export const OrderSuccessPage = () => {
           </div>
         </div>
 
-        <p className="text-center mt-8 text-gray-500 text-sm">
+        <p className="text-center mt-8 text-muted text-sm">
           Sualınız var?{" "}
           <a
             href={`mailto:${CONTACT_EMAIL}`}

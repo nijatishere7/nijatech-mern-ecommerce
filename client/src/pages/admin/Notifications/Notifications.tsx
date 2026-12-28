@@ -56,7 +56,7 @@ export const NotificationsPage = () => {
             Sistemdə baş verən ən son yeniliklər və fəaliyyətlər.
           </p>
         </div>
-        <span className="whitespace-nowrap text-xs font-bold bg-blue-50 text-primary px-3 py-1.5 rounded-full">
+        <span className="whitespace-nowrap text-xs font-bold bg-tint text-primary px-3 py-1.5 rounded-full">
           Cəmi {data?.total ?? 0} bildiriş
         </span>
       </div>
@@ -67,15 +67,11 @@ export const NotificationsPage = () => {
             <Link
               key={n._id}
               to={n.link}
-              className="group bg-white border border-gray-100 p-4 rounded-xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer flex items-center justify-between"
+              className="group bg-white border border-line p-4 rounded-xl hover:border-primary transition-all cursor-pointer flex items-center justify-between"
             >
               <div className="min-w-0 flex items-center gap-4">
                 <div
-                  className={`size-12 rounded-full shrink-0 flex items-center justify-center ${
-                    n.type === "order"
-                      ? "bg-orange-100 text-orange-600"
-                      : "bg-purple-100 text-purple-600"
-                  }`}
+                  className="size-12 rounded-full shrink-0 flex items-center justify-center bg-tint text-ink"
                 >
                   {n.type === "order" ? (
                     <ShoppingCart size={20} />

@@ -57,14 +57,14 @@ const STATUS_CARDS: (CardStyle & { status: OrderStatus })[] = [
   {
     status: "processing",
     icon: <Package size={22} />,
-    color: "text-amber-600",
-    bg: "bg-amber-50",
+    color: "text-primary",
+    bg: "bg-tint",
   },
   {
     status: "shipped",
     icon: <Truck size={22} />,
-    color: "text-purple-600",
-    bg: "bg-purple-50",
+    color: "text-amber-800",
+    bg: "bg-amber-50",
   },
   {
     status: "delivered",
@@ -92,7 +92,7 @@ const OrderStatCard = ({
   color,
   bg,
 }: OrderStatCardProps) => (
-  <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
+  <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 flex items-center justify-between">
     <div>
       <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
         {title}
@@ -273,7 +273,7 @@ export const OrdersPage = () => {
                             setIsModalOpen(true);
                           }}
                           aria-label="Sifarişə bax"
-                          className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
+                          className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
                         >
                           <Eye size={18} />
                         </button>

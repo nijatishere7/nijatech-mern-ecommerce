@@ -1,5 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
+import type { ReactNode } from "react";
 
 // Icons
 import {
@@ -13,120 +14,88 @@ import {
 // Utils
 import { DELIVERY_TIME, FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/utils";
 
+type InfoCard = {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  badge?: string;
+};
+
 export const DeliveryPayment = () => {
   usePageTitle("Çatdırılma və ödəniş");
 
-  const deliveryOptions = [
+  const deliveryOptions: InfoCard[] = [
     {
-      icon: <Clock className="text-primary" size={32} />,
+      icon: <Clock size={24} />,
       title: "Sürətli Çatdırılma",
       description: `Çatdırılma müddəti: ${DELIVERY_TIME}.`,
     },
     {
-      icon: <Truck className="text-primary" size={32} />,
+      icon: <Truck size={24} />,
       title: "Çatdırılma Qiyməti",
       description:
         `${FREE_SHIPPING_OVER} AZN-dən yuxarı sifarişlər pulsuz çatdırılır. Digər sifarişlər üçün çatdırılma ${SHIPPING_FEE} AZN təşkil edir.`,
     },
   ];
 
-  const paymentMethods = [
+  const paymentMethods: InfoCard[] = [
     {
-      icon: <CreditCard className="text-gray-500" size={32} />,
+      icon: <CreditCard size={24} />,
       title: "Onlayn Ödəniş",
       badge: "Tezliklə",
       description:
         "Onlayn kart ödənişi hələ aktiv deyil. Hazırda yalnız sifarişi təhvil alanda nağd və ya kartla ödəyə bilərsiniz.",
     },
     {
-      icon: <BadgeCheck className="text-green-600" size={32} />,
+      icon: <BadgeCheck size={24} />,
       title: "Qapıda Ödəniş",
       description:
         "Sifarişinizi təhvil alan zaman nağd və ya terminal vasitəsilə kartla ödəniş etmək mümkündür.",
     },
     {
-      icon: <ShieldCheck className="text-green-600" size={32} />,
+      icon: <ShieldCheck size={24} />,
       title: "Təhlükəsizlik",
       description:
         "Saytda kart məlumatlarınız istənilmir və saxlanılmır. Ödəniş yalnız sifarişi təhvil alanda edilir.",
     },
   ];
 
+  const sections = [
+    { title: "Çatdırılma Şərtləri", columns: "md:grid-cols-2", items: deliveryOptions },
+    { title: "Ödəniş Üsulları", columns: "md:grid-cols-3", items: paymentMethods },
+  ];
+
   return (
     <div className="min-h-screen">
-      <div className="bg-slate-900 py-16 px-4">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Çatdırılma və Ödəniş
-          </h1>
-          <p className="text-slate-300 text-lg max-w-2xl mx-auto">
-            Sifarişlərinizin sürətli və təhlükəsiz çatdırılması üçün bütün
-            şərtləri sadələşdirdik.
-          </p>
-        </div>
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h1 className="text-3xl font-bold">Çatdırılma və Ödəniş</h1>
 
-      <div className="max-w-7xl mx-auto px-4 py-16 space-y-20">
-        <section>
-          <div className="flex items-center gap-4 mb-10">
-            <div className="w-12 h-1 bg-primary rounded-full"></div>
-            <h2 className="text-3xl font-bold text-slate-900">
-              Çatdırılma Şərtləri
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {deliveryOptions.map((item, index) => (
-              <div
-                key={index}
-                className="p-8 bg-white rounded-2xl border border-gray-200"
-              >
-                <div className="mb-6 p-4 bg-slate-100 w-fit rounded-xl">
-                  {item.icon}
+        {sections.map(({ title, columns, items }) => (
+          <section key={title} className="mt-10">
+            <h2 className="text-xl font-bold mb-4">{title}</h2>
+            <div className={`grid grid-cols-1 ${columns} gap-4 sm:gap-6`}>
+              {items.map((item) => (
+                <div
+                  key={item.title}
+                  className="p-5 sm:p-6 bg-white rounded-2xl border border-line"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    {item.icon}
+                    <h3 className="text-lg font-bold">{item.title}</h3>
+                    {item.badge && (
+                      <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-muted leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-slate-600 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <div className="flex items-center gap-4 mb-10">
-            <div className="w-12 h-1 bg-green-600 rounded-full"></div>
-            <h2 className="text-3xl font-bold text-slate-900">
-              Ödəniş Üsulları
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {paymentMethods.map((item, index) => (
-              <div
-                key={index}
-                className="p-8 bg-white rounded-2xl border border-gray-200"
-              >
-                <div className="mb-6 p-4 bg-slate-100 w-fit rounded-xl">
-                  {item.icon}
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">
-                  {item.title}
-                </h3>
-                {item.badge && (
-                  <span className="inline-block mb-3 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
-                    {item.badge}
-                  </span>
-                )}
-                <p className="text-slate-600 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

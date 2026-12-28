@@ -115,19 +115,16 @@ export const UsersPage = () => {
           title="Toplam İstifadəçi"
           value={counts && counts.user + counts.admin}
           icon={<Users />}
-          color="bg-blue-50 text-primary"
         />
         <StatCard
           title="Adminlər"
           value={counts?.admin}
           icon={<ShieldCheck />}
-          color="bg-emerald-50 text-emerald-700"
         />
         <StatCard
           title="Adi İstifadəçilər"
           value={counts?.user}
           icon={<UserIcon />}
-          color="bg-amber-50 text-amber-600"
         />
       </div>
 
@@ -213,7 +210,7 @@ export const UsersPage = () => {
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide ${
                         user.role === "admin"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
-                          : "bg-blue-50 text-primary border border-blue-100"
+                          : "bg-tint text-primary border border-tint"
                       }`}
                     >
                       {user.role === "admin" ? (

@@ -133,7 +133,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             <div className="fixed top-16 inset-x-4 sm:absolute sm:top-full sm:inset-x-auto sm:left-0 mt-2 sm:w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2">
               {products.length > 0 && (
                 <div className="mb-2">
-                  <div className="px-4 py-1 text-xs font-bold text-primary uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
                     Məhsullar
                   </div>
                   {products.slice(0, 5).map((p) => (
@@ -164,7 +164,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {users.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-xs font-bold text-purple-700 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
                     İstifadəçilər
                   </div>
                   {users.slice(0, 5).map((u) => (
@@ -173,7 +173,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                       onClick={() => openResult("users", u.email)}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
-                      <div className="size-10 rounded-full bg-indigo-50 border border-indigo-100 overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="size-10 rounded-full bg-tint overflow-hidden shrink-0 flex items-center justify-center">
                         {u.avatar ? (
                           <img
                             src={u.avatar}
@@ -181,7 +181,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-xs font-bold text-indigo-500">
+                          <span className="text-xs font-bold text-ink">
                             {u.name?.charAt(0).toUpperCase()}
                           </span>
                         )}
@@ -201,7 +201,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {orders.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-xs font-bold text-orange-700 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
                     Sifarişlər
                   </div>
                   {orders.slice(0, 5).map((o) => (
@@ -210,8 +210,8 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                       onClick={() => openResult("orders", o._id)}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
-                      <div className="size-10 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                        <ShoppingCart size={18} className="text-orange-500" />
+                      <div className="size-10 rounded-lg bg-tint flex items-center justify-center shrink-0">
+                        <ShoppingCart size={18} className="text-ink" />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-medium text-slate-700">
@@ -263,7 +263,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                 <span className="text-sm font-bold text-slate-700">
                   Bildirişlər
                 </span>
-                <span className="text-xs bg-blue-100 text-primary px-2 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-tint text-primary px-2 py-0.5 rounded-full font-bold">
                   {notifications.length} Aktiv
                 </span>
               </div>
@@ -280,7 +280,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                     >
                       <div className="flex gap-3">
                         <div
-                          className={`size-8 rounded-full shrink-0 flex items-center justify-center ${n.type === "order" ? "bg-orange-100 text-orange-600" : "bg-purple-100 text-purple-600"}`}
+                          className="size-8 rounded-full shrink-0 flex items-center justify-center bg-tint text-ink"
                         >
                           {n.type === "order" ? (
                             <ShoppingCart size={14} />
@@ -330,7 +330,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
         {/* On phones the menu leads to the settings. */}
         <div className="max-sm:hidden flex items-center gap-3 ml-2">
           <div className="text-right hidden sm:block">
-            <p className="text-sm font-bold text-[#0d121b]">
+            <p className="text-sm font-bold text-ink">
               {currentUser?.name}
             </p>
             <p className="text-xs text-slate-500">
