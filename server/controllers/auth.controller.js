@@ -177,7 +177,11 @@ export const updateUserProfile = async (req, res) => {
     user.phone = req.body.phone ?? user.phone;
     user.address = req.body.address ?? user.address;
 
+    const oldAvatar = user.avatar;
+    if (req.file) user.avatar = req.file.path;
+
     const updatedUser = await user.save();
+    if (req.file) await deleteImage(oldAvatar);
 
     startSession(res, updatedUser);
     res.json({

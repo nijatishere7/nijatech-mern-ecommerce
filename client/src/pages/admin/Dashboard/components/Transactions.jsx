@@ -1,9 +1,9 @@
 // Hooks
-import { useState, useMemo } from "react";
+import { useState } from "react";
 
 // Redux
 import {
-  useGetOrdersQuery,
+  useSearchOrdersQuery,
   useDeleteOrderMutation,
 } from "@/redux/services/orderApi";
 
@@ -32,16 +32,11 @@ export const Transactions = () => {
 
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  const { data: orders, isLoading } = useGetOrdersQuery();
+  const { data, isLoading } = useSearchOrdersQuery({ page: 1 });
+
+  const recentOrders = data?.orders.slice(0, 5) ?? [];
 
   const [deleteOrder] = useDeleteOrderMutation();
-
-  const recentOrders = useMemo(() => {
-    if (!orders) return [];
-    return [...orders]
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 5);
-  }, [orders]);
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
@@ -171,7 +166,7 @@ export const Transactions = () => {
       <OrderDetailsModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        order={orders?.find((order) => order._id === selectedOrderId)}
+        order={recentOrders.find((order) => order._id === selectedOrderId)}
       />
     </div>
   );

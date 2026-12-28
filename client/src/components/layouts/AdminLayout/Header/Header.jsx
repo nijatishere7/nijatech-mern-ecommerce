@@ -3,9 +3,11 @@ import { useState, useEffect, useRef } from "react";
 
 // Redux
 import { useSelector, useDispatch } from "react-redux";
-import { useGetUsersQuery } from "@/redux/services/userApi";
-import { useGetOrdersQuery } from "@/redux/services/orderApi";
-import { useGetProductsQuery } from "@/redux/services/productApi";
+import { useSearchUsersQuery } from "@/redux/services/userApi";
+import { useSearchOrdersQuery } from "@/redux/services/orderApi";
+import { useGetNotificationsQuery } from "@/redux/services/adminApi";
+import { useSearchProductsQuery } from "@/redux/services/productApi";
+import { useListFilters } from "@/hooks/useListFilters";
 
 // API
 import { signOut } from "@/api/session";
@@ -24,6 +26,9 @@ import {
   User as UserIcon,
 } from "lucide-react";
 
+// Utils
+import { describeNotification } from "@/utils";
+
 // Swal
 import Swal from "sweetalert2";
 
@@ -37,77 +42,46 @@ export const Header = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+  const { filters, setSearch } = useListFilters();
+
   const [isBellOpen, setIsBellOpen] = useState(false);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const { data: products = [], isLoading: pLoading } = useGetProductsQuery();
-
-  const { data: users = [] } = useGetUsersQuery(undefined, {
-    pollingInterval: 15000,
-  });
-  const { data: orders = [] } = useGetOrdersQuery(undefined, {
+  const { data: notificationData } = useGetNotificationsQuery(1, {
     pollingInterval: 15000,
   });
 
-  const notifications = [
-    ...orders.slice(0, 3).map((o) => ({
-      id: o._id,
-      title: "Yeni Sifariş",
-      desc: `${o.user?.name || "Müştəri"} tərəfindən #${o._id.slice(-5)} nömrəli sifariş`,
-      time: "Yeni",
-      type: "order",
-      link: "/admin/orders",
-    })),
-    ...users.slice(0, 3).map((u) => ({
-      id: u._id,
-      title: "Yeni İstifadəçi",
-      desc: `${u.name} sistemə qoşuldu`,
-      time: "Yeni",
-      type: "user",
-      link: "/admin/users",
-    })),
-  ]
-    .sort((a, b) => b.id.localeCompare(a.id))
-    .slice(0, 3);
+  const notifications = (notificationData?.notifications ?? [])
+    .slice(0, 3)
+    .map((notification) => ({
+      ...notification,
+      ...describeNotification(notification),
+    }));
 
-  const [filteredResults, setFilteredResults] = useState({
-    products: [],
-    users: [],
-    orders: [],
+  const isTooShort = (filters.search ?? "").trim().length < 2;
+
+  const { currentData: productData } = useSearchProductsQuery(filters, {
+    skip: isTooShort,
+  });
+  const { currentData: userData } = useSearchUsersQuery(filters, {
+    skip: isTooShort,
+  });
+  const { currentData: orderData } = useSearchOrdersQuery(filters, {
+    skip: isTooShort,
   });
 
-  useEffect(() => {
-    if (searchTerm.trim().length > 1) {
-      const term = searchTerm.toLowerCase();
+  const products = productData?.products ?? [];
+  const users = userData?.users ?? [];
+  const orders = orderData?.orders ?? [];
 
-      const pResults = products.filter((p) => {
-        const productName = p?.name || p?.title || "";
-        return productName.toLowerCase().includes(term);
-      });
+  const isSearched = Boolean(productData && userData && orderData);
 
-      const uResults = users.filter(
-        (u) =>
-          (u?.name || "").toLowerCase().includes(term) ||
-          (u?.email || "").toLowerCase().includes(term),
-      );
-
-      const oResults = orders.filter(
-        (o) =>
-          (o?._id || "").toLowerCase().includes(term) ||
-          (o?.user?.name || "").toLowerCase().includes(term),
-      );
-
-      setFilteredResults({
-        products: pResults,
-        users: uResults,
-        orders: oResults,
-      });
-      setIsDropdownOpen(true);
-    } else {
-      setIsDropdownOpen(false);
-    }
-  }, [searchTerm, products, users, orders]);
+  const handleSearch = (text) => {
+    setSearchTerm(text);
+    setSearch(text);
+    setIsDropdownOpen(text.trim().length > 1);
+  };
 
   useEffect(() => {
     const close = (e) => {
@@ -136,9 +110,7 @@ export const Header = () => {
   };
 
   const hasResults =
-    filteredResults.products.length > 0 ||
-    filteredResults.users.length > 0 ||
-    filteredResults.orders.length > 0;
+    products.length > 0 || users.length > 0 || orders.length > 0;
 
   return (
     <header className="h-16 border-b border-gray-200 bg-white/80 backdrop-blur-md sticky top-0 z-50 px-8 flex items-center justify-between">
@@ -151,25 +123,25 @@ export const Header = () => {
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => handleSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
             placeholder="Məhsul, istifadəçi və ya sifariş..."
           />
 
-          {isDropdownOpen && (
+          {isDropdownOpen && (hasResults || isSearched) && (
             <div className="absolute top-full left-0 mt-2 w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
-              {filteredResults.products.length > 0 && (
+              {products.length > 0 && (
                 <div className="mb-2">
                   <div className="px-4 py-1 text-[10px] font-bold text-blue-500 uppercase tracking-wider">
                     Məhsullar
                   </div>
-                  {filteredResults.products.slice(0, 5).map((p) => (
+                  {products.slice(0, 5).map((p) => (
                     <button
                       key={p._id}
                       onClick={() => {
                         navigate(`/admin/products`);
                         setIsDropdownOpen(false);
-                        setSearchTerm("");
+                        handleSearch("");
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
@@ -197,18 +169,18 @@ export const Header = () => {
                 </div>
               )}
 
-              {filteredResults.users.length > 0 && (
+              {users.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
                   <div className="px-4 py-1 text-[10px] font-bold text-purple-500 uppercase tracking-wider">
                     İstifadəçilər
                   </div>
-                  {filteredResults.users.slice(0, 5).map((u) => (
+                  {users.slice(0, 5).map((u) => (
                     <button
                       key={u._id}
                       onClick={() => {
                         navigate(`/admin/users`);
                         setIsDropdownOpen(false);
-                        setSearchTerm("");
+                        handleSearch("");
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
@@ -238,18 +210,18 @@ export const Header = () => {
                 </div>
               )}
 
-              {filteredResults.orders.length > 0 && (
+              {orders.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
                   <div className="px-4 py-1 text-[10px] font-bold text-orange-500 uppercase tracking-wider">
                     Sifarişlər
                   </div>
-                  {filteredResults.orders.slice(0, 5).map((o) => (
+                  {orders.slice(0, 5).map((o) => (
                     <button
                       key={o._id}
                       onClick={() => {
                         navigate(`/admin/orders`);
                         setIsDropdownOpen(false);
-                        setSearchTerm("");
+                        handleSearch("");
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
@@ -269,7 +241,7 @@ export const Header = () => {
                 </div>
               )}
 
-              {!hasResults && !pLoading && (
+              {!hasResults && (
                 <div className="px-4 py-6 text-center">
                   <p className="text-sm text-slate-400">
                     Uyğun nəticə tapılmadı
@@ -310,7 +282,7 @@ export const Header = () => {
                 {notifications.length > 0 ? (
                   notifications.map((n) => (
                     <div
-                      key={n.id}
+                      key={n._id}
                       onClick={() => {
                         navigate(n.link);
                         setIsBellOpen(false);

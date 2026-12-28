@@ -163,7 +163,7 @@ export const ProductsPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
             <tr>

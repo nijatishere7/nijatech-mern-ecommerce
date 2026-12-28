@@ -5,6 +5,8 @@ import { api, sessionOf, createAdmin, createUser } from "./helpers.js";
 const ID = "64b000000000000000000009";
 
 const adminRoutes = [
+  ["get", "/api/admin/stats"],
+  ["get", "/api/admin/notifications"],
   ["get", "/api/users"],
   ["get", "/api/users/search"],
   ["put", `/api/users/${ID}`],

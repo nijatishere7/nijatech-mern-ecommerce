@@ -1,10 +1,5 @@
-// Hooks
-import { useMemo } from "react";
-
 // Redux
-import { useGetOrdersQuery } from "@/redux/services/orderApi";
-import { useGetProductsQuery } from "@/redux/services/productApi";
-import { useGetUsersQuery } from "@/redux/services/userApi";
+import { useGetStatsQuery } from "@/redux/services/adminApi";
 
 // Icons
 import {
@@ -12,20 +7,19 @@ import {
   Wallet,
   ShoppingBag,
   ShoppingCart,
-  TrendingUp,
-  TrendingDown,
   Loader2,
 } from "lucide-react";
+
+// Utils
+import { formatNumber } from "@/utils";
 
 const StatCard = ({
   title,
   value,
-  trendValue,
-  trendLabel,
+  note,
   icon: Icon,
   colorClass,
   bgClass,
-  isUp,
 }) => (
   <div className="bg-white p-5 md:p-6 rounded-xl border border-slate-100 flex items-center justify-between shadow-xs transition-all hover:shadow-md">
     <div className="flex-1 min-w-0">
@@ -35,14 +29,8 @@ const StatCard = ({
       <h3 className="text-xl md:text-2xl font-bold mt-1 tracking-wide">
         {value}
       </h3>
-      <p
-        className={`${isUp ? "text-emerald-500" : "text-rose-500"} text-[11px] md:text-xs font-bold mt-2 flex items-center flex-wrap gap-1`}
-      >
-        {isUp ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-        <span className="tracking-wide">{trendValue}</span>
-        <span className="text-slate-400 font-normal tracking-wide whitespace-nowrap">
-          {trendLabel}
-        </span>
+      <p className="text-slate-500 text-[11px] md:text-xs mt-2 tracking-wide">
+        {note}
       </p>
     </div>
     <div className={`p-3 ${bgClass} ${colorClass} rounded-xl shrink-0 ml-2`}>
@@ -52,30 +40,9 @@ const StatCard = ({
 );
 
 export const QuickStats = () => {
-  const { data: orders, isLoading: ordersLoading } = useGetOrdersQuery();
+  const { data: stats, isLoading } = useGetStatsQuery();
 
-  const { data: products, isLoading: productsLoading } = useGetProductsQuery();
-
-  const { data: users, isLoading: usersLoading } = useGetUsersQuery();
-
-  const dynamicStats = useMemo(() => {
-    const activeOrders =
-      orders?.filter((order) => order.status !== "cancelled") || [];
-
-    const revenue = activeOrders.reduce(
-      (acc, order) => acc + (order.totalPrice || 0),
-      0,
-    );
-
-    return {
-      totalRevenue: revenue.toLocaleString("az-AZ") + " ₼",
-      orderCount: activeOrders.length,
-      userCount: users?.length || 0,
-      productCount: products?.length || 0,
-    };
-  }, [orders, users, products]);
-
-  if (ordersLoading || productsLoading || usersLoading) {
+  if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 py-10">
         <div className="flex items-center justify-center col-span-full">
@@ -88,50 +55,52 @@ export const QuickStats = () => {
     );
   }
 
+  if (!stats) {
+    return (
+      <p className="py-10 text-center text-slate-500">
+        Statistikanı yükləmək mümkün olmadı.
+      </p>
+    );
+  }
+
+  const { thisMonth } = stats;
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <StatCard
         title="Ümumi Gəlir"
-        value={dynamicStats.totalRevenue}
-        trendValue="+12.5%"
-        trendLabel="vs keçən ay"
+        value={`${formatNumber(stats.revenue)} ₼`}
+        note={`Bu ay: ${formatNumber(thisMonth.revenue)} ₼`}
         icon={Wallet}
         colorClass="text-[#135bec]"
         bgClass="bg-blue-50"
-        isUp={true}
       />
 
       <StatCard
         title="Ümumi İstifadəçilər"
-        value={dynamicStats.userCount}
-        trendValue="+5.2%"
-        trendLabel="bu həftə"
+        value={stats.users}
+        note={`Bu ay: ${thisMonth.users}`}
         icon={Users}
         colorClass="text-indigo-600"
         bgClass="bg-indigo-50"
-        isUp={true}
       />
 
       <StatCard
         title="Sifarişlərin Sayı"
-        value={dynamicStats.orderCount}
-        trendValue="-0.4%"
-        trendLabel="vs dünən"
+        value={stats.orders}
+        note={`Bu ay: ${thisMonth.orders}`}
         icon={ShoppingCart}
         colorClass="text-purple-600"
         bgClass="bg-purple-50"
-        isUp={false}
       />
 
       <StatCard
         title="Məhsulların Sayı"
-        value={dynamicStats.productCount}
-        trendValue="Aktiv"
-        trendLabel="satışda"
+        value={stats.products}
+        note={`Stokda olmayan: ${stats.soldOut}`}
         icon={ShoppingBag}
         colorClass="text-emerald-600"
         bgClass="bg-emerald-50"
-        isUp={true}
       />
     </div>
   );

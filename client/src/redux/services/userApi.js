@@ -26,10 +26,11 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["User"],
     }),
-    toggleUserRole: builder.mutation({
-      query: (id) => ({
+    updateUserRole: builder.mutation({
+      query: ({ id, role }) => ({
         url: `/users/${id}`,
         method: "PUT",
+        body: { role },
       }),
       invalidatesTags: ["User"],
     }),
@@ -40,6 +41,6 @@ export const {
   useGetUsersQuery,
   useSearchUsersQuery,
   useDeleteUserMutation,
-  useToggleUserRoleMutation,
+  useUpdateUserRoleMutation,
   useUpdateProfileMutation,
 } = userApi;

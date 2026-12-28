@@ -2,10 +2,11 @@
 import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
+import { useSelector } from "react-redux";
 import {
   useSearchUsersQuery,
   useDeleteUserMutation,
-  useToggleUserRoleMutation,
+  useUpdateUserRoleMutation,
 } from "@/redux/services/userApi";
 
 // Swal
@@ -39,7 +40,9 @@ export const UsersPage = () => {
 
   const [deleteUser] = useDeleteUserMutation();
 
-  const [toggleRole] = useToggleUserRoleMutation();
+  const [updateRole] = useUpdateUserRoleMutation();
+
+  const { user: currentUser } = useSelector((state) => state.auth);
 
   const handleDelete = async (id) => {
     const result = await Swal.fire({
@@ -65,12 +68,12 @@ export const UsersPage = () => {
     }
   };
 
-  const handleToggleRole = async (id) => {
+  const handleRoleChange = async (id, role) => {
     try {
-      await toggleRole(id).unwrap();
+      await updateRole({ id, role }).unwrap();
       toast.success("İstifadəçi rolu yeniləndi!");
     } catch (err) {
-      toast.error("Rol dəyişdirilə bilmədi.");
+      toast.error(err.data?.message || "Rol dəyişdirilə bilmədi.");
     }
   };
 
@@ -142,7 +145,7 @@ export const UsersPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
             <tr>
@@ -199,13 +202,22 @@ export const UsersPage = () => {
                   {new Date(user.createdAt).toLocaleDateString("az-AZ")}
                 </td>
                 <td className="px-6 py-4 text-right space-x-2">
-                  <button
-                    onClick={() => handleToggleRole(user._id)}
-                    title="Rolu dəyiş"
-                    className="p-2 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-lg transition-all"
-                  >
-                    <ShieldAlert size={16} />
-                  </button>
+                  {user._id !== currentUser?._id && (
+                    <button
+                      onClick={() =>
+                        handleRoleChange(
+                          user._id,
+                          user.role === "admin" ? "user" : "admin",
+                        )
+                      }
+                      title={
+                        user.role === "admin" ? "Adi istifadəçi et" : "Admin et"
+                      }
+                      className="p-2 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-lg transition-all"
+                    >
+                      <ShieldAlert size={16} />
+                    </button>
+                  )}
                   <button
                     onClick={() => handleDelete(user._id)}
                     className="p-2 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-all"

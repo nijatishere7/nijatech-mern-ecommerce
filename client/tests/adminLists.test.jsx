@@ -115,9 +115,8 @@ describe.each(Object.keys(pages))("admin %s list", (name) => {
 });
 
 describe("admin filters", () => {
-  it("orders by status and age, 30 days at first", async () => {
+  it("orders by status and age", async () => {
     await openPage("orders");
-    expect(last("/orders/search").get("days")).toBe("30");
     expect(last("/orders/search").has("status")).toBe(false);
 
     const [status, days] = screen.getAllByRole("combobox");

@@ -8,6 +8,7 @@ import express from "express";
 import { getFrontendUrl } from "./config/env.js";
 
 // Routes
+import adminRoutes from "./routes/admin.route.js";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import orderRoutes from "./routes/order.route.js";
@@ -33,6 +34,7 @@ export const createApp = () => {
   );
   app.use(refuseOtherSites);
   app.use(express.json());
+  app.use("/api/admin", adminRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/orders", orderRoutes);

@@ -1,0 +1,380 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Toaster } from "react-hot-toast";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const admin = { _id: "a1", name: "Admin", email: "admin@example.com", role: "admin", phone: "" };
+const year = new Date().getFullYear();
+
+const product = {
+  _id: "p1",
+  title: "Laptop",
+  price: 1000,
+  discountedPrice: null,
+  description: "x",
+  rating: 4,
+  images: ["/l.png"],
+  brand: "Acer",
+  category: "Laptops",
+};
+const order = {
+  _id: "64b0000000000000000abcde",
+  user: { _id: "u1", name: "Aysel" },
+  orderItems: [],
+  totalPrice: 100,
+  status: "processing",
+  createdAt: "2026-03-05T10:00:00Z",
+};
+const user = { _id: "u1", name: "Aysel", email: "aysel@example.com", role: "user", createdAt: order.createdAt };
+
+let answers; // by path
+let requests;
+
+beforeEach(() => {
+  localStorage.setItem("userInfo", JSON.stringify(admin));
+  requests = [];
+  answers = {
+    "/admin/stats": {
+      revenue: 1500.5,
+      orders: 12,
+      users: 7,
+      products: 27,
+      soldOut: 2,
+      thisMonth: { revenue: 300, orders: 3, users: 1 },
+      sales: [
+        { year: 2023, month: 2, total: 700, orders: 5 },
+        { year, month: 1, total: 800, orders: 7 },
+      ],
+    },
+    "/admin/notifications": {
+      notifications: [
+        { _id: order._id, type: "order", name: "Aysel", createdAt: order.createdAt },
+        { _id: "64b0000000000000000fffff", type: "order", createdAt: order.createdAt },
+        { _id: "u1", type: "user", name: "Murad", email: "murad@example.com", createdAt: order.createdAt },
+        { _id: "u2", type: "user", name: "Leyla", email: "leyla@example.com", createdAt: order.createdAt },
+      ],
+      total: 34,
+      page: 1,
+      pages: 4,
+    },
+    "/orders/search": {
+      orders: [order],
+      total: 1,
+      page: 1,
+      pages: 1,
+      counts: { processing: 5, shipped: 4, delivered: 3, cancelled: 2 },
+    },
+    "/users/search": { users: [user, admin], total: 2, page: 1, pages: 1, counts: { user: 1, admin: 1 } },
+    "/products/search": { products: [product], total: 1, page: 1, pages: 1 },
+    "/products/category-counts": { Laptops: 20, SSD: 7 },
+    "/products/brands": { Laptops: ["Acer"] },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request) => {
+      const url = new URL(request.url);
+      const path = url.pathname.replace("/api", "");
+      const isJson = request.headers.get("content-type")?.includes("json");
+      requests.push({
+        path,
+        method: request.method,
+        params: url.searchParams,
+        body: isJson ? await request.json() : undefined,
+      });
+      return new Response(JSON.stringify(answers[path] ?? {}), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
+});
+
+const open = async (load, name) => {
+  const { store } = await import("@/redux/store");
+  const Page = (await load())[name];
+  return render(
+    <Provider store={store}>
+      <Toaster />
+      <MemoryRouter>
+        <Page />
+      </MemoryRouter>
+    </Provider>,
+  );
+};
+const paths = () => requests.map(({ path }) => path);
+const change = (element, value) => fireEvent.change(element, { target: { value } });
+
+describe("dashboard", () => {
+  const openDashboard = () => open(() => import("@/pages/admin/Dashboard/Dashboard"), "Dashboard");
+  const card = async (title) => (await screen.findByText(title)).parentElement.textContent;
+
+  it("shows the server's figures and nothing invented", async () => {
+    await openDashboard();
+
+    expect(await card("Ümumi Gəlir")).toMatch(/1.500,5 ₼.*Bu ay: 300 ₼/);
+    expect(await card("Ümumi İstifadəçilər")).toMatch(/7.*Bu ay: 1/);
+    expect(await card("Sifarişlərin Sayı")).toMatch(/12.*Bu ay: 3/);
+    expect(await card("Məhsulların Sayı")).toMatch(/27.*Stokda olmayan: 2/);
+    const text = document.body.textContent;
+    expect(text).not.toMatch(/12\.5%|5\.2%|0\.4%/);
+    expect(text).not.toContain("Trafik");
+    expect(text).not.toContain("Mənfəət");
+  });
+
+  it("offers every year with sales and the current one", async () => {
+    answers["/admin/stats"].sales = [{ year: 2023, month: 2, total: 700, orders: 5 }];
+    await openDashboard();
+    await screen.findByText("Aylıq Satış Performansı");
+    const select = await screen.findByRole("combobox");
+
+    await waitFor(() => expect([...select.options].map(({ value }) => value)).toEqual([`${year}`, "2023"]));
+    expect(select.value).toBe(`${year}`);
+    expect(screen.queryByText("700 ₼")).toBeNull();
+
+    change(select, "2023");
+    expect(screen.getByText("700 ₼")).toBeTruthy();
+  });
+
+  it("never downloads the full lists", async () => {
+    await openDashboard();
+    await screen.findByText("Aysel");
+
+    expect(paths()).not.toContain("/orders");
+    expect(paths()).not.toContain("/users");
+    expect(paths()).not.toContain("/products");
+  });
+});
+
+describe("header", () => {
+  const openHeader = () =>
+    open(() => import("@/components/layouts/AdminLayout/Header/Header"), "Header");
+
+  it("polls only the small notification list", async () => {
+    await openHeader();
+    await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+
+    expect(new Set(paths())).toEqual(new Set(["/admin/notifications"]));
+  });
+
+  it("shows the three latest notifications with their date", async () => {
+    await openHeader();
+    await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+    fireEvent.click(document.querySelector(".lucide-bell").closest("button"));
+
+    expect(await screen.findByText(/Aysel tərəfindən #0ABCDE/)).toBeTruthy();
+    expect(screen.getByText(/Murad \(murad@example.com\) sistemə qoşuldu/)).toBeTruthy();
+    expect(screen.queryByText(/Leyla/)).toBeNull();
+    expect(screen.getAllByText(/^05\.03\.2026, \d\d:\d\d$/)).toHaveLength(3);
+  });
+
+  it("searches on the server once typing stops", async () => {
+    await openHeader();
+    const input = screen.getByRole("textbox");
+
+    for (const text of ["a", "ay", "ays"]) change(input, text);
+
+    expect(await screen.findByText("Laptop")).toBeTruthy();
+    expect(screen.getByText("aysel@example.com")).toBeTruthy();
+    expect(screen.getByText(/Sifariş #0ABCDE/)).toBeTruthy();
+    const searches = requests.filter(({ path }) => path.endsWith("/search"));
+    expect(searches.map(({ path }) => path).sort()).toEqual([
+      "/orders/search",
+      "/products/search",
+      "/users/search",
+    ]);
+    expect(new Set(searches.map(({ params }) => params.get("search")))).toEqual(new Set(["ays"]));
+  });
+
+  it("says so when nothing matches", async () => {
+    answers["/orders/search"].orders = [];
+    answers["/users/search"].users = [];
+    answers["/products/search"].products = [];
+    await openHeader();
+
+    change(screen.getByRole("textbox"), "zzz");
+
+    expect(await screen.findByText("Uyğun nəticə tapılmadı")).toBeTruthy();
+  });
+});
+
+it("the sidebar counts products without downloading them", async () => {
+  await open(() => import("@/components/layouts/AdminLayout/Sidebar/Sidebar"), "Sidebar");
+
+  expect(await screen.findByText(/^27 /)).toBeTruthy();
+  expect(paths()).toEqual(["/products/category-counts"]);
+});
+
+describe("notifications page", () => {
+  it("shows one page with real dates", async () => {
+    await open(() => import("@/pages/admin/Notifications/Notifications"), "NotificationsPage");
+
+    expect(await screen.findByText("Cəmi 34 bildiriş")).toBeTruthy();
+    expect(screen.getAllByText(/^05\.03\.2026, \d\d:\d\d$/)).toHaveLength(4);
+    expect(document.body.textContent).not.toContain("Bu gün");
+    expect(screen.getByText(/Silinmiş hesab tərəfindən #0FFFFF/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Növbəti" }));
+    await waitFor(() => expect(requests.at(-1).params.get("page")).toBe("2"));
+  });
+});
+
+describe("orders page", () => {
+  const openOrders = async () => {
+    await open(() => import("@/pages/admin/Orders/Orders"), "OrdersPage");
+    await screen.findByText("Aysel");
+  };
+
+  it("shows orders of all dates at first", async () => {
+    await openOrders();
+
+    expect(requests[0].params.has("days")).toBe(false);
+    const days = screen.getAllByRole("combobox")[1];
+    expect(days.selectedOptions[0].textContent).toBe("Bütün tarixlər");
+
+    change(days, "7");
+    await waitFor(() => expect(requests.at(-1).params.get("days")).toBe("7"));
+    change(days, "");
+    await waitFor(() => expect(days.value).toBe(""));
+  });
+
+  it("has one card for each status", async () => {
+    await openOrders();
+
+    const cards = screen
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.parentElement.textContent);
+    expect(cards).toEqual(["Hazırlanır5", "Yoldadır4", "Çatdırıldı3", "Ləğv edilib2"]);
+  });
+});
+
+describe("users page", () => {
+  const openUsers = async () => {
+    await open(() => import("@/pages/admin/Users/Users"), "UsersPage");
+    return within((await screen.findByText("Aysel")).closest("tr"));
+  };
+
+  it("sends the role it asks for", async () => {
+    const row = await openUsers();
+
+    fireEvent.click(row.getByTitle("Admin et"));
+
+    await waitFor(() => expect(requests.some(({ method }) => method === "PUT")).toBe(true));
+    const sent = requests.find(({ method }) => method === "PUT");
+    expect(sent).toMatchObject({ path: "/users/u1", body: { role: "admin" } });
+  });
+
+  it("offers no role change for your own account", async () => {
+    await openUsers();
+
+    const own = within(screen.getByText("admin@example.com").closest("tr"));
+    expect(own.queryByTitle("Admin et")).toBeNull();
+    expect(own.queryByTitle("Adi istifadəçi et")).toBeNull();
+  });
+});
+
+describe("product window", () => {
+  const openWindow = async () => {
+    await open(() => import("@/pages/admin/Products/Products"), "ProductsPage");
+    await screen.findByText("Laptop");
+    fireEvent.click(document.querySelector("tbody button"));
+  };
+
+  it("offers the shop's categories instead of free text", async () => {
+    await openWindow();
+
+    const select = screen.getByLabelText("Kateqoriya");
+    expect(select.tagName).toBe("SELECT");
+    expect(select.value).toBe("Laptops");
+    expect([...select.options].map(({ value }) => value)).toEqual([
+      "",
+      "Laptops",
+      "Monitors",
+      "Graphics Cards",
+      "Processors",
+      "Keyboards",
+      "SSD",
+      "RAM",
+      "Mouses",
+      "Headphones",
+    ]);
+  });
+
+  it("refuses a discount that is not below the price before sending", async () => {
+    await openWindow();
+
+    change(document.querySelector("[name=discountedPrice]"), "1000");
+    fireEvent.submit(document.querySelector("form"));
+
+    expect(await screen.findByText("Endirimli qiymət adi qiymətdən az olmalıdır")).toBeTruthy();
+    expect(requests.some(({ method }) => method === "PUT")).toBe(false);
+  });
+});
+
+describe("settings", () => {
+  it("shows the email but does not let it be edited", async () => {
+    await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
+
+    expect(screen.getByDisplayValue("admin@example.com").disabled).toBe(true);
+    expect(screen.getByDisplayValue("Admin").disabled).toBe(false);
+  });
+
+  it("refuses an empty name before sending anything", async () => {
+    await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
+
+    change(screen.getByDisplayValue("Admin"), "  ");
+    fireEvent.click(screen.getByText("Dəyişiklikləri Saxla"));
+
+    expect(await screen.findByText("Adınızı daxil edin")).toBeTruthy();
+    expect(requests).toEqual([]);
+  });
+
+  it("does not send the same picture twice", async () => {
+    URL.createObjectURL = () => "blob:me";
+    answers["/auth/profile"] = { ...admin, avatar: "/new.png" };
+    const append = vi.spyOn(FormData.prototype, "append");
+    const fields = () => append.mock.calls.map(([name]) => name);
+    const saves = () => requests.filter(({ path }) => path === "/auth/profile").length;
+    await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
+    const save = () => fireEvent.click(screen.getByText("Dəyişiklikləri Saxla"));
+    fireEvent.change(document.querySelector("input[type=file]"), {
+      target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
+    });
+
+    save();
+    await waitFor(() => expect(screen.getByAltText("Profile").getAttribute("src")).toBe("/new.png"));
+    expect(fields()).toEqual(["name", "phone", "avatar"]);
+    append.mockClear();
+    save();
+
+    await waitFor(() => expect(saves()).toBe(2));
+    expect(fields()).toEqual(["name", "phone"]);
+    append.mockRestore();
+  });
+});
+
+describe("controls that did nothing", () => {
+  it("the help center has no message form", async () => {
+    await open(() => import("@/pages/admin/HelpCenter/HelpCenter"), "HelpCenterPage");
+
+    expect(document.querySelector("form")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/mesaj|24 saat/i);
+  });
+
+  it("the profile has no notification switches", async () => {
+    const { default: API } = await import("@/api/axios");
+    API.defaults.adapter = async (config) => ({ data: [], status: 200, statusText: "OK", headers: {}, config });
+    const { store } = await import("@/redux/store");
+    const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[{ pathname: "/", state: { activeTab: "settings" } }]}>
+          <ProfilePage />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    expect(await screen.findByText("Şifrəni Yenilə")).toBeTruthy();
+    expect(screen.queryByText("Bildiriş Tənzimləmələri")).toBeNull();
+    expect(document.querySelector("input[type=checkbox]")).toBeNull();
+  });
+});

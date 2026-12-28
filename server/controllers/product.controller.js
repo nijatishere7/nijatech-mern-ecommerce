@@ -24,7 +24,6 @@ const PRODUCT_FIELDS = [
   "title",
   "price",
   "discountedPrice",
-  "discountPercentage",
   "stock",
   "description",
   "rating",
@@ -122,10 +121,27 @@ export const getBrands = async (req, res) => {
   );
 };
 
+// Returns false when the discounted price is not below the normal price.
+const setDiscount = (product) => {
+  const { price, discountedPrice } = product;
+  if (discountedPrice >= price) return false;
+
+  product.discountPercentage =
+    discountedPrice > 0
+      ? Math.round(((price - discountedPrice) / price) * 1000) / 10
+      : null;
+  return true;
+};
+
+const WRONG_DISCOUNT = "Endirimli qiymət adi qiymətdən az olmalıdır";
+
 export const createProduct = async (req, res) => {
   const fields = pickProductFields(req.body);
 
   const product = new Product({ ...fields, rating: fields.rating || 0 });
+  if (!setDiscount(product)) {
+    return res.status(400).json({ message: WRONG_DISCOUNT });
+  }
 
   const createdProduct = await product.save();
   res.status(201).json(createdProduct);
@@ -144,12 +160,16 @@ export const updateProduct = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: "ID formatı yanlışdır" });
   }
-  const product = await Product.findByIdAndUpdate(
-    req.params.id,
-    pickProductFields(req.body),
-    { returnDocument: "after", runValidators: true },
-  );
+  const product = await Product.findById(req.params.id);
   if (!product) return res.status(404).json({ message: "Məhsul tapılmadı" });
+
+  product.set(pickProductFields(req.body));
+  if (!setDiscount(product)) {
+    return res.status(400).json({ message: WRONG_DISCOUNT });
+  }
+
+  // Writes only what changed, so a sale made meanwhile keeps its stock change.
+  await product.save();
   res.json(product);
 };
 
