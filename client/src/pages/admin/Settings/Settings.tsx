@@ -1,11 +1,15 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState } from "react";
+import { useState, type ChangeEvent, type MouseEvent } from "react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/redux/store";
 import { useUpdateProfileMutation } from "@/redux/services/userApi";
+
+// Utils
+import { getErrorMessage } from "@/utils";
 
 // Toast
 import toast from "react-hot-toast";
@@ -26,7 +30,7 @@ export const SettingsPage = () => {
 
   const dispatch = useDispatch();
 
-  const { user } = useSelector((state) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
@@ -35,17 +39,20 @@ export const SettingsPage = () => {
     phone: user?.phone || "",
   });
 
-  // A chosen picture that is not saved yet: { file, url }
-  const [newAvatar, setNewAvatar] = useState(null);
+  // A chosen picture that is not saved yet.
+  const [newAvatar, setNewAvatar] = useState<{
+    file: File;
+    url: string;
+  } | null>(null);
 
   const preview = newAvatar?.url ?? user?.avatar;
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
         return toast.error("Şəkil ölçüsü 2MB-dan çox olmamalıdır!");
@@ -54,7 +61,7 @@ export const SettingsPage = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: MouseEvent) => {
     e.preventDefault();
 
     if (!formData.name.trim()) return toast.error("Adınızı daxil edin");
@@ -73,7 +80,7 @@ export const SettingsPage = () => {
 
       toast.success("Profil uğurla yeniləndi!");
     } catch (err) {
-      toast.error(err.data?.message || "Xəta baş verdi");
+      toast.error(getErrorMessage(err) || "Xəta baş verdi");
     }
   };
 

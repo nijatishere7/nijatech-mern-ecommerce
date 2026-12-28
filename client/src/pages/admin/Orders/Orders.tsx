@@ -1,6 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
@@ -28,13 +28,23 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 
 // Utils
-import { ORDER_STATUS_LABELS, canCancelOrder, formatPrice } from "@/utils";
+import {
+  ORDER_STATUS_LABELS,
+  canCancelOrder,
+  formatPrice,
+  getErrorMessage,
+} from "@/utils";
 
 // Components
 import { Loading, OrderStatusBadge, Pagination } from "@/components/shared";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
-const STATUS_CARDS = [
+// Types
+import type { AdminOrder, OrderStatus } from "@/types";
+
+type CardStyle = { icon: ReactNode; color: string; bg: string };
+
+const STATUS_CARDS: (CardStyle & { status: OrderStatus })[] = [
   {
     status: "processing",
     icon: <Package size={22} />,
@@ -61,7 +71,15 @@ const STATUS_CARDS = [
   },
 ];
 
-const OrderStatCard = ({ title, value, icon, color, bg }) => (
+type OrderStatCardProps = CardStyle & { title: string; value: number };
+
+const OrderStatCard = ({
+  title,
+  value,
+  icon,
+  color,
+  bg,
+}: OrderStatCardProps) => (
   <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
     <div>
       <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
@@ -78,7 +96,7 @@ export const OrdersPage = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
 
   const { filters, setFilter, setSearch, setPage } = useListFilters();
 
@@ -86,11 +104,11 @@ export const OrdersPage = () => {
 
   const orders = data?.orders ?? [];
 
-  const counts = data?.counts ?? {};
+  const counts = data?.counts;
 
   const [deleteOrder] = useDeleteOrderMutation();
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     const result = await Swal.fire({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       icon: "warning",
@@ -104,7 +122,7 @@ export const OrdersPage = () => {
         await deleteOrder(id).unwrap();
         toast.success("Sifariş ləğv edildi");
       } catch (err) {
-        toast.error(err.data?.message || "Xəta");
+        toast.error(getErrorMessage(err) || "Xəta");
       }
     }
   };
@@ -118,7 +136,7 @@ export const OrdersPage = () => {
           <OrderStatCard
             key={status}
             title={ORDER_STATUS_LABELS[status]}
-            value={counts[status] ?? 0}
+            value={counts?.[status] ?? 0}
             {...card}
           />
         ))}
@@ -265,7 +283,7 @@ export const OrdersPage = () => {
           selectedOrder
         }
         onOrderUpdate={({ status }) =>
-          setSelectedOrder((order) => ({ ...order, status }))
+          setSelectedOrder((order) => order && { ...order, status })
         }
       />
     </div>

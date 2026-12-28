@@ -9,8 +9,10 @@ export type User = {
   phone?: string;
   address?: string;
   avatar?: string;
-  createdAt?: string; // only in the admin's list
 };
+
+// In the admin's list.
+export type AdminUser = User & { createdAt: string };
 
 export type Product = {
   _id: string;
@@ -33,10 +35,14 @@ export type Product = {
   createdAt: string;
 };
 
-// What the admin's form sends.
-export type ProductFields = Partial<
-  Omit<Product, "_id" | "createdAt" | "discountPercentage">
->;
+type NumberField = "price" | "discountedPrice" | "stock" | "rating" | "weight";
+
+// What the admin's form holds and sends. The server turns the text of an input
+// into a number.
+export type ProductFields = Omit<
+  Product,
+  "_id" | "createdAt" | "discountPercentage" | NumberField
+> & { [Field in NumberField]?: Product[Field] | string };
 
 export type OrderStatus = "processing" | "shipped" | "delivered" | "cancelled";
 

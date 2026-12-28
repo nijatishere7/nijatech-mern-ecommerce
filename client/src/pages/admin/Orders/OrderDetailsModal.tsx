@@ -14,17 +14,32 @@ import toast from "react-hot-toast";
 import { useUpdateStatusMutation } from "@/redux/services/orderApi";
 
 // Utils
-import { ORDER_STATUS_LABELS, formatPrice, getNextStatuses } from "@/utils";
+import {
+  ORDER_STATUS_LABELS,
+  formatPrice,
+  getErrorMessage,
+  getNextStatuses,
+} from "@/utils";
 
 // Components
 import { OrderStatusBadge } from "@/components/shared";
+
+// Types
+import type { AdminOrder, Order, OrderStatus } from "@/types";
+
+type OrderDetailsModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  order?: AdminOrder | null;
+  onOrderUpdate?: (order: Order) => void;
+};
 
 export const OrderDetailsModal = ({
   isOpen,
   onClose,
   order,
   onOrderUpdate,
-}) => {
+}: OrderDetailsModalProps) => {
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
 
   const dialog = useDialog(Boolean(isOpen && order), onClose);
@@ -33,7 +48,7 @@ export const OrderDetailsModal = ({
 
   const nextStatuses = getNextStatuses(order.status);
 
-  const handleStatusChange = async (newStatus) => {
+  const handleStatusChange = async (newStatus: OrderStatus) => {
     if (getNextStatuses(newStatus).length === 0) {
       const result = await Swal.fire({
         title: `Status "${ORDER_STATUS_LABELS[newStatus]}" olsun?`,
@@ -55,7 +70,7 @@ export const OrderDetailsModal = ({
       onOrderUpdate?.(updatedOrder);
       toast.success("Status yeniləndi!");
     } catch (error) {
-      toast.error(error?.data?.message || "Xəta baş verdi");
+      toast.error(getErrorMessage(error) || "Xəta baş verdi");
     }
   };
 
@@ -179,7 +194,7 @@ export const OrderDetailsModal = ({
                   aria-label="Sifariş Statusu"
                   value={order.status}
                   disabled={isUpdating}
-                  onChange={(e) => handleStatusChange(e.target.value)}
+                  onChange={(e) => handleStatusChange(e.target.value as OrderStatus)}
                   className="px-3 py-2 rounded-lg text-base sm:text-xs font-bold border outline-none focus:ring-2 focus:ring-primary/40 transition-all cursor-pointer bg-blue-50 text-blue-700 border-blue-200"
                 >
                   {[order.status, ...nextStatuses].map((status) => (

@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentType } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const order = (id, status) => ({
+const order = (id: string, status: string) => ({
   _id: id,
   user: { _id: "u1", name: `Customer ${id}`, email: "a@example.com" },
   orderItems: [{ product: "p1", name: "Laptop", image: "/l.png", price: 100, qty: 1 }],
@@ -13,7 +14,7 @@ const order = (id, status) => ({
   phone: "+994500000000",
   createdAt: new Date().toISOString(),
 });
-const person = (id, role) => ({
+const person = (id: string, role: string) => ({
   _id: id,
   name: `Person ${id}`,
   email: `${id}@example.com`,
@@ -22,8 +23,8 @@ const person = (id, role) => ({
 });
 const product = { _id: "p1", title: "Laptop", price: 100, rating: 4, images: [], brand: "Acer", category: "Laptops" };
 
-let answers; // by path
-let requests;
+let answers: Record<string, Record<string, unknown>>; // by path
+let requests: { path: string; method: string; params: URLSearchParams }[];
 
 beforeEach(() => {
   requests = [];
@@ -59,9 +60,12 @@ beforeEach(() => {
   );
 });
 
-const open = async (load, name) => {
+const open = async <Name extends string>(
+  load: () => Promise<Record<Name, ComponentType>>,
+  name: Name,
+) => {
   const { store } = await import("@/redux/store");
-  const Page = (await load())[name];
+  const Page: ComponentType = (await load())[name];
   render(
     <Provider store={store}>
       <MemoryRouter>
@@ -70,19 +74,22 @@ const open = async (load, name) => {
     </Provider>,
   );
 };
-const pages = {
+const pages: Record<
+  string,
+  [() => Promise<Record<string, ComponentType>>, string, string]
+> = {
   orders: [() => import("@/pages/admin/Orders/Orders"), "OrdersPage", "Customer aaaa1"],
   users: [() => import("@/pages/admin/Users/Users"), "UsersPage", "Person u1"],
   products: [() => import("@/pages/admin/Products/Products"), "ProductsPage", "Laptop"],
 };
-const openPage = async (name) => {
+const openPage = async (name: string) => {
   const [load, component, firstRow] = pages[name];
   await open(load, component);
   await screen.findByText(firstRow);
 };
-const last = (path) => requests.filter((request) => request.path === path).at(-1).params;
-const card = (title) =>
-  within(screen.getByText(title, { selector: "p" }).parentElement).getByRole("heading").textContent;
+const last = (path: string) => requests.filter((request) => request.path === path).at(-1)!.params;
+const card = (title: string) =>
+  within(screen.getByText(title, { selector: "p" }).parentElement!).getByRole("heading").textContent;
 
 describe.each(Object.keys(pages))("admin %s list", (name) => {
   const path = `/${name}/search`;
@@ -171,8 +178,8 @@ describe("admin totals count everything, not one page", () => {
 describe("admin order window", () => {
   it("stays open with the new status when the order leaves the filtered list", async () => {
     await openPage("orders");
-    fireEvent.click(document.querySelector("tbody button"));
-    const select = screen.getAllByRole("combobox").at(-1);
+    fireEvent.click(document.querySelector("tbody button")!);
+    const select = screen.getAllByRole("combobox").at(-1)!;
     answers["/orders/search"] = { ...answers["/orders/search"], orders: [] };
     answers["/orders/aaaa1"] = { ...order("aaaa1", "shipped"), user: "u1" };
 
@@ -180,7 +187,7 @@ describe("admin order window", () => {
 
     await waitFor(() => expect(screen.queryByText("Heç bir sifariş tapılmadı.")).toBeTruthy());
     expect(screen.getByText("Sifariş Detalları")).toBeTruthy();
-    expect(screen.getAllByRole("combobox").at(-1).value).toBe("shipped");
+    expect(screen.getAllByRole<HTMLSelectElement>("combobox").at(-1)!.value).toBe("shipped");
     expect(screen.getByText("Customer aaaa1")).toBeTruthy();
   });
 });
