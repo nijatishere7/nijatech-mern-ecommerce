@@ -1,5 +1,5 @@
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, vi } from "vitest";
 
 // Node 25+ has its own localStorage global, which hides the jsdom one.
 Object.defineProperty(globalThis, "localStorage", {
@@ -26,3 +26,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// SweetAlert gives the focus back 100 ms after a dialog closes, which crashes
+// if the page is gone by then.
+afterAll(() => new Promise<void>((resolve) => setTimeout(resolve, 100)));
