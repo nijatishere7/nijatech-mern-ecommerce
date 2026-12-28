@@ -50,7 +50,7 @@ export const Footer = () => {
                 target="_blank"
                 href="https://instagram.com"
                 aria-label="Instagram"
-                className="p-2 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
+                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
               >
                 <Instagram size={20} />
               </a>
@@ -58,7 +58,7 @@ export const Footer = () => {
                 target="_blank"
                 href="https://youtube.com"
                 aria-label="Youtube"
-                className="p-2 bg-white/5 rounded-lg hover:bg-red-600 hover:text-white transition-all"
+                className="p-2.5 bg-white/5 rounded-lg hover:bg-red-600 hover:text-white transition-all"
               >
                 <Youtube size={20} />
               </a>
@@ -66,7 +66,7 @@ export const Footer = () => {
                 target="_blank"
                 href="https://facebook.com"
                 aria-label="Facebook"
-                className="p-2 bg-white/5 rounded-lg hover:bg-primary-dark hover:text-white transition-all"
+                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary-dark hover:text-white transition-all"
               >
                 <Facebook size={20} />
               </a>
@@ -74,15 +74,15 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-6">
+            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-3">
               Mağaza
             </h3>
-            <ul className="space-y-4 text-sm">
+            <ul className="text-sm">
               {shopLinks.map((link) => (
                 <li key={link.name}>
                   <button
                     onClick={() => handleScrollAndNavigate(link.path)}
-                    className="text-gray-400 hover:text-blue-400 transition-colors"
+                    className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                   >
                     {link.name}
                   </button>
@@ -93,7 +93,7 @@ export const Footer = () => {
                   onClick={() =>
                     handleScrollAndNavigate("/products?discount=true")
                   }
-                  className="text-red-400 hover:text-red-500 font-medium"
+                  className="py-2.5 text-red-400 hover:text-red-500 font-medium"
                 >
                   Endirimlər
                 </button>
@@ -102,14 +102,14 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-6">
+            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-3">
               Dəstək
             </h3>
-            <ul className="space-y-4 text-sm">
+            <ul className="text-sm">
               <li>
                 <button
                   onClick={() => handleScrollAndNavigate("/faq")}
-                  className="text-gray-400 hover:text-blue-400 transition-colors"
+                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Tez-tez verilən suallar
                 </button>
@@ -117,7 +117,7 @@ export const Footer = () => {
               <li>
                 <button
                   onClick={() => handleScrollAndNavigate("/delivery-payment")}
-                  className="text-gray-400 hover:text-blue-400 transition-colors"
+                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Çatdırılma və Ödəniş
                 </button>
@@ -125,7 +125,7 @@ export const Footer = () => {
               <li>
                 <button
                   onClick={() => handleScrollAndNavigate("/warranty")}
-                  className="text-gray-400 hover:text-blue-400 transition-colors"
+                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Zəmanət şərtləri
                 </button>
@@ -134,11 +134,11 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-6">
+            <h3 className="text-white font-bold uppercase tracking-wider text-sm mb-3">
               Əlaqə
             </h3>
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start gap-3">
+            <ul className="text-sm">
+              <li className="flex items-start gap-3 py-2.5">
                 <MapPin size={18} className="text-blue-500 shrink-0" />
                 <span className="text-gray-400 text-xs">
                   Bakı şəhəri, 28 Səməd Vurğun küç.
@@ -148,7 +148,7 @@ export const Footer = () => {
                 <Phone size={18} className="text-blue-500 shrink-0" />
                 <a
                   href="tel:+994708928645"
-                  className="text-gray-400 hover:text-white"
+                  className="py-2.5 text-gray-400 hover:text-white"
                 >
                   +994 70 892 86 45
                 </a>
@@ -157,7 +157,7 @@ export const Footer = () => {
                 <Mail size={18} className="text-blue-500 shrink-0" />
                 <a
                   href="mailto:info@nijatech.az"
-                  className="text-gray-400 hover:text-white"
+                  className="py-2.5 text-gray-400 hover:text-white"
                 >
                   info@nijatech.az
                 </a>

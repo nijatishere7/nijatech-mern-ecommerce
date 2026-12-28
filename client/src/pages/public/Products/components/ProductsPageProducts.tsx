@@ -45,7 +45,7 @@ export const ProductsPageProducts = ({
       <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between gap-4">
         <button
           onClick={openMobileFilters}
-          className="lg:hidden flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
+          className="lg:hidden min-h-11 flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
         >
           <SlidersHorizontal className="w-5 h-5" />
           <span className="font-medium">Filtrlər</span>
@@ -56,7 +56,7 @@ export const ProductsPageProducts = ({
             aria-label="Sırala"
             value={sortBy}
             onChange={(e) => onSort(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/40
+            className="w-full px-3 py-2.5 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/40
             text-base sm:text-sm font-medium text-gray-700"
           >
             <option value="newest">Ən yenilər</option>
@@ -84,7 +84,7 @@ export const ProductsPageProducts = ({
         </div>
       ) : (
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
+          className={`grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
         >
           {products ? (
             products.map((product) => (

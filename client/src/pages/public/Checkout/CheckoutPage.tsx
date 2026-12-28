@@ -156,7 +156,7 @@ export const CheckoutPage = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => navigate("/cart")}
-          className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors mb-4 group"
+          className="py-2.5 flex items-center gap-2 text-gray-500 hover:text-primary transition-colors mb-4 group"
         >
           <ChevronLeft
             size={20}

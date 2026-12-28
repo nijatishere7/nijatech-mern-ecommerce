@@ -119,7 +119,7 @@ describe("product page", () => {
 
     expect(screen.getByText("Anbarda 2 ədəd qalıb")).toBeTruthy();
     for (let i = 0; i < 5; i++) fireEvent.click(plus());
-    fireEvent.click(screen.getByRole("button", { name: "Səbətə əlavə et" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Səbətə əlavə et" })[0]);
 
     expect(quantity(store)).toBe(2);
   });
@@ -127,7 +127,8 @@ describe("product page", () => {
   it("can't be added when sold out", async () => {
     await openProduct(product({ stock: 0 }));
 
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
+    const buttons = screen.getAllByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" });
+    expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(screen.queryByText("Səbətə əlavə et")).toBeNull();
   });
 

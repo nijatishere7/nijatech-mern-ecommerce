@@ -13,23 +13,28 @@ import { confirmAction } from "@/utils/confirm";
 
 // Components
 import {
+  ErrorMessage,
   Loading,
   OrderStatusBadge,
   ProductImage,
 } from "@/components/shared";
 
+import { OrderDetails } from "./OrderDetails";
+
 // Types
 import type { Order } from "@/types";
 
 type OrderHistoryProps = {
-  orders: Order[];
-  isLoading: boolean;
+  orders?: Order[]; // missing until they load
+  hasFailed: boolean;
+  onRetry: () => void;
   onCancelled: (orderId: string) => void;
 };
 
 export const OrderHistory = ({
   orders,
-  isLoading,
+  hasFailed,
+  onRetry,
   onCancelled,
 }: OrderHistoryProps) => {
   const handleCancelOrder = async (orderId: string) => {
@@ -54,11 +59,19 @@ export const OrderHistory = ({
     }
   };
 
+  if (!orders)
+    return hasFailed ? (
+      <ErrorMessage
+        text="Sifarişləri yükləmək mümkün olmadı."
+        onRetry={onRetry}
+      />
+    ) : (
+      <Loading text="Sifarişlər yüklənir..." />
+    );
+
   return (
     <div className="space-y-6">
-      {isLoading ? (
-        <Loading text="Sifarişlər yüklənir..." />
-      ) : orders.length === 0 ? (
+      {orders.length === 0 ? (
         <div className="bg-white p-10 rounded-3xl text-center border border-dashed border-gray-200">
           <Package className="mx-auto text-gray-300 mb-4" size={48} />
           <p className="text-gray-500 font-medium">
@@ -122,13 +135,14 @@ export const OrderHistory = ({
               {canCancelOrder(order) && (
                 <button
                   onClick={() => handleCancelOrder(order._id)}
-                  className="flex items-center justify-center gap-2 bg-red-50 text-red-600 px-5 py-2.5 rounded-2xl text-xs font-bold hover:bg-red-100 transition-colors"
+                  className="flex items-center justify-center gap-2 min-h-11 bg-red-50 text-red-700 px-5 py-2.5 rounded-2xl text-xs font-bold hover:bg-red-100 transition-colors"
                 >
                   <Trash2 size={14} />
                   Sifarişi ləğv et
                 </button>
               )}
             </div>
+            <OrderDetails order={order} />
           </div>
         ))
       )}

@@ -72,16 +72,16 @@ export const ProductCard = ({ product }: { product: Product }) => {
         onClick={handleWishlist}
         aria-label={`${product.title}: istək siyahısına əlavə et`}
         aria-pressed={Boolean(isWishlisted)}
-        className="absolute top-4 right-4 z-30 p-2 rounded-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-sm hover:scale-110 transition-all group/wish"
+        className="absolute top-2 right-2 sm:top-4 sm:right-4 z-30 p-2.5 rounded-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-sm hover:scale-110 transition-all group/wish"
       >
         <Heart
           size={18}
           className={`${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-500 group-hover/wish:text-red-500"} transition-colors`}
         />
       </button>
-      <div className="aspect-square bg-linear-to-br from-gray-50 via-white to-gray-100 p-8 flex items-center justify-center relative overflow-hidden">
+      <div className="aspect-square bg-linear-to-br from-gray-50 via-white to-gray-100 p-4 sm:p-8 flex items-center justify-center relative overflow-hidden">
         {product?.discountPercentage && (
-          <div className="absolute top-4 left-4 bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full z-20">
+          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full z-20">
             -{product.discountPercentage}%
           </div>
         )}
@@ -95,7 +95,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
         />
       </div>
 
-      <div className="p-5">
+      <div className="p-3 sm:p-5">
         {/* The link covers the whole card; the buttons lie above it. */}
         <h3 className="text-sm font-bold text-gray-900 mb-3 line-clamp-2 h-10 group-hover:text-primary transition-colors">
           <Link
@@ -113,7 +113,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-          <p className="text-xl font-bold text-slate-900">
+          <p className="text-lg sm:text-xl font-bold text-slate-900">
             {formatPrice(product?.discountedPrice || product?.price)} AZN
           </p>
         </div>
@@ -122,7 +122,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
           <button
             onClick={handleAddToCart}
             disabled={isAdded || isSoldOut}
-            className={`flex-1 py-2.5 px-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-2 
+            className={`flex-1 py-2.5 px-2 sm:px-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-2 
               ${
                 isSoldOut
                   ? "bg-gray-200 text-gray-600 cursor-not-allowed"
@@ -148,7 +148,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
 
           <Link
             to={`/product/${product._id}`}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-primary hover:bg-blue-50 transition-colors text-sm text-gray-700"
+            className="max-sm:hidden px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-primary hover:bg-blue-50 transition-colors text-sm text-gray-700"
           >
             Ətraflı
           </Link>

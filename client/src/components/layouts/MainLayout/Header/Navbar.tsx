@@ -90,9 +90,13 @@ export const Navbar = () => {
       <div className="border-b border-gray-200 sticky top-0 z-100 shadow-md">
         <Header />
         <div className="bg-white h-20 flex items-center justify-between">
-          <div className="max-w-7xl w-full px-4 sm:px-6 lg:px-8 mx-auto flex items-center justify-between gap-4 lg:gap-6">
+          <div className="max-w-7xl w-full px-4 sm:px-6 lg:px-8 mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
             <div className="flex items-center">
-              <Link to="/" onClick={() => setIsMenuOpen(false)}>
+              <Link
+                to="/"
+                onClick={() => setIsMenuOpen(false)}
+                className="py-1.5"
+              >
                 <span className="font-semibold text-2xl sm:text-3xl">Nijatech</span>
                 <span className="font-semibold text-2xl sm:text-3xl text-green-600">.</span>
               </Link>
@@ -131,7 +135,7 @@ export const Navbar = () => {
               </Link>
             </div>
 
-            <div className="flex flex-1 items-center justify-end gap-4 sm:gap-6">
+            <div className="flex flex-1 items-center justify-end gap-4">
               <div className="flex-1 max-w-64 px-3 border border-gray-200 bg-gray-50 focus-within:ring-2 focus-within:ring-primary/40 rounded-lg hidden md:flex items-center text-[14px] gap-2.5 h-10">
                 <Search className="text-gray-500 shrink-0" size={18} />
                 <input
@@ -145,13 +149,13 @@ export const Navbar = () => {
                 />
               </div>
 
-              <div className="flex items-center gap-1 sm:gap-6">
+              <div className="flex items-center sm:gap-2">
                 <button
                   ref={searchButton}
                   onClick={() => setIsSearchOpen(!isSearchOpen)}
                   aria-label="Axtarış"
                   aria-expanded={isSearchOpen}
-                  className="md:hidden p-2.5 text-slate-700 hover:text-primary hover:bg-gray-100 rounded-full transition-colors"
+                  className="md:hidden p-2 text-slate-700 hover:text-primary hover:bg-gray-100 rounded-full transition-colors"
                 >
                   {isSearchOpen ? <X size={24} /> : <Search size={24} />}
                 </button>
@@ -159,11 +163,11 @@ export const Navbar = () => {
                 <Link
                   to="/wishlist"
                   aria-label={`İstək siyahısı, ${wishlistCount} məhsul`}
-                  className="relative hidden sm:block"
+                  className="relative hidden sm:block p-2"
                 >
                   <Heart className="hover:text-red-500 transition-all duration-200" />
                   {wishlistCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
+                    <span className="absolute top-0.5 right-1 bg-red-600 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
                       {wishlistCount}
                     </span>
                   )}
@@ -172,11 +176,11 @@ export const Navbar = () => {
                 <Link
                   to="/cart"
                   aria-label={`Səbət, ${cartCount} məhsul`}
-                  className="relative"
+                  className="relative p-2"
                 >
                   <ShoppingCart className="hover:text-primary transition-all duration-200" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
+                    <span className="absolute top-0.5 right-1 bg-primary text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
                       {cartCount}
                     </span>
                   )}
@@ -186,7 +190,7 @@ export const Navbar = () => {
                   <Link
                     to="/profile"
                     aria-label="Profil"
-                    className="flex items-center gap-2 group sm:pl-2 sm:pr-3 sm:py-1 bg-gray-50 rounded-full hover:bg-blue-100 transition-all duration-300"
+                    className="flex items-center justify-center gap-2 group max-sm:size-10 sm:mx-2 sm:pl-2 sm:pr-3 sm:py-1 bg-gray-50 rounded-full hover:bg-blue-100 transition-all duration-300"
                   >
                     <span className="hidden sm:block text-xs font-bold text-slate-700 ml-1">
                       {user?.name.split(" ")[0]}

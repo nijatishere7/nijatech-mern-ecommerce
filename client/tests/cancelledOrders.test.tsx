@@ -22,11 +22,11 @@ const order = (id: string, status: string, totalPrice: number) => ({
   createdAt: new Date().toISOString(),
 });
 
-const renderPage = async (Page: ComponentType, state?: { activeTab: string }) => {
+const renderPage = async (Page: ComponentType, search = "") => {
   const { store } = await import("@/redux/store");
   return render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[{ pathname: "/", state }]}>
+      <MemoryRouter initialEntries={[`/${search}`]}>
         <Page />
       </MemoryRouter>
     </Provider>,
@@ -54,9 +54,9 @@ describe("profile page", () => {
     };
   });
 
-  const openProfile = async (activeTab: string) => {
+  const openProfile = async (tab: string) => {
     const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
-    await renderPage(ProfilePage, { activeTab });
+    await renderPage(ProfilePage, `?tab=${tab}`);
   };
 
   it("keeps an order in the list as cancelled after the customer cancels it", async () => {

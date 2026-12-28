@@ -105,7 +105,7 @@ describe("adding to the cart", () => {
       <Route path="/product/:id" element={<ProductDetails />} />,
     );
 
-    const addButton = await screen.findByRole("button", { name: "Səbətə əlavə et" });
+    const [addButton] = await screen.findAllByRole("button", { name: "Səbətə əlavə et" });
     const plus = document.querySelector(".lucide-plus")!.closest("button")!;
     fireEvent.click(plus);
     fireEvent.click(plus);

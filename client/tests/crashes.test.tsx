@@ -58,8 +58,7 @@ describe("wishlist hearts", () => {
       </Routes>,
     );
 
-    const cartButton = await screen.findByRole("button", { name: "Səbətə əlavə et" });
-    fireEvent.click(cartButton.nextElementSibling!);
+    fireEvent.click(await screen.findByRole("button", { name: "İstək siyahısına əlavə et" }));
 
     expect(await screen.findByText("İstək siyahısına əlavə edildi")).toBeTruthy();
     expect(store.getState().wishlist.items).toEqual([product]);

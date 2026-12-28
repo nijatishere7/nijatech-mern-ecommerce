@@ -262,7 +262,7 @@ export const CartPage = () => {
               Hamısına bax
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
               <ProductCard2 key={product._id} product={product} />
