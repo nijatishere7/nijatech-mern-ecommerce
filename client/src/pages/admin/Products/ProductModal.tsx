@@ -40,12 +40,12 @@ const EMPTY_PRODUCT: ProductFields = {
 };
 
 const SPECS = [
-  "ram",
-  "processor",
-  "screen",
-  "memory",
-  "vram",
-  "weight",
+  { name: "ram", label: "RAM" },
+  { name: "processor", label: "Prosessor" },
+  { name: "screen", label: "Ekran" },
+  { name: "memory", label: "Yaddaş" },
+  { name: "vram", label: "Video kart (VRAM)" },
+  { name: "weight", label: "Çəki (kq)" },
 ] as const;
 
 type ProductModalProps = { onClose: () => void; editData: Product | null };
@@ -219,7 +219,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
                   htmlFor="product-price"
                   className="text-xs font-bold text-slate-500 ml-1"
                 >
-                  Qiymət (₼)
+                  Qiymət (AZN)
                 </label>
                 <input
                   id="product-price"
@@ -309,18 +309,18 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
               Texniki Özəlliklər
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {SPECS.map((spec) => (
-                <div key={spec} className="space-y-1">
+              {SPECS.map(({ name, label }) => (
+                <div key={name} className="space-y-1">
                   <label
-                    htmlFor={`product-${spec}`}
+                    htmlFor={`product-${name}`}
                     className="text-[10px] font-bold text-slate-500 uppercase ml-1"
                   >
-                    {spec}
+                    {label}
                   </label>
                   <input
-                    id={`product-${spec}`}
-                    name={spec}
-                    value={formData[spec] ?? ""}
+                    id={`product-${name}`}
+                    name={name}
+                    value={formData[name] ?? ""}
                     onChange={handleChange}
                     className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
                   />
@@ -360,14 +360,14 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
             <button
               type="button"
               onClick={handleClose}
-              className="px-6 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors"
+              className="px-4 sm:px-6 py-2.5 whitespace-nowrap text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors"
             >
               Ləğv et
             </button>
             <button
               disabled={isSaving}
               type="submit"
-              className="flex items-center gap-2 px-10 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
+              className="flex items-center gap-2 px-5 sm:px-10 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
             >
               {isSaving ? (
                 "Yadda saxlanılır..."

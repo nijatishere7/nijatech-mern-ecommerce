@@ -46,8 +46,8 @@ export const NotificationsPage = () => {
     );
 
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="md:p-8 max-w-4xl mx-auto">
+      <div className="flex items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
             <Bell className="text-primary" /> Bildirişlər
@@ -56,7 +56,7 @@ export const NotificationsPage = () => {
             Sistemdə baş verən ən son yeniliklər və fəaliyyətlər.
           </p>
         </div>
-        <span className="text-xs font-bold bg-blue-50 text-primary px-3 py-1.5 rounded-full">
+        <span className="whitespace-nowrap text-xs font-bold bg-blue-50 text-primary px-3 py-1.5 rounded-full">
           Cəmi {data?.total ?? 0} bildiriş
         </span>
       </div>
@@ -69,7 +69,7 @@ export const NotificationsPage = () => {
               to={n.link}
               className="group bg-white border border-gray-100 p-4 rounded-xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer flex items-center justify-between"
             >
-              <div className="flex items-center gap-4">
+              <div className="min-w-0 flex items-center gap-4">
                 <div
                   className={`size-12 rounded-full shrink-0 flex items-center justify-center ${
                     n.type === "order"
@@ -83,7 +83,7 @@ export const NotificationsPage = () => {
                     <UserIcon size={20} />
                   )}
                 </div>
-                <div>
+                <div className="min-w-0 wrap-break-word">
                   <h3 className="font-bold text-slate-700 group-hover:text-primary transition-colors">
                     {n.title}
                   </h3>

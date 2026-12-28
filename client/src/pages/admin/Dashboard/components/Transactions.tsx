@@ -14,7 +14,13 @@ import { ExternalLink, Eye, Trash2, Package } from "lucide-react";
 import toast from "react-hot-toast";
 
 // Utils
-import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
+import {
+  canCancelOrder,
+  formatDate,
+  formatOrderCode,
+  formatPrice,
+  getErrorMessage,
+} from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
 // Components
@@ -77,14 +83,14 @@ export const Transactions = () => {
         </div>
         <button
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 text-primary hover:bg-blue-50 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
+          className="flex items-center gap-2 text-primary hover:bg-blue-50 min-h-10 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
         >
           Bütün siyahı <ExternalLink size={14} />
         </button>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="card-table w-full text-left border-collapse">
           <thead>
             <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
               <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
@@ -110,20 +116,20 @@ export const Transactions = () => {
                 className="hover:bg-slate-50/50 transition-colors group"
               >
                 <td className="px-6 py-4 text-xs font-bold text-primary">
-                  #ORD-{order._id.slice(-4).toUpperCase()}
+                  {formatOrderCode(order._id)}
                 </td>
-                <td className="px-6 py-4">
+                <td data-label="Müştəri" className="px-6 py-4">
                   <p className="text-sm font-semibold text-slate-800">
                     {order.user?.name || "Silinmiş hesab"}
                   </p>
                 </td>
-                <td className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
-                  {new Date(order.createdAt).toLocaleDateString("az-AZ")}
+                <td data-label="Tarix" className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
+                  {formatDate(order.createdAt)}
                 </td>
-                <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
-                  {formatPrice(order.totalPrice)} ₼
+                <td data-label="Məbləğ" className="px-6 py-4 text-center font-bold text-sm text-slate-900 whitespace-nowrap">
+                  {formatPrice(order.totalPrice)} AZN
                 </td>
-                <td className="px-6 py-4 text-center">
+                <td data-label="Status" className="px-6 py-4 text-center">
                   <OrderStatusBadge status={order.status} />
                 </td>
                 <td className="px-6 py-4 text-right">
@@ -134,7 +140,7 @@ export const Transactions = () => {
                         setIsModalOpen(true);
                       }}
                       aria-label="Sifarişə bax"
-                      className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
+                      className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
                     >
                       <Eye size={18} />
                     </button>
@@ -142,7 +148,7 @@ export const Transactions = () => {
                       <button
                         onClick={() => handleDelete(order._id)}
                         aria-label="Sifarişi ləğv et"
-                        className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                        className="p-3 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                       >
                         <Trash2 size={18} />
                       </button>

@@ -120,7 +120,7 @@ describe("dashboard", () => {
   it("shows the server's figures and nothing invented", async () => {
     await openDashboard();
 
-    expect(await card("Ümumi Gəlir")).toMatch(/1.500,50 ₼.*Bu ay: 300 ₼/);
+    expect(await card("Ümumi Gəlir")).toMatch(/1.500,50 AZN.*Bu ay: 300 AZN/);
     expect(await card("Ümumi İstifadəçilər")).toMatch(/7.*Bu ay: 1/);
     expect(await card("Sifarişlərin Sayı")).toMatch(/12.*Bu ay: 3/);
     expect(await card("Məhsulların Sayı")).toMatch(/27.*Stokda olmayan: 2/);
@@ -138,10 +138,10 @@ describe("dashboard", () => {
 
     await waitFor(() => expect([...select.options].map(({ value }) => value)).toEqual([`${year}`, "2023"]));
     expect(select.value).toBe(`${year}`);
-    expect(screen.queryByText("700 ₼")).toBeNull();
+    expect(screen.queryByText("700 AZN")).toBeNull();
 
     change(select, "2023");
-    expect(screen.getByText("700 ₼")).toBeTruthy();
+    expect(screen.getByText("700 AZN")).toBeTruthy();
   });
 
   it("never downloads the full lists", async () => {
@@ -327,13 +327,13 @@ describe("settings", () => {
     await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
 
     expect(screen.getByDisplayValue<HTMLInputElement>("admin@example.com").disabled).toBe(true);
-    expect(screen.getByDisplayValue<HTMLInputElement>("Admin").disabled).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>("Tam Adınız").disabled).toBe(false);
   });
 
   it("refuses an empty name before sending anything", async () => {
     await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
 
-    change(screen.getByDisplayValue("Admin"), "  ");
+    change(screen.getByLabelText("Tam Adınız"), "  ");
     fireEvent.click(screen.getByText("Dəyişiklikləri Saxla"));
 
     expect(await screen.findByText("Adınızı daxil edin")).toBeTruthy();
@@ -353,7 +353,7 @@ describe("settings", () => {
     });
 
     save();
-    await waitFor(() => expect(screen.getByAltText("Profile").getAttribute("src")).toBe("/new.png"));
+    await waitFor(() => expect(screen.getByAltText("Profil şəkli").getAttribute("src")).toBe("/new.png"));
     expect(fields()).toEqual(["name", "phone", "avatar"]);
     append.mockClear();
     save();
@@ -430,5 +430,5 @@ it("the settings show the saved name and picture", async () => {
   fireEvent.click(screen.getByRole("button"));
 
   await waitFor(() => expect(name().value).toBe("Yeni ad"));
-  expect(screen.getByAltText("Profile").getAttribute("src")).toBe("/new.png");
+  expect(screen.getByAltText("Profil şəkli").getAttribute("src")).toBe("/new.png");
 });

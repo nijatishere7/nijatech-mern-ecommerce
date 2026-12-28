@@ -141,7 +141,7 @@ const PAGES = [
   ["/forgot-password", "Şifrənin bərpası | Nijatech"],
   ["/reset-password/x", "Yeni şifrə | Nijatech"],
   ["/nowhere", "Səhifə tapılmadı | Nijatech"],
-  ["/admin", "Dashboard | Nijatech"],
+  ["/admin", "İdarə paneli | Nijatech"],
   ["/admin/users", "İstifadəçilər | Nijatech"],
   ["/admin/products", "Məhsullar | Nijatech"],
   ["/admin/orders", "Sifarişlər | Nijatech"],

@@ -34,7 +34,7 @@ import { EmptyList } from "../EmptyList";
 import { ErrorMessage, Loading, Pagination } from "@/components/shared";
 
 // Utils
-import { getErrorMessage } from "@/utils";
+import { ROLE_LABELS, formatDate, getErrorMessage } from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
 // Types
@@ -109,7 +109,7 @@ export const UsersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
           title="Toplam İstifadəçi"
           value={counts && counts.user + counts.admin}
@@ -171,11 +171,11 @@ export const UsersPage = () => {
         />
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="card-table w-full text-left">
             <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4">İstifadəçi</th>
-                <th className="px-6 py-4 text-center">Status / Rol</th>
+                <th className="px-6 py-4 text-center">Rol</th>
                 <th className="px-6 py-4 text-center">Qoşulma Tarixi</th>
                 <th className="px-6 py-4 text-right">Fəaliyyət</th>
               </tr>
@@ -188,7 +188,7 @@ export const UsersPage = () => {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="size-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
+                      <div className="size-10 shrink-0 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
                         {user.avatar ? (
                           <img
                             src={user.avatar}
@@ -207,7 +207,7 @@ export const UsersPage = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-center">
+                  <td data-label="Rol" className="px-6 py-4 text-center">
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wide ${
                         user.role === "admin"
@@ -220,17 +220,20 @@ export const UsersPage = () => {
                       ) : (
                         <UserIcon size={12} />
                       )}
-                      {user.role}
+                      {ROLE_LABELS[user.role]}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-slate-500 font-medium text-center">
-                    {new Date(user.createdAt).toLocaleDateString("az-AZ")}
+                  <td
+                    data-label="Qoşulma Tarixi"
+                    className="px-6 py-4 text-slate-500 font-medium text-center"
+                  >
+                    {formatDate(user.createdAt)}
                   </td>
-                  <td className="px-6 py-4 text-right space-x-2">
+                  <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     {user._id !== currentUser?._id && (
                       <button
                         onClick={() => handleRoleChange(user)}
-                        className="inline-flex items-center gap-1.5 p-2 text-xs font-bold whitespace-nowrap hover:bg-amber-50 text-slate-600 hover:text-amber-700 rounded-lg transition-all"
+                        className="inline-flex items-center gap-1.5 p-3 md:p-2 text-xs font-bold whitespace-nowrap hover:bg-amber-50 text-slate-600 hover:text-amber-700 rounded-lg transition-all"
                       >
                         <ShieldAlert size={16} />
                         {user.role === "admin" ? "Adi istifadəçi et" : "Admin et"}
@@ -241,7 +244,7 @@ export const UsersPage = () => {
                       <button
                         onClick={() => handleDelete(user._id)}
                         aria-label="Sil"
-                        className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
+                        className="p-3 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                       >
                         <Trash2 size={16} />
                       </button>

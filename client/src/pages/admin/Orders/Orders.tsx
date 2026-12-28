@@ -31,6 +31,8 @@ import toast from "react-hot-toast";
 import {
   ORDER_STATUS_LABELS,
   canCancelOrder,
+  formatDate,
+  formatOrderCode,
   formatPrice,
   getErrorMessage,
 } from "@/utils";
@@ -90,7 +92,7 @@ const OrderStatCard = ({
   color,
   bg,
 }: OrderStatCardProps) => (
-  <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
+  <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
     <div>
       <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
         {title}
@@ -145,7 +147,7 @@ export const OrdersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
         {STATUS_CARDS.map(({ status, ...card }) => (
           <OrderStatCard
             key={status}
@@ -175,7 +177,7 @@ export const OrdersPage = () => {
           <div className="flex flex-wrap items-center gap-3">
             <select
               aria-label="Status"
-              className="bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
+              className="bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs font-bold px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
               value={filters.status ?? ""}
               onChange={(e) => setFilter("status", e.target.value)}
             >
@@ -191,7 +193,7 @@ export const OrdersPage = () => {
               <Calendar size={14} className="text-slate-500 ml-2" />
               <select
                 aria-label="Tarix"
-                className="bg-transparent text-base sm:text-xs font-bold px-2 py-2 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
+                className="bg-transparent text-base sm:text-xs font-bold px-2 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
                 value={filters.days ?? ""}
                 onChange={(e) => setFilter("days", e.target.value)}
               >
@@ -218,7 +220,7 @@ export const OrdersPage = () => {
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="card-table w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
                   <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
@@ -245,21 +247,21 @@ export const OrdersPage = () => {
                   >
                     <td className="px-6 py-4">
                       <span className="text-xs font-bold text-primary">
-                        #ORD-{order._id.slice(-4).toUpperCase()}
+                        {formatOrderCode(order._id)}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Müştəri" className="px-6 py-4">
                       <p className="text-sm font-semibold text-slate-800">
                         {order.user?.name || "Silinmiş hesab"}
                       </p>
                     </td>
-                    <td className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
-                      {new Date(order.createdAt).toLocaleDateString("az-AZ")}
+                    <td data-label="Tarix" className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
+                      {formatDate(order.createdAt)}
                     </td>
-                    <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
-                      {formatPrice(order.totalPrice)} ₼
+                    <td data-label="Məbləğ" className="px-6 py-4 text-center font-bold text-sm text-slate-900 whitespace-nowrap">
+                      {formatPrice(order.totalPrice)} AZN
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td data-label="Status" className="px-6 py-4 text-center">
                       <OrderStatusBadge status={order.status} />
                     </td>
                     <td className="px-6 py-4 text-right">
@@ -270,7 +272,7 @@ export const OrdersPage = () => {
                             setIsModalOpen(true);
                           }}
                           aria-label="Sifarişə bax"
-                          className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
+                          className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
                         >
                           <Eye size={18} />
                         </button>
@@ -278,7 +280,7 @@ export const OrdersPage = () => {
                           <button
                             onClick={() => handleDelete(order._id)}
                             aria-label="Sifarişi ləğv et"
-                            className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                            className="p-3 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                           >
                             <Trash2 size={18} />
                           </button>

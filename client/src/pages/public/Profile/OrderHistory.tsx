@@ -8,7 +8,13 @@ import API from "@/api/axios";
 import toast from "react-hot-toast";
 
 // Utils
-import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
+import {
+  canCancelOrder,
+  formatDate,
+  formatOrderCode,
+  formatPrice,
+  getErrorMessage,
+} from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
 // Components
@@ -98,7 +104,7 @@ export const OrderHistory = ({
                     Sifariş kodu
                   </p>
                   <p className="font-bold text-slate-900">
-                    #{order._id.slice(-6).toUpperCase()}
+                    {formatOrderCode(order._id)}
                   </p>
                 </div>
               </div>
@@ -108,9 +114,7 @@ export const OrderHistory = ({
                     Tarix
                   </p>
                   <p className="font-semibold text-slate-700">
-                    {new Date(order.createdAt).toLocaleDateString(
-                      "az-AZ",
-                    )}
+                    {formatDate(order.createdAt)}
                   </p>
                 </div>
                 <div className="flex flex-col items-center gap-2">
