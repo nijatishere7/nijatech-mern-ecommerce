@@ -6,7 +6,7 @@ import type { RootState } from "@/redux/store";
 import { removeFromWishlist } from "@/redux/slices/wishlistSlice";
 import { useGetProductsQuery } from "@/redux/services/productApi";
 import { formatPrice, getMaxQuantity } from "@/utils";
-import { EmptyState } from "@/components/shared";
+import { EmptyState, ProductImage } from "@/components/shared";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { Trash2, ShoppingCart, HeartOff, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
@@ -68,19 +68,20 @@ export const WishlistPage = () => {
           {wishlistItems.map((item) => (
             <div
               key={item._id}
-              className="group relative bg-white border border-gray-100 rounded-4xl overflow-hidden hover:shadow-2xl hover:shadow-blue-100 transition-all duration-500"
+              className="group relative isolate bg-white border border-gray-100 rounded-4xl overflow-hidden hover:shadow-2xl hover:shadow-blue-100 transition-all duration-500"
             >
               <div className="aspect-square bg-gray-50 p-8 flex items-center justify-center relative overflow-hidden">
-                <img
+                <ProductImage
                   src={item.images?.[0]}
                   alt={item.title}
+                  iconSize={48}
                   loading="lazy"
                   className="max-h-full object-contain group-hover:scale-110 transition-transform duration-500"
                 />
                 <button
                   onClick={() => dispatch(removeFromWishlist(item._id))}
                   aria-label={`${item.title}: siyahıdan sil`}
-                  className="absolute top-4 right-4 size-11 flex items-center justify-center bg-white/80 backdrop-blur-md text-red-600 rounded-2xl transition-all hover:bg-red-600 hover:text-white shadow-sm"
+                  className="absolute top-4 right-4 z-30 size-11 flex items-center justify-center bg-white/80 backdrop-blur-md text-red-600 rounded-2xl transition-all hover:bg-red-600 hover:text-white shadow-sm"
                 >
                   <Trash2 size={18} />
                 </button>
@@ -88,8 +89,14 @@ export const WishlistPage = () => {
 
               <div className="p-6 space-y-4">
                 <div>
+                  {/* The link covers the whole card; the buttons lie above it. */}
                   <h3 className="font-bold text-slate-900 line-clamp-1 group-hover:text-primary transition-colors">
-                    {item.title}
+                    <Link
+                      to={`/product/${item._id}`}
+                      className="after:absolute after:inset-0 after:z-20"
+                    >
+                      {item.title}
+                    </Link>
                   </h3>
                   <div className="flex gap-4 items-center">
                     <p className="text-2xl font-bold text-slate-900 mt-2">
@@ -103,7 +110,7 @@ export const WishlistPage = () => {
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="relative z-30 flex gap-2">
                   <button
                     onClick={() => handleMoveToCart(item)}
                     disabled={getMaxQuantity(item) === 0}

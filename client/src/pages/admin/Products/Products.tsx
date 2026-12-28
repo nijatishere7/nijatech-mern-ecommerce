@@ -29,32 +29,15 @@ import {
   Search,
   Trash2,
   LayoutGrid,
-  Image as ImageIcon,
 } from "lucide-react";
 
 // Components
 import { StatCard } from "../StatCard";
 import { ProductModal } from "./ProductModal";
-import { Loading, Pagination } from "@/components/shared";
+import { Loading, Pagination, ProductImage } from "@/components/shared";
 
 // Types
 import type { Product } from "@/types";
-
-const ProductPicture = ({ src, alt }: { src?: string; alt: string }) => {
-  const [isMissing, setIsMissing] = useState(false);
-
-  if (!src || isMissing)
-    return <ImageIcon size={20} className="text-slate-500" />;
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className="w-full h-full object-contain"
-      onError={() => setIsMissing(true)}
-    />
-  );
-};
 
 export const ProductsPage = () => {
   usePageTitle("Məhsullar");
@@ -194,10 +177,10 @@ export const ProductsPage = () => {
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     <div className="size-10 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
-                      <ProductPicture
-                        key={product.images?.[0]}
+                      <ProductImage
                         src={product.images?.[0]}
                         alt={product.title}
+                        className="w-full h-full object-contain"
                       />
                     </div>
                     <div>

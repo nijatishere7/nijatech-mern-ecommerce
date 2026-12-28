@@ -19,6 +19,9 @@ import toast from "react-hot-toast";
 import { formatPrice, getMaxQuantity } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
+// Components
+import { ProductImage } from "./ProductImage";
+
 // Types
 import type { Product } from "@/types";
 
@@ -83,19 +86,24 @@ export const ProductCard = ({ product }: { product: Product }) => {
           </div>
         )}
         <div className="absolute inset-0 bg-blue-500 opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
-        <Link to={`/product/${product._id}`}>
-          <img
-            src={product?.images[0]}
-            alt={product?.title}
-            loading="lazy"
-            className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 relative z-10"
-          />
-        </Link>
+        <ProductImage
+          src={product?.images[0]}
+          alt={product?.title}
+          iconSize={48}
+          loading="lazy"
+          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 relative z-10"
+        />
       </div>
 
       <div className="p-5">
+        {/* The link covers the whole card; the buttons lie above it. */}
         <h3 className="text-sm font-bold text-gray-900 mb-3 line-clamp-2 h-10 group-hover:text-primary transition-colors">
-          {product?.title}
+          <Link
+            to={`/product/${product._id}`}
+            className="after:absolute after:inset-0 after:z-20"
+          >
+            {product?.title}
+          </Link>
         </h3>
 
         <div className="mb-4">
@@ -110,7 +118,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
           </p>
         </div>
 
-        <div className="flex gap-2 mt-4">
+        <div className="relative z-30 flex gap-2 mt-4">
           <button
             onClick={handleAddToCart}
             disabled={isAdded || isSoldOut}

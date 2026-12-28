@@ -14,7 +14,11 @@ import Swal from "sweetalert2";
 import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
 
 // Components
-import { Loading, OrderStatusBadge } from "@/components/shared";
+import {
+  Loading,
+  OrderStatusBadge,
+  ProductImage,
+} from "@/components/shared";
 
 // Types
 import type { Order } from "@/types";
@@ -81,17 +85,11 @@ export const OrderHistory = ({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-200">
               <div className="flex items-center gap-4">
                 <div className="bg-slate-50 w-16 h-16 rounded-2xl overflow-hidden border border-gray-100 shrink-0">
-                  {order.orderItems && order.orderItems[0]?.image ? (
-                    <img
-                      src={order.orderItems[0].image}
-                      alt={order.orderItems[0].name}
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-400">
-                      <Package size={24} />
-                    </div>
-                  )}
+                  <ProductImage
+                    src={order.orderItems?.[0]?.image}
+                    alt={order.orderItems?.[0]?.name ?? ""}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
                   <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">

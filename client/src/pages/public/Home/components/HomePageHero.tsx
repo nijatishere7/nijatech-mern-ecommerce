@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Components
-import { Loading } from "@/components/shared";
+import { Loading, ProductImage } from "@/components/shared";
 
 // Utils
 import { formatPrice } from "@/utils";
@@ -109,9 +109,10 @@ export const HomePageHero = () => {
                     <div className="flex justify-center">
                       <div className="relative">
                         <div className="absolute inset-0 bg-white/10 blur-[100px] rounded-full"></div>
-                        <img
+                        <ProductImage
                           src={product.images[0]}
                           alt={product.title}
+                          iconSize={96}
                           loading={index === 0 ? "eager" : "lazy"}
                           fetchPriority={index === 0 ? "high" : "auto"}
                           className="relative z-10 w-112.5 max-w-full object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transform hover:rotate-3 transition-transform duration-500"

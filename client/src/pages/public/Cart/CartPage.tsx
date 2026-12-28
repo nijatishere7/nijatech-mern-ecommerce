@@ -21,7 +21,12 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/redux/store";
 
 // Components
-import { EmptyState, Loading, ProductCard2 } from "@/components/shared";
+import {
+  EmptyState,
+  Loading,
+  ProductCard2,
+  ProductImage,
+} from "@/components/shared";
 
 // RTX Query
 import { useGetProductsQuery } from "@/redux/services/productApi";
@@ -123,17 +128,28 @@ export const CartPage = () => {
                     key={item._id}
                     className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6"
                   >
-                    <div className="size-16 sm:size-24 bg-gray-50 rounded-xl overflow-hidden shrink-0">
-                      <img
+                    {/* The title is the same link, so keyboards skip this one. */}
+                    <Link
+                      to={`/product/${item._id}`}
+                      tabIndex={-1}
+                      aria-hidden
+                      className="size-16 sm:size-24 bg-gray-50 rounded-xl overflow-hidden shrink-0"
+                    >
+                      <ProductImage
                         src={item.image}
                         alt={item.title}
                         className="w-full h-full object-contain"
                       />
-                    </div>
+                    </Link>
 
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-slate-900 text-lg">
-                        {item.title}
+                        <Link
+                          to={`/product/${item._id}`}
+                          className="hover:text-primary transition-colors"
+                        >
+                          {item.title}
+                        </Link>
                       </h3>
                       <div className="mt-4 flex items-center justify-between">
                         <div className="flex items-center border border-gray-200 rounded-lg">
