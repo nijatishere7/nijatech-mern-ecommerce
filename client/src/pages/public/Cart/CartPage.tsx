@@ -4,14 +4,12 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 // React Rourter
 import { Link, useNavigate } from "react-router";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Icons
 import { Trash2, Plus, Minus, ShoppingBag } from "lucide-react";
 
 // Redux
 import {
+  addToCart,
   removeFromCart,
   increaseQuantity,
   decreaseQuantity,
@@ -68,23 +66,26 @@ export const CartPage = () => {
     }
   };
 
-  const handleRemove = (id: string, title: string) => {
-    Swal.fire({
-      title: "Əminsiniz?",
-      text: `${title} səbətdən silinəcək!`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#155dfc",
-      cancelButtonColor: "#dc2626",
-      confirmButtonText: "Bəli, sil!",
-      cancelButtonText: "Ləğv et",
-      background: "#ffffff",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        dispatch(removeFromCart(id));
-        toast.error("Məhsul silindi");
-      }
-    });
+  const handleRemove = (item: CartItem) => {
+    dispatch(removeFromCart(item._id));
+
+    toast.success(
+      ({ id }) => (
+        <span className="flex items-center gap-4">
+          Məhsul silindi
+          <button
+            onClick={() => {
+              dispatch(addToCart(item));
+              toast.dismiss(id);
+            }}
+            className="py-2 font-bold text-primary hover:underline"
+          >
+            Geri qaytar
+          </button>
+        </span>
+      ),
+      { duration: 6000 },
+    );
   };
 
   const { subtotal, shipping, total } = getCartTotals(cartItems);
@@ -176,7 +177,7 @@ export const CartPage = () => {
                           </button>
                         </div>
                         <button
-                          onClick={() => handleRemove(item._id, item.title)}
+                          onClick={() => handleRemove(item)}
                           aria-label={`${item.title}: səbətdən sil`}
                           className="size-11 flex items-center justify-center text-gray-500 hover:text-red-600 transition-colors"
                         >

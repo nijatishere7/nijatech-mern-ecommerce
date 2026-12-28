@@ -10,14 +10,12 @@ import {
 // Icons
 import { ExternalLink, Eye, Trash2, Package } from "lucide-react";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Toast
 import toast from "react-hot-toast";
 
 // Utils
 import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Components
 import { Loading, OrderStatusBadge } from "@/components/shared";
@@ -39,16 +37,12 @@ export const Transactions = () => {
   const [deleteOrder] = useDeleteOrderMutation();
 
   const handleDelete = async (id: string) => {
-    const result = await Swal.fire({
+    const isConfirmed = await confirmAction({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#155dfc",
-      confirmButtonText: "Bəli",
-      cancelButtonText: "Xeyr",
+      isDanger: true,
     });
 
-    if (result.isConfirmed) {
+    if (isConfirmed) {
       try {
         await deleteOrder(id).unwrap();
         toast.success("Sifariş ləğv edildi");

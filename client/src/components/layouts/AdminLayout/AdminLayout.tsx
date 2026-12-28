@@ -4,13 +4,10 @@ import { Suspense, useState } from "react";
 // React Router
 import { Outlet } from "react-router";
 
-// Toaster
-import { Toaster } from "react-hot-toast";
-
 // Components
 import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
-import { Loading } from "@/components/shared";
+import { Loading, Toasts } from "@/components/shared";
 
 // Icons
 import { Menu, X } from "lucide-react";
@@ -20,7 +17,7 @@ export const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-100 relative">
-      <Toaster position="top-right" reverseOrder={false} />
+      <Toasts position="top-right" top={72} />
 
       {isSidebarOpen && (
         <div

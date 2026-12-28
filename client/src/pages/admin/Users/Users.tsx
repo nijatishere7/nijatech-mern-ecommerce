@@ -11,9 +11,6 @@ import {
   useUpdateUserRoleMutation,
 } from "@/redux/services/userApi";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Toast
 import toast from "react-hot-toast";
 
@@ -34,6 +31,7 @@ import { Loading, Pagination } from "@/components/shared";
 
 // Utils
 import { getErrorMessage } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Types
 import type { Role } from "@/types";
@@ -54,19 +52,14 @@ export const UsersPage = () => {
   const { user: currentUser } = useSelector((state: RootState) => state.auth);
 
   const handleDelete = async (id: string) => {
-    const result = await Swal.fire({
+    const isConfirmed = await confirmAction({
       title: "Əminsiniz?",
       text: "Bu istifadəçi tamamilə silinəcək!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#155dfc",
-      cancelButtonColor: "#dc2626",
-      confirmButtonText: "Bəli, sil!",
-      cancelButtonText: "Xeyr",
-      background: "#fff",
+      confirmText: "Bəli, sil!",
+      isDanger: true,
     });
 
-    if (result.isConfirmed) {
+    if (isConfirmed) {
       try {
         await deleteUser(id).unwrap();
         toast.success("İstifadəçi uğurla silindi!");

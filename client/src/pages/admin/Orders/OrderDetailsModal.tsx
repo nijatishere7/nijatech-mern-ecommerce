@@ -4,9 +4,6 @@ import { useDialog } from "@/hooks/useDialog";
 // Icons
 import { X, Package, User, MapPin, Phone } from "lucide-react";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Toast
 import toast from "react-hot-toast";
 
@@ -20,6 +17,7 @@ import {
   getErrorMessage,
   getNextStatuses,
 } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Components
 import { OrderStatusBadge } from "@/components/shared";
@@ -50,16 +48,12 @@ export const OrderDetailsModal = ({
 
   const handleStatusChange = async (newStatus: OrderStatus) => {
     if (getNextStatuses(newStatus).length === 0) {
-      const result = await Swal.fire({
+      const isConfirmed = await confirmAction({
         title: `Status "${ORDER_STATUS_LABELS[newStatus]}" olsun?`,
         text: "Bu statusu sonra dəyişmək mümkün olmayacaq.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#155dfc",
-        confirmButtonText: "Bəli",
-        cancelButtonText: "Xeyr",
+        isDanger: newStatus === "cancelled",
       });
-      if (!result.isConfirmed) return;
+      if (!isConfirmed) return;
     }
 
     try {

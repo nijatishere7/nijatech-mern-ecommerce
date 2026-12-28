@@ -1,5 +1,6 @@
 // Hooks
 import { useState, type SubmitEvent } from "react";
+import { useFormErrors } from "@/hooks/useFormErrors";
 
 // Icons
 import { Lock, Trash2 } from "lucide-react";
@@ -15,14 +16,20 @@ import API from "@/api/axios";
 // Toast
 import toast from "react-hot-toast";
 
-// Swal
-import Swal from "sweetalert2";
-
 // React Router
 import { useNavigate } from "react-router";
 
 // Utils
-import { getErrorMessage } from "@/utils";
+import {
+  PASSWORD_HINT,
+  getErrorMessage,
+  getNewPasswordError,
+  getRepeatError,
+} from "@/utils";
+import { confirmAction } from "@/utils/confirm";
+
+// Components
+import { FieldNote, FormError } from "@/components/shared";
 
 // Types
 import type { User } from "@/types";
@@ -37,17 +44,27 @@ export const AccountSettings = ({ user }: { user: User }) => {
     confirmPassword: "",
   });
 
+  const [isSaving, setIsSaving] = useState(false);
+
+  const { errors, check, setFormError, formProps, getFieldProps } =
+    useFormErrors();
+
   const handleChangePassword = async (e: SubmitEvent) => {
     e.preventDefault();
 
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      return toast.error("Yeni şifrələr uyğun gəlmir!");
-    }
+    const { currentPassword, newPassword, confirmPassword } = passwordData;
+    const isCorrect = check({
+      "profile-current-password": !currentPassword && "Cari şifrəni daxil edin",
+      "profile-new-password": getNewPasswordError(newPassword),
+      "profile-confirm-password": getRepeatError(newPassword, confirmPassword),
+    });
+    if (!isCorrect) return;
 
+    setIsSaving(true);
     try {
       await API.put("/auth/profile", {
-        currentPassword: passwordData.currentPassword,
-        password: passwordData.newPassword,
+        currentPassword,
+        password: newPassword,
       });
 
       toast.success("Şifrəniz uğurla yeniləndi!");
@@ -57,42 +74,37 @@ export const AccountSettings = ({ user }: { user: User }) => {
         confirmPassword: "",
       });
     } catch (error) {
-      toast.error(getErrorMessage(error) || "Xəta baş verdi");
+      setFormError(getErrorMessage(error) || "Xəta baş verdi");
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleDeleteAccount = () => {
-    Swal.fire({
+  const handleDeleteAccount = async () => {
+    const isConfirmed = await confirmAction({
       title: "Hesabınızı silmək istədiyinizə əminsiniz?",
       text: "Bu əməliyyat geri qaytarıla bilməz!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Bəli, silinsin",
-      cancelButtonText: "Xeyr",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          const cartKey = `cart_${user._id}`;
-          await API.delete("/auth/profile");
-
-          dispatch(logout());
-          dispatch(clearCart());
-          localStorage.removeItem("userInfo");
-          localStorage.removeItem(cartKey);
-          localStorage.removeItem(`wishlist_${user._id}`);
-          toast.success("Hesabınız uğurla silindi.");
-          navigate("/auth");
-        } catch (error) {
-          // The full error object contains the login token.
-          console.error("Silmə xətası:", (error as Error).message);
-          toast.error(
-            getErrorMessage(error) || "Hesab silinərkən xəta baş verdi",
-          );
-        }
-      }
+      confirmText: "Bəli, silinsin",
+      isDanger: true,
     });
+    if (!isConfirmed) return;
+
+    try {
+      const cartKey = `cart_${user._id}`;
+      await API.delete("/auth/profile");
+
+      dispatch(logout());
+      dispatch(clearCart());
+      localStorage.removeItem("userInfo");
+      localStorage.removeItem(cartKey);
+      localStorage.removeItem(`wishlist_${user._id}`);
+      toast.success("Hesabınız uğurla silindi.");
+      navigate("/auth");
+    } catch (error) {
+      // The full error object contains the login token.
+      console.error("Silmə xətası:", (error as Error).message);
+      toast.error(getErrorMessage(error) || "Hesab silinərkən xəta baş verdi");
+    }
   };
 
   return (
@@ -115,6 +127,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
 
         <form
           onSubmit={handleChangePassword}
+          {...formProps}
           className="max-w-md space-y-5"
         >
           <div className="space-y-2">
@@ -125,8 +138,9 @@ export const AccountSettings = ({ user }: { user: User }) => {
               Cari Şifrə
             </label>
             <input
-              id="profile-current-password"
+              {...getFieldProps("profile-current-password")}
               type="password"
+              autoComplete="current-password"
               placeholder="••••••••"
               value={passwordData.currentPassword}
               onChange={(e) =>
@@ -135,7 +149,11 @@ export const AccountSettings = ({ user }: { user: User }) => {
                   currentPassword: e.target.value,
                 })
               }
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+            />
+            <FieldNote
+              id="profile-current-password"
+              error={errors["profile-current-password"]}
             />
           </div>
 
@@ -148,7 +166,8 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 Yeni Şifrə
               </label>
               <input
-                id="profile-new-password"
+                {...getFieldProps("profile-new-password")}
+                autoComplete="new-password"
                 value={passwordData.newPassword}
                 onChange={(e) =>
                   setPasswordData({
@@ -158,7 +177,12 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+              />
+              <FieldNote
+                id="profile-new-password"
+                error={errors["profile-new-password"]}
+                hint={PASSWORD_HINT}
               />
             </div>
             <div className="space-y-2">
@@ -169,7 +193,8 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 Təkrar Yeni Şifrə
               </label>
               <input
-                id="profile-confirm-password"
+                {...getFieldProps("profile-confirm-password")}
+                autoComplete="new-password"
                 value={passwordData.confirmPassword}
                 onChange={(e) =>
                   setPasswordData({
@@ -179,16 +204,23 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+              />
+              <FieldNote
+                id="profile-confirm-password"
+                error={errors["profile-confirm-password"]}
               />
             </div>
           </div>
 
+          <FormError text={errors.form} />
+
           <button
             type="submit"
-            className="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-200"
+            disabled={isSaving}
+            className="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold enabled:hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Şifrəni Yenilə
+            {isSaving ? "Yenilənir..." : "Şifrəni Yenilə"}
           </button>
         </form>
       </div>
