@@ -116,19 +116,16 @@ export const ProductsPage = () => {
             Object.values(counts).reduce((sum, count) => sum + count, 0)
           }
           icon={<Box />}
-          color="bg-blue-50 text-primary"
         />
         <StatCard
           title="Kateqoriyalar"
           value={counts && Object.keys(counts).length}
           icon={<LayoutGrid />}
-          color="bg-emerald-50 text-emerald-700"
         />
         <StatCard
           title="Brendlər"
           value={brands && new Set(Object.values(brands).flat()).size}
           icon={<Gem />}
-          color="bg-amber-50 text-amber-600"
         />
       </div>
 
@@ -268,7 +265,7 @@ export const ProductsPage = () => {
                     <button
                       onClick={() => handleEdit(product)}
                       aria-label="Redaktə et"
-                      className="p-3 md:p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
+                      className="p-3 md:p-2 hover:bg-tint text-slate-500 hover:text-primary rounded-lg transition-all"
                     >
                       <Edit2 size={16} />
                     </button>

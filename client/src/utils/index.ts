@@ -5,7 +5,6 @@ export * from "./validation";
 export * from "./orderStatus";
 export * from "./categories";
 export * from "./notifications";
-export * from "./brands";
 export * from "./contact";
 export * from "./format";
 export * from "./discount";

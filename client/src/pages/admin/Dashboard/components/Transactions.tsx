@@ -83,7 +83,7 @@ export const Transactions = () => {
         </div>
         <button
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 text-primary hover:bg-blue-50 min-h-10 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
+          className="flex items-center gap-2 text-primary hover:bg-tint min-h-10 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
         >
           Bütün siyahı <ExternalLink size={14} />
         </button>
@@ -140,7 +140,7 @@ export const Transactions = () => {
                         setIsModalOpen(true);
                       }}
                       aria-label="Sifarişə bax"
-                      className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
+                      className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
                     >
                       <Eye size={18} />
                     </button>

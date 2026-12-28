@@ -55,7 +55,7 @@ export const ForgotPassword = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white p-10 rounded-2xl border border-gray-200 shadow-sm">
+      <div className="max-w-md w-full bg-white p-6 sm:p-10 rounded-2xl border border-line">
         <Link
           to="/auth"
           className="inline-flex items-center py-2.5 text-sm font-bold text-gray-500 hover:text-primary mb-5 transition-colors"
@@ -83,7 +83,7 @@ export const ForgotPassword = () => {
               <div className="relative group">
                 <label
                   htmlFor="forgot-email"
-                  className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 mb-2 block"
+                  className="text-sm font-semibold text-muted ml-1 mb-2 block"
                 >
                   Email Ünvanı
                 </label>
@@ -95,7 +95,7 @@ export const ForgotPassword = () => {
                     {...getFieldProps("forgot-email")}
                     type="email"
                     autoComplete="email"
-                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                     placeholder="example@mail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

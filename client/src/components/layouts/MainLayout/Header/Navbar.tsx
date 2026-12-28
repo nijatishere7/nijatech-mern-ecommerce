@@ -186,13 +186,13 @@ export const Navbar = () => {
                   <Link
                     to="/profile"
                     aria-label="Profil"
-                    className="flex items-center justify-center gap-2 group max-sm:size-10 sm:mx-2 sm:pl-2 sm:pr-3 sm:py-1 bg-gray-50 rounded-full hover:bg-blue-100 transition-all duration-300"
+                    className="flex items-center justify-center gap-2 group max-sm:size-10 sm:mx-2 sm:pl-2 sm:pr-3 sm:py-1 bg-gray-50 rounded-full hover:bg-tint transition-all duration-300"
                   >
                     <span className="hidden sm:block text-xs font-bold text-slate-700 ml-1">
                       {user?.name.split(" ")[0]}
                     </span>
 
-                    <div className="w-9 h-9 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xs shadow-md shadow-blue-100 overflow-hidden">
+                    <div className="w-9 h-9 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xs overflow-hidden">
                       {user?.avatar ? (
                         <img
                           src={user.avatar}
@@ -290,7 +290,7 @@ export const Navbar = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-primary transition-all font-semibold"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-tint hover:text-primary transition-all font-semibold"
                 >
                   {link.name}
                   <ArrowRight

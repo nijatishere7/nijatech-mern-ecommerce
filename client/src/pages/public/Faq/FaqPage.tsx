@@ -55,32 +55,27 @@ export const FaqPage = () => {
     <div className="min-h-screen">
       <Breadcrumb categoryName="Tez-tez verilən suallar" />
 
-      <div className="max-w-3xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">
-            Sizə necə kömək edə bilərik?
-          </h1>
-          <p className="text-gray-600">
-            Axtardığınız sualın cavabını aşağıdakı bölmələrdən tapa bilərsiniz.
-          </p>
-        </div>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <h1 className="text-3xl font-bold mb-8">
+          Sizə necə kömək edə bilərik?
+        </h1>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {faqData.map((faq) => (
             <div
               key={faq.id}
-              className="bg-white border border-gray-200 rounded-2xl overflow-hidden transition-all duration-300 shadow-sm"
+              className="bg-white border border-line rounded-2xl overflow-hidden"
             >
               <button
                 onClick={() => toggleFaq(faq.id)}
                 aria-expanded={openId === faq.id}
-                className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+                className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-page transition-colors"
               >
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold">
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`text-gray-500 transition-transform duration-300 ${openId === faq.id ? "rotate-180" : ""}`}
+                  className={`shrink-0 text-muted transition-transform duration-300 ${openId === faq.id ? "rotate-180" : ""}`}
                   size={20}
                 />
               </button>
@@ -89,38 +84,33 @@ export const FaqPage = () => {
                 inert={openId !== faq.id}
                 className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${
                   openId === faq.id
-                    ? "max-h-96 py-5 border-t border-gray-100"
+                    ? "max-h-96 py-5 border-t border-line"
                     : "max-h-0"
                 }`}
               >
-                <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                <p className="text-muted leading-relaxed">{faq.answer}</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-20 bg-slate-900 rounded-2xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-2">Hələ də sualınız var?</h2>
-          <p className="text-slate-400 mb-8">
+        <div className="mt-10 bg-tint rounded-2xl p-5 sm:p-8 text-center">
+          <h2 className="text-xl font-bold">Hələ də sualınız var?</h2>
+          <p className="mt-1 mb-6">
             Dəstək komandamız sizə kömək etməyə hazırdır.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <a
-              href="tel:+994708928645"
-              className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
-            >
-              <Phone className="text-blue-500 mb-3" size={24} />
-              <span className="text-sm font-medium">+994 70 892 86 45</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="tel:+994708928645" className="btn-secondary">
+              <Phone className="shrink-0" size={20} />
+              +994 70 892 86 45
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
+              className="btn-secondary min-w-0"
             >
-              <Mail className="text-blue-500 mb-3" size={24} />
-              <span className="text-sm font-medium break-all">
-                {CONTACT_EMAIL}
-              </span>
+              <Mail className="shrink-0" size={20} />
+              <span className="min-w-0 break-all">{CONTACT_EMAIL}</span>
             </a>
           </div>
         </div>

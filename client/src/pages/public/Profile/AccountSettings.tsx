@@ -149,7 +149,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                   currentPassword: e.target.value,
                 })
               }
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
             />
             <FieldNote
               id="profile-current-password"
@@ -177,7 +177,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
               />
               <FieldNote
                 id="profile-new-password"
@@ -204,7 +204,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
               />
               <FieldNote
                 id="profile-confirm-password"

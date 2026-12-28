@@ -82,7 +82,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         {...(isOpen && dialog)}
         aria-label="Menyu"
         className={`
-          bg-white w-60 h-full outline-none border-r border-[#e7ebf3] fixed z-60 flex-col flex
+          bg-white w-60 h-full outline-none border-r border-line fixed z-60 flex-col flex
           duration-300 ease-in-out
           ${isOpen ? "translate-x-0 transition-[translate]" : "-translate-x-full max-lg:invisible transition-[translate,visibility]"}
           lg:translate-x-0
@@ -126,11 +126,11 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[#e7ebf3]">
+        <div className="p-4 border-t border-line">
           <div
             className={`bg-gray-50 rounded-xl p-4 flex justify-between items-center text-xs ${categoryCounts ? "" : "invisible"}`}
           >
-            <p className="font-bold text-[#0d121b]">Məhsul Portfeli</p>
+            <p className="font-bold text-ink">Məhsul Portfeli</p>
             <p className="text-slate-500 font-medium">{productCount} məhsul</p>
           </div>
         </div>
