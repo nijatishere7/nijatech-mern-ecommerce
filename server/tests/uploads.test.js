@@ -65,10 +65,7 @@ describe("avatar uploads", () => {
     expect(res.status).toBe(400);
     expect(res.body.message).toContain("2 MB");
     expect((await User.findById(user._id)).avatar).toBe("");
-    // The part that was already sent must not stay in Cloudinary.
-    expect(destroy.mock.calls.map(([id]) => id)).toEqual(
-      uploaded.map((id) => `nijatech_uploads/${id}`),
-    );
+    expect(uploaded).toEqual([]);
   });
 
   it.each([["image/svg+xml"], ["application/pdf"], ["text/html"]])(
@@ -112,6 +109,49 @@ describe("a picture sent with the profile", () => {
       avatar: res.body.avatar,
     });
     expect(destroy.mock.calls.map(([id]) => id)).toEqual(["nijatech_uploads/avatar-old"]);
+  });
+});
+
+describe("a picture that can't be saved", () => {
+  it("is not sent to Cloudinary when another field is wrong", async () => {
+    const res = await api()
+      .put("/api/auth/profile")
+      .set(sessionOf(await createUser()))
+      .field("name", "")
+      .attach("avatar", Buffer.alloc(10), { filename: "me.png", contentType: "image/png" });
+
+    expect(res.status).toBe(400);
+    expect(uploaded).toEqual([]);
+  });
+
+  it("is not sent to Cloudinary when the current password is wrong", async () => {
+    const res = await api()
+      .put("/api/auth/profile")
+      .set(sessionOf(await createUser()))
+      .field("password", "brand-new-password")
+      .field("currentPassword", "not-my-password")
+      .attach("avatar", Buffer.alloc(10), { filename: "me.png", contentType: "image/png" });
+
+    expect(res.status).toBe(400);
+    expect(uploaded).toEqual([]);
+  });
+
+  it("keeps the old one when Cloudinary fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    cloudinary.uploader.upload_stream.mockImplementation((_options, done) => {
+      const stream = new PassThrough();
+      stream.resume();
+      stream.on("end", () => done({ message: "Cloudinary is down", http_code: 500 }));
+      return stream;
+    });
+    const user = await createUser({ avatar: `${FOLDER_URL}/avatar-old.jpg` });
+
+    const res = await upload(user);
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ message: "Server xətası" });
+    expect((await User.findById(user._id)).avatar).toBe(user.avatar);
+    expect(destroy).not.toHaveBeenCalled();
   });
 });
 

@@ -1,6 +1,9 @@
 // Packages
 import multer from "multer";
 
+// Middlewares
+import { describeRequest } from "./log.middleware.js";
+
 export const notFound = (req, res) => {
   res.status(404).json({ message: "Səhifə tapılmadı" });
 };
@@ -34,6 +37,6 @@ export const errorHandler = (error, req, res, next) => {
   const message = getRequestError(error);
   if (message) return res.status(error.status || 400).json({ message });
 
-  console.error(error);
+  console.error(`${describeRequest(req)} failed:`, error);
   res.status(500).json({ message: "Server xətası" });
 };
