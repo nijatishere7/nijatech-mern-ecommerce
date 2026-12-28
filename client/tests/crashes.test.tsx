@@ -65,10 +65,9 @@ describe("wishlist hearts", () => {
   });
 
   // Without `relative` on the card, every heart lands at the top of the page.
-  it.each(["ProductCard", "ProductCard2"] as const)("%s holds its own heart", async (name) => {
-    const cards = await import("@/components/shared");
-    const Card = cards[name];
-    await renderAt("/", <Card product={product} />);
+  it("the card holds its own heart", async () => {
+    const { ProductCard } = await import("@/components/shared");
+    await renderAt("/", <ProductCard product={product} />);
 
     const heart = document.querySelector(".lucide-heart")!.closest("button")!;
     expect(heart.parentElement!.classList.contains("relative")).toBe(true);

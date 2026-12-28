@@ -109,7 +109,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+      <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
         <div className="flex items-center gap-3 mb-8">
           <div className="bg-amber-100 p-2.5 rounded-xl text-amber-600">
             <Lock size={22} />
@@ -218,14 +218,14 @@ export const AccountSettings = ({ user }: { user: User }) => {
           <button
             type="submit"
             disabled={isSaving}
-            className="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold enabled:hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-primary"
           >
             {isSaving ? "Yenilənir..." : "Şifrəni Yenilə"}
           </button>
         </form>
       </div>
 
-      <div className="bg-red-50 rounded-3xl p-8 border border-red-100">
+      <div className="bg-red-50 rounded-2xl p-8 border border-red-100">
         <div className="flex items-center gap-3 mb-4">
           <Trash2 className="text-red-500" size={22} />
           <h3 className="text-lg font-bold text-red-700">

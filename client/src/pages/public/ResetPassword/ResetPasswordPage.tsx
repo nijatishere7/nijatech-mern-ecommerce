@@ -80,7 +80,7 @@ export const ResetPassword = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white p-10 rounded-[40px] border border-gray-100 shadow-2xl">
+      <div className="max-w-md w-full bg-white p-10 rounded-2xl border border-gray-200 shadow-sm">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-blue-50 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Lock size={32} />
@@ -108,7 +108,7 @@ export const ResetPassword = () => {
                 {...getFieldProps("reset-password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                className="block w-full pl-6 pr-12 py-4 bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500"
+                className="block w-full pl-6 pr-12 py-4 bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500"
                 value={formData.password}
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
@@ -141,7 +141,7 @@ export const ResetPassword = () => {
               {...getFieldProps("reset-confirm")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              className="block w-full px-6 py-4 bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500"
+              className="block w-full px-6 py-4 bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500"
               value={formData.confirmPassword}
               onChange={(e) =>
                 setFormData({ ...formData, confirmPassword: e.target.value })
@@ -166,7 +166,7 @@ export const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-primary transition-all disabled:opacity-70 flex justify-center"
+            className="btn-primary w-full"
           >
             {loading ? <Loader2 className="animate-spin" /> : "Şifrəni Yenilə"}
           </button>

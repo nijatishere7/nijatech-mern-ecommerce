@@ -152,11 +152,11 @@ export const CheckoutPage = () => {
   }
 
   return (
-    <div className="bg-gray-50 py-12">
+    <div className="py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => navigate("/cart")}
-          className="py-2.5 flex items-center gap-2 text-gray-500 hover:text-primary transition-colors mb-4 group"
+          className="py-2.5 flex items-center gap-2 text-gray-600 hover:text-primary transition-colors mb-4 group"
         >
           <ChevronLeft
             size={20}
@@ -167,7 +167,7 @@ export const CheckoutPage = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-8 space-y-8">
-            <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
               <div className="flex items-center gap-3 mb-8">
                 <div className="bg-blue-100 p-2 rounded-lg text-primary">
                   <MapPin size={24} />
@@ -253,7 +253,7 @@ export const CheckoutPage = () => {
               </form>
             </section>
 
-            <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
               <div className="flex items-center gap-3 mb-8">
                 <div className="bg-blue-100 p-2 rounded-lg text-primary">
                   <CreditCard size={24} />
@@ -264,7 +264,7 @@ export const CheckoutPage = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="relative flex items-center p-4 border-2 border-blue-200 rounded-2xl cursor-pointer transition-all">
+                <label className="relative flex items-center p-4 border-2 border-blue-200 rounded-xl cursor-pointer transition-all">
                   <input
                     type="radio"
                     name="payment"
@@ -280,7 +280,7 @@ export const CheckoutPage = () => {
                   <Truck className="ml-auto text-gray-300" />
                 </label>
 
-                <label className="relative flex items-center p-4 border-2 border-gray-100 bg-gray-50 rounded-2xl cursor-not-allowed">
+                <label className="relative flex items-center p-4 border-2 border-gray-100 bg-gray-50 rounded-xl cursor-not-allowed">
                   <input
                     type="radio"
                     name="payment"
@@ -306,7 +306,7 @@ export const CheckoutPage = () => {
           </div>
 
           <div className="lg:col-span-4">
-            <div className="bg-white p-8 rounded-3xl shadow-xl border border-gray-50 sticky top-28">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 sticky top-28">
               <h3 className="text-xl font-bold text-slate-900 mb-6 text-center">
                 Sifariş Xülasəsi
               </h3>
@@ -379,7 +379,7 @@ export const CheckoutPage = () => {
                 type="submit"
                 form="checkout-form"
                 disabled={submitting}
-                className="w-full bg-primary text-white py-3 rounded-2xl font-bold text-lg mt-8 hover:bg-primary-dark transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn-primary w-full text-lg mt-8"
               >
                 {submitting ? "Göndərilir..." : "Sifarişi Təsdiqlə"}
               </button>

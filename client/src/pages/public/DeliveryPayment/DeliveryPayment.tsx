@@ -60,13 +60,13 @@ export const DeliveryPayment = () => {
   ];
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="min-h-screen">
       <div className="bg-slate-900 py-16 px-4">
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Çatdırılma və Ödəniş
           </h1>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+          <p className="text-slate-300 text-lg max-w-2xl mx-auto">
             Sifarişlərinizin sürətli və təhlükəsiz çatdırılması üçün bütün
             şərtləri sadələşdirdik.
           </p>
@@ -86,9 +86,9 @@ export const DeliveryPayment = () => {
             {deliveryOptions.map((item, index) => (
               <div
                 key={index}
-                className="p-8 bg-slate-50 rounded-4xl border border-slate-100 hover:border-blue-200 transition-all group"
+                className="p-8 bg-white rounded-2xl border border-gray-200"
               >
-                <div className="mb-6 p-4 bg-white w-fit rounded-2xl shadow-sm group-hover:scale-110 transition-transform">
+                <div className="mb-6 p-4 bg-slate-100 w-fit rounded-xl">
                   {item.icon}
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">
@@ -114,9 +114,9 @@ export const DeliveryPayment = () => {
             {paymentMethods.map((item, index) => (
               <div
                 key={index}
-                className="p-8 bg-slate-50 rounded-4xl border border-slate-100 hover:border-green-200 transition-all group"
+                className="p-8 bg-white rounded-2xl border border-gray-200"
               >
-                <div className="mb-6 p-4 bg-white w-fit rounded-2xl shadow-sm group-hover:scale-110 transition-transform">
+                <div className="mb-6 p-4 bg-slate-100 w-fit rounded-xl">
                   {item.icon}
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">

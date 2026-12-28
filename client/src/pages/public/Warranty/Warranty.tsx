@@ -35,16 +35,16 @@ export const Warranty = () => {
   ];
 
   return (
-    <div className="bg-white min-h-screen">
-      <div className="bg-slate-50 border-b border-slate-100 py-20 px-4">
+    <div className="min-h-screen">
+      <div className="bg-slate-900 py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 text-primary rounded-3xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 text-primary rounded-2xl mb-6">
             <ShieldCheck size={40} />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Zəmanət Şərtləri
           </h1>
-          <p className="text-slate-600 text-lg leading-relaxed">
+          <p className="text-slate-300 text-lg leading-relaxed">
             Biz satdığımız hər bir məhsulun keyfiyyətinə cavabdehik.
             Alış-verişinizdən sonra da yanınızdayıq.
           </p>
@@ -56,7 +56,7 @@ export const Warranty = () => {
           {warrantySteps.map((step, index) => (
             <div
               key={index}
-              className="p-8 border bg-slate-100 border-gray-200 rounded-4xl hover:shadow-xl hover:shadow-blue-50 transition-all duration-300"
+              className="p-8 bg-white border border-gray-200 rounded-2xl"
             >
               <div className="mb-6">{step.icon}</div>
               <h3 className="text-xl font-bold text-slate-900 mb-4">
@@ -70,7 +70,7 @@ export const Warranty = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          <div className="bg-slate-900 rounded-[40px] p-10 text-white">
+          <div className="bg-slate-900 rounded-2xl p-10 text-white">
             <h2 className="text-2xl font-bold mb-8 flex items-center gap-3">
               <CheckCircle2 className="text-green-400" /> Zəmanət Nələri Əhatə
               Edir?
@@ -90,7 +90,7 @@ export const Warranty = () => {
             </ul>
           </div>
 
-          <div className="bg-red-50 rounded-[40px] p-10">
+          <div className="bg-red-50 rounded-2xl p-10">
             <h2 className="text-2xl font-bold text-red-900 mb-8 flex items-center gap-3">
               <AlertCircle className="text-red-600" /> Hansı Hallarda
               Keçərsizdir?
@@ -111,7 +111,7 @@ export const Warranty = () => {
           </div>
         </div>
 
-        <div className="mt-20 p-10 bg-primary rounded-4xl">
+        <div className="mt-20 p-10 bg-primary rounded-2xl">
           <div className="text-white">
             <h2 className="text-3xl font-bold mb-2 text-center">
               14 Gün İçində İadə

@@ -47,7 +47,7 @@ export const FaqPage = () => {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="min-h-screen">
       <Breadcrumb categoryName="Tez-tez verilən suallar" />
 
       <div className="max-w-3xl mx-auto px-4 py-16">
@@ -94,7 +94,7 @@ export const FaqPage = () => {
           ))}
         </div>
 
-        <div className="mt-20 bg-slate-900 rounded-3xl p-8 text-center text-white shadow-xl">
+        <div className="mt-20 bg-slate-900 rounded-2xl p-8 text-center text-white">
           <h2 className="text-2xl font-bold mb-2">Hələ də sualınız var?</h2>
           <p className="text-slate-400 mb-8">
             Dəstək komandamız sizə kömək etməyə hazırdır.

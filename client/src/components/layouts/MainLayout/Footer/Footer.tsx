@@ -66,7 +66,7 @@ export const Footer = () => {
                 target="_blank"
                 href="https://facebook.com"
                 aria-label="Facebook"
-                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary-dark hover:text-white transition-all"
+                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
               >
                 <Facebook size={20} />
               </a>

@@ -37,7 +37,7 @@ export const EditProfileModal = ({
       <div
         {...dialog}
         aria-label="Məlumatları Redaktə Et"
-        className="bg-white w-full max-w-lg max-h-full rounded-4xl overflow-y-auto outline-none shadow-2xl">
+        className="bg-white w-full max-w-lg max-h-full rounded-2xl overflow-y-auto outline-none shadow-2xl">
         <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
           <h3 className="text-xl font-bold text-slate-900">
             Məlumatları Redaktə Et
@@ -63,7 +63,7 @@ export const EditProfileModal = ({
               id="edit-name"
               name="name"
               defaultValue={user.name}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
@@ -78,7 +78,7 @@ export const EditProfileModal = ({
               id="edit-phone"
               name="phone"
               defaultValue={user.phone}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
@@ -93,7 +93,7 @@ export const EditProfileModal = ({
               id="edit-address"
               name="address"
               defaultValue={user.address}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
@@ -101,13 +101,13 @@ export const EditProfileModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 px-6 rounded-2xl font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 transition-all"
+              className="btn-secondary flex-1"
             >
               Ləğv et
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 px-6 rounded-2xl font-bold text-white bg-primary hover:bg-primary-dark shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2"
+              className="btn-primary flex-1"
             >
               <Save size={20} />
               Yadda saxla

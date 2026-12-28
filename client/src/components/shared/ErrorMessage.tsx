@@ -5,7 +5,7 @@ export const ErrorMessage = ({ text, onRetry }: ErrorMessageProps) => (
     <p className="mb-4 text-gray-600">{text}</p>
     <button
       onClick={onRetry}
-      className="px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+      className="btn-primary"
     >
       Yenidən cəhd et
     </button>

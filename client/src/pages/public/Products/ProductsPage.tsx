@@ -122,7 +122,7 @@ export const ProductsPage = () => {
         brandName={selectedCategory ? null : selectedBrands.join(", ")}
         searchFromUrl={search}
       />
-      <div className="bg-gray-50">
+      <div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex gap-8">
             <ProductsPageFilters
@@ -161,13 +161,13 @@ export const ProductsPage = () => {
                 <div className="p-4 border-t border-gray-200 flex gap-3">
                   <button
                     onClick={clearFilters}
-                    className="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:border-primary hover:text-primary transition-colors"
+                    className="btn-secondary"
                   >
                     Təmizlə
                   </button>
                   <button
                     onClick={closeMobileFilters}
-                    className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                    className="btn-primary flex-1"
                   >
                     {data ? `${data.total} məhsulu göstər` : "Məhsulları göstər"}
                   </button>

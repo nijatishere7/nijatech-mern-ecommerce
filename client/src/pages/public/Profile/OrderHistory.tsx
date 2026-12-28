@@ -78,7 +78,7 @@ export const OrderHistory = ({
   return (
     <div className="space-y-6">
       {orders.length === 0 ? (
-        <div className="bg-white p-10 rounded-3xl text-center border border-dashed border-gray-200">
+        <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-gray-200">
           <Package className="mx-auto text-gray-300 mb-4" size={48} />
           <p className="text-gray-500 font-medium">
             Hələ heç bir sifarişiniz yoxdur.
@@ -88,7 +88,7 @@ export const OrderHistory = ({
         orders.map((order) => (
           <div
             key={order._id}
-            className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-200">
               <div className="flex items-center gap-4">
@@ -139,7 +139,7 @@ export const OrderHistory = ({
               {canCancelOrder(order) && (
                 <button
                   onClick={() => handleCancelOrder(order._id)}
-                  className="flex items-center justify-center gap-2 min-h-11 bg-red-50 text-red-700 px-5 py-2.5 rounded-2xl text-xs font-bold hover:bg-red-100 transition-colors"
+                  className="flex items-center justify-center gap-2 min-h-11 bg-red-50 text-red-700 px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-red-100 transition-colors"
                 >
                   <Trash2 size={14} />
                   Sifarişi ləğv et
@@ -152,13 +152,13 @@ export const OrderHistory = ({
       )}
 
       <div className="flex justify-end">
-        <div className="w-full md:w-100 min-h-22 h-auto md:h-22 bg-primary rounded-4xl px-6 py-6 md:py-0 text-white flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl shadow-slate-200">
+        <div className="w-full md:w-100 min-h-22 h-auto md:h-22 bg-slate-900 rounded-2xl px-6 py-6 md:py-0 text-white flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-5 w-full md:w-auto">
-            <div className="bg-green-600 p-4 rounded-2xl shadow-lg shadow-green-500/20">
+            <div className="bg-white/10 p-4 rounded-xl">
               <ShoppingBag size={16} />
             </div>
             <div>
-              <p className="text-blue-100 text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
+              <p className="text-slate-300 text-xs font-bold uppercase tracking-[0.2em] mb-1">
                 Ümumi Məbləğ
               </p>
               <h3 className="text-lg tracking-wider font-bold">
@@ -167,7 +167,7 @@ export const OrderHistory = ({
                     .filter((order) => order.status !== "cancelled")
                     .reduce((acc, curr) => acc + curr.totalPrice, 0),
                 )}{" "}
-                <span className="text-xs font-medium text-blue-100">
+                <span className="text-xs font-medium text-slate-300">
                   AZN
                 </span>
               </h3>
@@ -175,7 +175,7 @@ export const OrderHistory = ({
           </div>
 
           <div className="text-center md:text-right w-full md:w-auto border-t border-white/10 md:border-none pt-4 md:pt-0">
-            <p className="text-blue-100 text-xs font-medium mb-1">
+            <p className="text-slate-300 text-xs font-medium mb-1">
               Cəmi Sifariş Sayı
             </p>
             <p className="text-sm font-bold">{orders.length} Ədəd</p>

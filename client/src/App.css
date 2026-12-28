@@ -1,126 +1,34 @@
 /* Tailwind CSS */
 @import "tailwindcss";
 
-/* The one main colour of the site */
+/* A browser loads only the letters that a page needs. */
+@import "@fontsource-variable/inter";
+
+/* Cards are white and lie on the colour of the page. Corners: 2xl for cards,
+   xl for controls, lg for small things. */
 @theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-page: #ebedf1;
   --color-primary: var(--color-blue-600);
   --color-primary-dark: var(--color-blue-700);
 }
 
-/* Montserrat Font. A browser loads the "other" files only when a text needs
-   them, for example a name in Cyrillic. */
-@font-face {
-  font-weight: 400;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratRegular-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
+/* The buttons of the site. Classes on the element itself win over these. */
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl
+      font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed;
+  }
 
-@font-face {
-  font-weight: 400;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratRegular-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
-}
+  .btn-primary {
+    @apply bg-primary text-white not-disabled:hover:bg-primary-dark;
+  }
 
-@font-face {
-  font-weight: 500;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratMedium-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
-
-@font-face {
-  font-weight: 500;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratMedium-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
-}
-
-@font-face {
-  font-weight: 600;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratSemiBold-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
-
-@font-face {
-  font-weight: 600;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratSemiBold-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
-}
-
-@font-face {
-  font-weight: 700;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratBold-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
-
-@font-face {
-  font-weight: 700;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratBold-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
-}
-
-@font-face {
-  font-weight: 800;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratExtraBold-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
-
-@font-face {
-  font-weight: 800;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratExtraBold-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
-}
-
-@font-face {
-  font-weight: 900;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratBlack-latin.woff2) format("woff2");
-  unicode-range:
-    U+20-7E, U+A0-17F, U+18F, U+259, U+2C6-2C7, U+2D8-2DD, U+2000-206F,
-    U+20A0-20BF, U+2116-2122, U+2190-2193, U+2212;
-}
-
-@font-face {
-  font-weight: 900;
-  font-family: Montserrat;
-  font-display: swap;
-  src: url(./assets/fonts/Montserrat/MontserratBlack-other.woff2) format("woff2");
-  unicode-range:
-    U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
+  .btn-secondary {
+    @apply bg-white border border-gray-300 text-gray-700
+      not-disabled:hover:border-primary not-disabled:hover:text-primary;
+  }
 }
 
 /* On phones each row of an admin table is a card, and each cell shows the name
@@ -171,8 +79,5 @@
 
 /* Body */
 body {
-  font-family: "Montserrat", sans-serif;
-  background-color: white;
+  background-color: var(--color-page);
 }
-
-

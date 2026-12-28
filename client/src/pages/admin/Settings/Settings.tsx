@@ -232,7 +232,7 @@ export const SettingsPage = () => {
         <button
           onClick={handleSubmit}
           disabled={isLoading}
-          className="flex items-center gap-2 px-8 py-3 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-md shadow-blue-100 active:scale-95 disabled:opacity-50"
+          className="btn-primary text-sm"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={18} />
