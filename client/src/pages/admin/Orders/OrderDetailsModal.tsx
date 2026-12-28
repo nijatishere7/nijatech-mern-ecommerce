@@ -148,10 +148,10 @@ export const OrderDetailsModal = ({
               {order.orderItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-all group"
+                  className="flex items-center justify-between gap-3 p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-all group"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="size-14 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
+                  <div className="min-w-0 flex items-center gap-2.5 sm:gap-4">
+                    <div className="size-12 sm:size-14 shrink-0 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
                       <ProductImage
                         src={item.image}
                         alt={item.name}
@@ -164,12 +164,12 @@ export const OrderDetailsModal = ({
                       </p>
                       <p className="text-[11px] text-slate-500 font-medium">
                         {item.qty} ədəd <span className="mx-1">×</span>{" "}
-                        {formatPrice(item.price)} ₼
+                        {formatPrice(item.price)} AZN
                       </p>
                     </div>
                   </div>
-                  <p className="text-sm font-bold text-slate-900">
-                    {formatPrice(item.qty * item.price)} ₼
+                  <p className="text-sm font-bold text-slate-900 whitespace-nowrap">
+                    {formatPrice(item.qty * item.price)} AZN
                   </p>
                 </div>
               ))}
@@ -204,7 +204,7 @@ export const OrderDetailsModal = ({
                 Ümumi Məbləğ
               </p>
               <p className="text-3xl font-bold text-slate-900 tracking-tight">
-                {formatPrice(order.totalPrice)} <span className="text-lg">₼</span>
+                {formatPrice(order.totalPrice)} <span className="text-lg">AZN</span>
               </p>
             </div>
           </div>

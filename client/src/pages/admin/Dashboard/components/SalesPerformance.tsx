@@ -59,7 +59,7 @@ export const SalesPerformance = () => {
           aria-label="İl"
           value={selectedYear}
           onChange={(e) => setSelectedYear(Number(e.target.value))}
-          className="bg-slate-50 border-none rounded-lg text-base sm:text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
+          className="bg-slate-50 border-none rounded-lg text-base sm:text-xs font-bold px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
         >
           {years.map((year) => (
             <option key={year} value={year}>
@@ -80,7 +80,7 @@ export const SalesPerformance = () => {
           <div
             key={idx}
             role="img"
-            aria-label={`${MONTHS[idx]}: ${formatPrice(total)} ₼`}
+            aria-label={`${MONTHS[idx]}: ${formatPrice(total)} AZN`}
             className="flex flex-col items-center gap-2 group w-full z-10"
           >
             <div className="flex gap-0.5 md:gap-1 items-end h-48 w-full justify-center">
@@ -89,7 +89,7 @@ export const SalesPerformance = () => {
                 className="w-2 md:w-4 bg-primary rounded-t-sm transition-all duration-1000 ease-out hover:brightness-110 relative group/tooltip"
               >
                 <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap">
-                  {formatPrice(total)} ₼
+                  {formatPrice(total)} AZN
                 </span>
               </div>
             </div>

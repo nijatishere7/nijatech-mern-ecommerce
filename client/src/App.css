@@ -123,6 +123,52 @@
     U+180-18E, U+190-258, U+25A-2C5, U+300-36F, U+400-52F, U+1E00-1EFF;
 }
 
+/* On phones each row of an admin table is a card, and each cell shows the name
+   of its column. Outside of the layers, so it wins over the classes of cells. */
+@media (width < 48rem) {
+  .card-table,
+  .card-table tbody,
+  .card-table tr {
+    display: block;
+  }
+
+  .card-table thead {
+    display: none;
+  }
+
+  .card-table tr {
+    padding: 0.75rem 1rem;
+  }
+
+  .card-table td {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    padding: 0.375rem 0;
+    text-align: end;
+  }
+
+  .card-table td:first-child {
+    justify-content: start;
+    text-align: start;
+  }
+
+  .card-table td[data-label]::before {
+    content: attr(data-label);
+    margin-inline-end: auto;
+    padding-inline-end: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-slate-500);
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  .card-table :is(th, td) {
+    padding-inline: 1rem;
+  }
+}
+
 /* Body */
 body {
   font-family: "Montserrat", sans-serif;

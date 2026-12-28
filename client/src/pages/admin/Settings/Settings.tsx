@@ -9,7 +9,7 @@ import type { RootState } from "@/redux/store";
 import { useUpdateProfileMutation } from "@/redux/services/userApi";
 
 // Utils
-import { getErrorMessage } from "@/utils";
+import { ROLE_LABELS, getErrorMessage } from "@/utils";
 
 // Toast
 import toast from "react-hot-toast";
@@ -111,13 +111,13 @@ export const SettingsPage = () => {
                   <img
                     src={preview}
                     className="w-full h-full object-cover"
-                    alt="Profile"
+                    alt="Profil şəkli"
                   />
                 ) : (
                   <User size={36} className="text-slate-500" />
                 )}
               </div>
-              <label className="absolute -bottom-2 -right-2 p-2 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
+              <label className="absolute -bottom-2 -right-2 p-2.5 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
                 <Camera size={16} />
                 <span className="sr-only">Profil şəklini dəyiş</span>
                 <input
@@ -218,7 +218,7 @@ export const SettingsPage = () => {
                 <input
                   id="settings-role"
                   type="text"
-                  value={user?.role || "Admin"}
+                  value={ROLE_LABELS[user?.role ?? "admin"]}
                   disabled
                   className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-base sm:text-sm font-semibold text-slate-500 cursor-not-allowed"
                 />

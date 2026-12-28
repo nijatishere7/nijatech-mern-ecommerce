@@ -18,7 +18,7 @@ import { NavLink } from "react-router";
 import { useGetCategoryCountsQuery } from "@/redux/services/productApi";
 
 const MAIN_LINKS = [
-  { to: "/admin", name: "Dashboard", icon: LayoutGrid },
+  { to: "/admin", name: "İdarə paneli", icon: LayoutGrid },
   { to: "/admin/users", name: "İstifadəçilər", icon: Users },
   { to: "/admin/products", name: "Məhsullar", icon: ShoppingBag },
   { to: "/admin/orders", name: "Sifarişlər", icon: ShoppingCart },
@@ -83,17 +83,17 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           lg:translate-x-0
         `}
       >
-        <div className="p-6 flex items-center justify-between">
+        <div className="p-5 lg:p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="size-10 bg-primary rounded-lg flex items-center justify-center text-white shrink-0">
               <Grid2X2Plus size={24} />
             </div>
-            <div>
+            <div className="whitespace-nowrap">
               <h1 className="text-base font-bold leading-none tracking-wide">
                 Admin Panel
               </h1>
               <p className="text-slate-500 text-xs mt-1 font-normal tracking-wide">
-                Business Manager
+                Mağazanın idarəsi
               </p>
             </div>
           </div>
@@ -101,7 +101,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           <button
             onClick={onClose}
             aria-label="Menyunu bağla"
-            className="lg:hidden p-1 text-slate-500 hover:text-slate-600 transition-colors"
+            className="lg:hidden p-2.5 -mr-2.5 text-slate-500 hover:text-slate-600 transition-colors"
           >
             <X size={20} />
           </button>
@@ -113,7 +113,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           ))}
 
           <div className="mt-8 mb-2 px-3 text-[10px] uppercase tracking-widest font-bold text-slate-500">
-            System
+            Sistem
           </div>
 
           {SYSTEM_LINKS.map((link) => (

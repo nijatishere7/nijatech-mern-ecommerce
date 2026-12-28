@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 // Utils
-import { DELIVERY_TIME } from "@/utils";
+import { DELIVERY_TIME, formatOrderCode } from "@/utils";
 
 export const OrderSuccessPage = () => {
   usePageTitle("Sifariş qəbul edildi");
@@ -90,10 +90,7 @@ export const OrderSuccessPage = () => {
                   Sifariş Nömrəsi
                 </p>
                 <p className="text-lg font-bold text-slate-900">
-                  #
-                  {realOrderId
-                    ? realOrderId.slice(-6).toUpperCase()
-                    : "NT-YÜKLƏNİR"}
+                  {realOrderId ? formatOrderCode(realOrderId) : "#NT-YÜKLƏNİR"}
                 </p>
               </div>
               <div className="text-left md:text-right space-y-1">

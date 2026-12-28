@@ -10,7 +10,7 @@ import { Sidebar } from "./Sidebar/Sidebar";
 import { Loading, Toasts } from "@/components/shared";
 
 // Icons
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 
 export const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -31,18 +31,16 @@ export const AdminLayout = () => {
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0 lg:ml-60">
-        <div className="lg:hidden fixed bottom-6 right-6 z-50">
+        <Header>
           <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            aria-label={isSidebarOpen ? "Menyunu bağla" : "Menyunu aç"}
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label="Menyunu aç"
             aria-expanded={isSidebarOpen}
-            className="p-4 bg-primary text-white rounded-full shadow-2xl hover:bg-primary-dark transition-all active:scale-95"
+            className="lg:hidden -ml-2 p-2 text-slate-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+            <Menu size={24} />
           </button>
-        </div>
-
-        <Header />
+        </Header>
 
         <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
           <Suspense fallback={<Loading />}>

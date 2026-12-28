@@ -5,7 +5,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { QuickStats, SalesPerformance, Transactions } from "./components";
 
 export const Dashboard = () => {
-  usePageTitle("Dashboard");
+  usePageTitle("İdarə paneli");
 
   return (
     <>

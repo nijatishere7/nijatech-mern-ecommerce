@@ -1,5 +1,5 @@
 // Hooks
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 
 // Redux
 import { useSelector, useDispatch } from "react-redux";
@@ -30,10 +30,16 @@ import {
 import { ProductImage } from "@/components/shared";
 
 // Utils
-import { describeNotification, formatPrice } from "@/utils";
+import {
+  ROLE_LABELS,
+  describeNotification,
+  formatOrderCode,
+  formatPrice,
+} from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
-export const Header = () => {
+// The children are shown at the start, before the search.
+export const Header = ({ children }: { children?: ReactNode }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const searchRef = useRef<HTMLDivElement>(null);
@@ -106,7 +112,8 @@ export const Header = () => {
     products.length > 0 || users.length > 0 || orders.length > 0;
 
   return (
-    <header className="h-16 border-b border-gray-200 bg-white/80 backdrop-blur-md sticky top-0 z-50 px-8 flex items-center justify-between">
+    <header className="h-16 border-b border-gray-200 bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      {children}
       <div className="flex items-center gap-4 flex-1" ref={searchRef}>
         <div className="relative max-w-md w-full">
           <Search
@@ -208,10 +215,10 @@ export const Header = () => {
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-medium text-slate-700">
-                          Sifariş #{o._id.slice(-6).toUpperCase()}
+                          Sifariş {formatOrderCode(o._id)}
                         </span>
                         <span className="text-[10px] text-slate-500 font-bold uppercase">
-                          {o.user?.name || "Qonaq"}
+                          {o.user?.name || "Silinmiş hesab"}
                         </span>
                       </div>
                     </button>
@@ -233,7 +240,7 @@ export const Header = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1 sm:gap-3">
         <div className="sm:relative" ref={bellRef}>
           <button
             onClick={() => setIsBellOpen(!isBellOpen)}
@@ -319,14 +326,15 @@ export const Header = () => {
           )}
         </div>
 
-        <div className="h-8 w-px bg-gray-200 mx-1"></div>
-        <div className="flex items-center gap-3 ml-2">
+        <div className="max-sm:hidden h-8 w-px bg-gray-200 mx-1"></div>
+        {/* On phones the menu leads to the settings. */}
+        <div className="max-sm:hidden flex items-center gap-3 ml-2">
           <div className="text-right hidden sm:block">
             <p className="text-sm font-bold text-[#0d121b]">
               {currentUser?.name}
             </p>
-            <p className="text-[11px] text-slate-500 capitalize">
-              {currentUser?.role}
+            <p className="text-[11px] text-slate-500">
+              {currentUser && ROLE_LABELS[currentUser.role]}
             </p>
           </div>
           <button
@@ -356,7 +364,7 @@ export const Header = () => {
         <button
           onClick={handleLogout}
           aria-label="Çıxış"
-          className="p-1.5 hover:text-red-500 transition-colors"
+          className="p-2.5 hover:text-red-500 transition-colors"
         >
           <LogOut size={22} />
         </button>

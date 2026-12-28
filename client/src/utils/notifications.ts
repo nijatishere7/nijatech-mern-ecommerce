@@ -1,4 +1,4 @@
-import { formatDateTime } from "./format";
+import { formatDateTime, formatOrderCode } from "./format";
 
 // Types
 import type { Notification } from "@/types";
@@ -15,7 +15,7 @@ export const describeNotification = ({
   ...(type === "order"
     ? {
         title: "Yeni sifariş",
-        desc: `${name ?? "Silinmiş hesab"} tərəfindən #${_id.slice(-6).toUpperCase()} nömrəli sifariş`,
+        desc: `${name ?? "Silinmiş hesab"} tərəfindən ${formatOrderCode(_id)} nömrəli sifariş`,
         link: "/admin/orders",
       }
     : {

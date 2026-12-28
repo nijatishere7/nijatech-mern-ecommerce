@@ -71,8 +71,8 @@ export const QuickStats = () => {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <StatCard
         title="Ümumi Gəlir"
-        value={`${formatPrice(stats.revenue)} ₼`}
-        note={`Bu ay: ${formatPrice(thisMonth.revenue)} ₼`}
+        value={`${formatPrice(stats.revenue)} AZN`}
+        note={`Bu ay: ${formatPrice(thisMonth.revenue)} AZN`}
         icon={Wallet}
         colorClass="text-primary"
         bgClass="bg-blue-50"

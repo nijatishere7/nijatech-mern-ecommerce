@@ -247,7 +247,7 @@ export const searchOrders: RequestHandler = async (req, res) => {
   }
   if (search) {
     const text = containsText(search);
-    // The panel shows an order as #ORD-3DAA or #0ABCDE.
+    // People see an order as #0ABCDE. The panel used to show #ORD-BCDE.
     const code = containsText(search.replace(/^#?(ORD-)?/i, "") || search);
     const customers = (await User.distinct("_id", {
       name: text,

@@ -8,6 +8,13 @@ export const formatDateTime = (date: string) =>
     timeStyle: "short",
   });
 
+export const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString(LOCALE, { dateStyle: "medium" });
+
+// What customers and admins see as the number of an order.
+export const formatOrderCode = (id: string) =>
+  `#${id.slice(-6).toUpperCase()}`;
+
 // Whole amounts have no decimals, all others have two: 1.299 and 279,30.
 export const formatPrice = (amount: number) => {
   const rounded = Math.round(amount * 100) / 100;

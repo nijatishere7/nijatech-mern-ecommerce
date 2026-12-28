@@ -106,7 +106,7 @@ export const ProductsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
           title="Toplam Məhsul"
           value={
@@ -149,7 +149,7 @@ export const ProductsPage = () => {
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
             aria-label="Kateqoriyaya görə"
-            className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            className="flex-1 min-w-0 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             value={filters.category ?? ""}
             onChange={(e) => setFilter("category", e.target.value)}
           >
@@ -164,7 +164,7 @@ export const ProductsPage = () => {
           <button
             onClick={handleAddNew}
             aria-label="Yeni Məhsul"
-            className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark hover:shadow-lg hover:shadow-blue-200 transition-all shrink-0"
+            className="flex items-center justify-center gap-2 min-h-10 px-5 sm:px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark hover:shadow-lg hover:shadow-blue-200 transition-all shrink-0"
           >
             <Plus size={18} />
             <span className="hidden sm:inline">Yeni Məhsul</span>
@@ -183,7 +183,7 @@ export const ProductsPage = () => {
         />
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="card-table w-full text-left">
             <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4">Məhsul / Brend</th>
@@ -202,7 +202,7 @@ export const ProductsPage = () => {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="size-10 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
+                      <div className="size-10 shrink-0 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
                         <ProductImage
                           src={product.images?.[0]}
                           alt={product.title}
@@ -219,47 +219,56 @@ export const ProductsPage = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-slate-600 font-medium">
+                  <td
+                    data-label="Kateqoriya"
+                    className="px-6 py-4 text-slate-600 font-medium"
+                  >
                     {CATEGORY_LABELS[product.category] ?? product.category}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Qiymət" className="px-6 py-4 whitespace-nowrap">
                     {product.discountedPrice ? (
-                      <>
+                      <div>
                         <div className="font-bold text-slate-900">
-                          {formatPrice(product.discountedPrice)} ₼
+                          {formatPrice(product.discountedPrice)} AZN
                         </div>
                         <div className="text-[10px] text-slate-500 line-through">
-                          {formatPrice(product.price)} ₼
+                          {formatPrice(product.price)} AZN
                         </div>
-                      </>
+                      </div>
                     ) : (
                       <div className="font-bold text-slate-900">
-                        {formatPrice(product.price)} ₼
+                        {formatPrice(product.price)} AZN
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-4 font-semibold text-slate-600">
+                  <td
+                    data-label="Stok"
+                    className="px-6 py-4 font-semibold text-slate-600"
+                  >
                     {product.stock === 0 ? (
                       <span className="text-red-600">Stokda yoxdur</span>
                     ) : (
                       (product.stock ?? "Limitsiz")
                     )}
                   </td>
-                  <td className="px-6 py-4 text-amber-700 font-bold">
+                  <td
+                    data-label="Reytinq"
+                    className="px-6 py-4 text-amber-700 font-bold"
+                  >
                     ★ {product.rating}
                   </td>
-                  <td className="px-6 py-4 text-right space-x-2">
+                  <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <button
                       onClick={() => handleEdit(product)}
                       aria-label="Redaktə et"
-                      className="p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
+                      className="p-3 md:p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
                     >
                       <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDelete(product._id)}
                       aria-label="Sil"
-                      className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
+                      className="p-3 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                     >
                       <Trash2 size={16} />
                     </button>
