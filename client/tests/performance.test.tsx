@@ -115,7 +115,7 @@ describe("pictures", () => {
     const atOnce = pictures.filter((img) => img.getAttribute("loading") !== "lazy");
 
     expect(pictures.length).toBeGreaterThan(8);
-    expect(atOnce.map((img) => img.getAttribute("src"))).toEqual(["/images/2.png"]);
+    expect(atOnce.map((img) => img.getAttribute("src"))).toEqual(["/images/0.png"]);
     expect(atOnce[0].getAttribute("fetchpriority")).toBe("high");
   });
 

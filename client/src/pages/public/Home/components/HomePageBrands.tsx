@@ -1,9 +1,6 @@
 // React Router
 import { Link } from "react-router";
 
-// Utils
-import { BRAND_SLOGANS } from "@/utils";
-
 const BRANDS = [
   "Acer",
   "Asus",
@@ -17,44 +14,30 @@ const BRANDS = [
 
 export const HomePageBrands = () => {
   return (
-    <>
-      <div className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
-              Brendlər
-            </h2>
-            <p className="text-gray-600">Dünya brendləri ilə tanış olun</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6">
-            {BRANDS.map((brand) => (
-              <Link
-                key={brand}
-                to={`/products?brand=${brand}`}
-                className="group flex flex-col items-center justify-center min-h-32 p-4 text-center bg-white rounded-2xl border border-gray-200 hover:border-primary transition-colors"
-              >
-                <h3
-                  lang="en"
-                  className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors uppercase"
-                >
-                  {brand}
-                </h3>
-                <p className="text-xs text-gray-500 font-medium">
-                  {BRAND_SLOGANS[brand]}
-                </p>
-              </Link>
-            ))}
-          </div>
-          <div className="text-center mt-10">
+    <div className="pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xl sm:text-2xl font-bold text-ink">Brendlər</h2>
+          <Link
+            to="/brands"
+            className="py-2.5 text-primary font-semibold hover:underline"
+          >
+            Bütün brendlər
+          </Link>
+        </div>
+        <div className="grid grid-cols-4 lg:grid-cols-8 bg-white rounded-2xl border border-line p-2">
+          {BRANDS.map((brand) => (
             <Link
-              to="/brands"
-              className="btn-primary"
+              key={brand}
+              to={`/products?brand=${brand}`}
+              lang="en"
+              className="py-3 rounded-xl text-center text-sm sm:text-base font-semibold text-muted hover:bg-tint hover:text-primary transition-colors"
             >
-              Bütün Brendlər
+              {brand}
             </Link>
-          </div>
+          ))}
         </div>
       </div>
-    </>
+    </div>
   );
 };
