@@ -94,7 +94,7 @@ const OrderStatCard = ({
 }: OrderStatCardProps) => (
   <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
     <div>
-      <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
+      <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
         {title}
       </p>
       <h3 className="text-2xl font-bold text-slate-800 mt-1">{value ?? "—"}</h3>
@@ -147,6 +147,7 @@ export const OrdersPage = () => {
 
   return (
     <div className="space-y-6">
+      <h1 className="sr-only">Sifarişlər</h1>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
         {STATUS_CARDS.map(({ status, ...card }) => (
           <OrderStatCard
@@ -222,7 +223,7 @@ export const OrdersPage = () => {
           <div className="overflow-x-auto">
             <table className="card-table w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+                <tr className="bg-slate-50/50 text-slate-500 text-xs font-bold uppercase tracking-widest">
                   <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
                   <th className="px-6 py-4 border-b border-slate-50">Müştəri</th>
                   <th className="px-6 py-4 border-b border-slate-50 text-center">

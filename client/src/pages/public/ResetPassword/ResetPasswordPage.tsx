@@ -85,7 +85,7 @@ export const ResetPassword = () => {
           <div className="w-16 h-16 bg-blue-50 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Lock size={32} />
           </div>
-          <h2 className="text-3xl font-bold text-slate-900">Yeni Şifrə</h2>
+          <h1 className="text-3xl font-bold text-slate-900">Yeni Şifrə</h1>
           <p className="text-gray-500 mt-2">
             Zəhmət olmasa yeni şifrənizi təyin edin.
           </p>
@@ -118,7 +118,7 @@ export const ResetPassword = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Şifrəni gizlət" : "Şifrəni göstər"}
-                className="absolute right-4 top-4 text-gray-500"
+                className="absolute inset-y-0 right-0 px-4 flex items-center text-gray-500"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>

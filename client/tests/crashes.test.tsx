@@ -202,7 +202,7 @@ describe("dead ends", () => {
 
     expect(
       screen.getByRole("link", { name: "Dəstək komandası" }).getAttribute("href"),
-    ).toBe("mailto:info@nijatech.az");
+    ).toBe("mailto:azwebss@gmail.com");
   });
 
   it("a page that crashes shows a message instead of a blank screen", async () => {

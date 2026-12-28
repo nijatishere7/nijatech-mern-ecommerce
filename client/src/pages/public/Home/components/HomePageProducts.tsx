@@ -21,10 +21,10 @@ export const HomePageProducts = () => {
     switch (activeTab) {
       case "discount":
         return products.filter((p) => p.discountedPrice).slice(0, 8);
-      case "week":
+      case "new":
         return [...products].reverse().slice(0, 8);
-      case "popular":
-        return products.slice(0, 8);
+      case "rating":
+        return [...products].sort((a, b) => b.rating - a.rating).slice(0, 8);
       default:
         return products.slice(0, 8);
     }
@@ -34,8 +34,8 @@ export const HomePageProducts = () => {
 
   const tabs = [
     { id: "discount", label: "Endirimlər" },
-    { id: "week", label: "Həftənin təklifləri" },
-    { id: "popular", label: "Populyar məhsullar" },
+    { id: "new", label: "Yeni məhsullar" },
+    { id: "rating", label: "Ən yüksək reytinq" },
   ];
 
   return (

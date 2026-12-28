@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Loading, ProductImage } from "@/components/shared";
 
 // Utils
-import { formatPrice } from "@/utils";
+import { formatPrice, prefersReducedMotion } from "@/utils";
 
 //React Router
 import { Link } from "react-router";
@@ -50,7 +50,9 @@ export const HomePageHero = () => {
       <Swiper
         modules={[Autoplay, Pagination]}
         loop={true}
-        autoplay={{ delay: 5000, disableOnInteraction: false }}
+        autoplay={
+          !prefersReducedMotion() && { delay: 5000, disableOnInteraction: false }
+        }
         onSwiper={setSwiperInstance}
         onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
         className="mySwiper"
@@ -58,17 +60,20 @@ export const HomePageHero = () => {
         {heroProducts.map((product, index) => (
           <SwiperSlide key={product._id}>
             <div
-              className="relative bg-slate-900 min-h-125 flex items-center"
+              inert={index !== activeIndex}
+              className="relative bg-slate-900 min-h-232 sm:min-h-250 lg:min-h-156.5 flex items-center"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                   <div className="min-w-0 text-white space-y-6">
-                    <div className="inline-block bg-white/10 px-4 py-2 rounded-full text-sm font-semibold">
-                      🔥 Yeni Təklif
-                    </div>
-                    <h1 className="text-4xl sm:text-5xl lg:text-7xl wrap-break-word font-bold leading-tight">
+                    {product.discountedPrice && (
+                      <p className="inline-block bg-white/10 px-4 py-2 rounded-full text-sm font-semibold">
+                        Endirim -{product.discountPercentage}%
+                      </p>
+                    )}
+                    <h2 className="text-4xl sm:text-5xl lg:text-7xl wrap-break-word font-bold leading-tight">
                       {product.title}
-                    </h1>
+                    </h2>
                     <p className="text-xl text-white/80 max-w-lg line-clamp-2">
                       {product.description}
                     </p>
@@ -84,23 +89,21 @@ export const HomePageHero = () => {
                       )}
                     </div>
 
-                    <div className="flex space-x-4 pt-4">
-                      <Link
-                        to={`/product/${product._id}`}
-                        className="btn-primary sm:px-10 py-4 text-lg"
-                      >
-                        İndi Al
-                      </Link>
-                      <Link
-                        to={`/product/${product._id}`}
-                        className="inline-flex items-center text-white border border-white/30 px-6 sm:px-10 py-4 rounded-xl font-semibold text-lg hover:bg-white/10 transition-colors"
-                      >
-                        Ətraflı
-                      </Link>
-                    </div>
+                    <Link
+                      to={`/product/${product._id}`}
+                      className="btn-primary mt-4 px-10 py-4 text-lg"
+                    >
+                      Məhsula bax
+                    </Link>
                   </div>
 
-                  <Link to={`/product/${product._id}`} className="min-w-0">
+                  {/* The button is the same link, so keyboards skip this one. */}
+                  <Link
+                    to={`/product/${product._id}`}
+                    tabIndex={-1}
+                    aria-hidden
+                    className="min-w-0"
+                  >
                     <div className="flex justify-center">
                       <div className="relative">
                         <ProductImage

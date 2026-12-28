@@ -237,17 +237,20 @@ export const CartPage = () => {
             </div>
           </>
         ) : (
-          <EmptyState
-            icon={<ShoppingBag size={64} />}
-            title="Səbətiniz hazırda boşdur"
-          >
-            <Link
-              to="/products"
-              className="btn-primary"
+          <>
+            <h1 className="sr-only">Səbətim</h1>
+            <EmptyState
+              icon={<ShoppingBag size={64} />}
+              title="Səbətiniz hazırda boşdur"
             >
-              Alış-verişə başla
-            </Link>
-          </EmptyState>
+              <Link
+                to="/products"
+                className="btn-primary"
+              >
+                Alış-verişə başla
+              </Link>
+            </EmptyState>
+          </>
         )}
 
         <div className="mt-24">

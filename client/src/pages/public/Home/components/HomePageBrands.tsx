@@ -1,15 +1,18 @@
 // React Router
 import { Link } from "react-router";
 
+// Utils
+import { BRAND_SLOGANS } from "@/utils";
+
 const BRANDS = [
-  { brand: "acer", name: "ACER", slogan: "Explore Beyond Limits" },
-  { brand: "asus", name: "ASUS", slogan: "In Search of Incredible" },
-  { brand: "hp", name: "HP", slogan: "Keep Reinventing" },
-  { brand: "msi", name: "MSI", slogan: "True Gaming" },
-  { brand: "dell", name: "DELL", slogan: "Technology that Empowers" },
-  { brand: "lenovo", name: "LENOVO", slogan: "Exceed Your Vision" },
-  { brand: "logitech", name: "LOGİTECH", slogan: "For Creators" },
-  { brand: "rampage", name: "RAMPAGE", slogan: "Gaming Gear" },
+  "Acer",
+  "Asus",
+  "HP",
+  "MSI",
+  "Dell",
+  "Lenovo",
+  "Logitech",
+  "Rampage",
 ];
 
 export const HomePageBrands = () => {
@@ -24,16 +27,21 @@ export const HomePageBrands = () => {
             <p className="text-gray-600">Dünya brendləri ilə tanış olun</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6">
-            {BRANDS.map(({ brand, name, slogan }) => (
+            {BRANDS.map((brand) => (
               <Link
                 key={brand}
                 to={`/products?brand=${brand}`}
                 className="group flex flex-col items-center justify-center min-h-32 p-4 text-center bg-white rounded-2xl border border-gray-200 hover:border-primary transition-colors"
               >
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors">
-                  {name}
+                <h3
+                  lang="en"
+                  className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors uppercase"
+                >
+                  {brand}
                 </h3>
-                <p className="text-xs text-gray-500 font-medium">{slogan}</p>
+                <p className="text-xs text-gray-500 font-medium">
+                  {BRAND_SLOGANS[brand]}
+                </p>
               </Link>
             ))}
           </div>

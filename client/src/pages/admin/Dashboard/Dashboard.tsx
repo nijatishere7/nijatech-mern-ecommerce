@@ -10,6 +10,7 @@ export const Dashboard = () => {
   return (
     <>
       <div className="flex flex-col gap-4">
+        <h1 className="sr-only">İdarə paneli</h1>
         <QuickStats />
         <SalesPerformance />
         <Transactions />

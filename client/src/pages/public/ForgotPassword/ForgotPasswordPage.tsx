@@ -58,7 +58,7 @@ export const ForgotPassword = () => {
       <div className="max-w-md w-full bg-white p-10 rounded-2xl border border-gray-200 shadow-sm">
         <Link
           to="/auth"
-          className="inline-flex items-center text-sm font-bold text-gray-500 hover:text-primary mb-8 transition-colors"
+          className="inline-flex items-center py-2.5 text-sm font-bold text-gray-500 hover:text-primary mb-5 transition-colors"
         >
           <ArrowLeft size={18} className="mr-2" /> Geri qayıt
         </Link>
@@ -66,9 +66,9 @@ export const ForgotPassword = () => {
         {!isSent ? (
           <>
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-slate-900">
+              <h1 className="text-3xl font-bold text-slate-900">
                 Şifrəni bərpa et
-              </h2>
+              </h1>
               <p className="mt-3 text-gray-500 font-medium text-sm">
                 Email ünvanınızı daxil edin, sizə şifrəni yeniləmək üçün link
                 göndərək.
@@ -123,9 +123,9 @@ export const ForgotPassword = () => {
             <div className="w-20 h-20 bg-green-50 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6">
               <Send size={32} />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-slate-900">
               Emailinizi yoxlayın
-            </h2>
+            </h1>
             <p className="mt-4 text-gray-500 font-medium">
               <strong>{email}</strong> qeydiyyatdadırsa, bərpa linki göndərildi.
               Gələnlər qutusunu (və spamı) yoxlayın.

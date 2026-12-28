@@ -81,3 +81,15 @@
 body {
   background-color: var(--color-page);
 }
+
+/* Less motion for visitors who asked for it. What spins still spins: it shows
+   that something loads. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

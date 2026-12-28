@@ -7,7 +7,6 @@ import {
   CreditCard,
   ShieldCheck,
   Clock,
-  MapPin,
   BadgeCheck,
 } from "lucide-react";
 
@@ -28,12 +27,6 @@ export const DeliveryPayment = () => {
       title: "Çatdırılma Qiyməti",
       description:
         `${FREE_SHIPPING_OVER} AZN-dən yuxarı sifarişlər pulsuz çatdırılır. Digər sifarişlər üçün çatdırılma ${SHIPPING_FEE} AZN təşkil edir.`,
-    },
-    {
-      icon: <MapPin className="text-primary" size={32} />,
-      title: "Təhvil Məntəqələri",
-      description:
-        "Sifarişinizi sizə yaxın olan mağazalarımızdan və ya təhvil məntəqələrindən özünüz də götürə bilərsiniz.",
     },
   ];
 
@@ -82,7 +75,7 @@ export const DeliveryPayment = () => {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {deliveryOptions.map((item, index) => (
               <div
                 key={index}

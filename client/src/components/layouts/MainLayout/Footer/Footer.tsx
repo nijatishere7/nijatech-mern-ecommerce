@@ -1,27 +1,13 @@
 // Icons
-import {
-  Facebook,
-  Youtube,
-  Instagram,
-  Mail,
-  Phone,
-  MapPin,
-} from "lucide-react";
+import { Globe, Mail, Phone } from "lucide-react";
 
 // React Router
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 // Utils
-import { CATEGORY_LABELS } from "@/utils";
+import { CATEGORY_LABELS, CONTACT_EMAIL } from "@/utils";
 
 export const Footer = () => {
-  const navigate = useNavigate();
-
-  const handleScrollAndNavigate = (to: string) => {
-    navigate(to);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const shopLinks = ["Laptops", "Monitors", "Keyboards", "Mouses"].map(
     (category) => ({
       name: CATEGORY_LABELS[category],
@@ -40,37 +26,11 @@ export const Footer = () => {
               </span>
               <span className="text-3xl font-bold text-green-500">.</span>
             </div>
-            <p className="text-sm text-gray-400 leading-relaxed mb-6">
+            <p className="text-sm text-gray-400 leading-relaxed">
               Kompüter texnikası və aksesuarları üzrə ixtisaslaşmış mağaza. Ən
               son texnologiyaları və yüksək performansı sizin üçün əlçatan
               edirik.
             </p>
-            <div className="flex space-x-4">
-              <a
-                target="_blank"
-                href="https://instagram.com"
-                aria-label="Instagram"
-                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
-              >
-                <Instagram size={20} />
-              </a>
-              <a
-                target="_blank"
-                href="https://youtube.com"
-                aria-label="Youtube"
-                className="p-2.5 bg-white/5 rounded-lg hover:bg-red-600 hover:text-white transition-all"
-              >
-                <Youtube size={20} />
-              </a>
-              <a
-                target="_blank"
-                href="https://facebook.com"
-                aria-label="Facebook"
-                className="p-2.5 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
-              >
-                <Facebook size={20} />
-              </a>
-            </div>
           </div>
 
           <div>
@@ -80,23 +40,21 @@ export const Footer = () => {
             <ul className="text-sm">
               {shopLinks.map((link) => (
                 <li key={link.name}>
-                  <button
-                    onClick={() => handleScrollAndNavigate(link.path)}
-                    className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
+                  <Link
+                    to={link.path}
+                    className="inline-block py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                   >
                     {link.name}
-                  </button>
+                  </Link>
                 </li>
               ))}
               <li>
-                <button
-                  onClick={() =>
-                    handleScrollAndNavigate("/products?discount=true")
-                  }
-                  className="py-2.5 text-red-400 hover:text-red-500 font-medium"
+                <Link
+                  to="/products?discount=true"
+                  className="inline-block py-2.5 text-red-400 hover:text-red-500 font-medium"
                 >
                   Endirimlər
-                </button>
+                </Link>
               </li>
             </ul>
           </div>
@@ -107,28 +65,28 @@ export const Footer = () => {
             </h3>
             <ul className="text-sm">
               <li>
-                <button
-                  onClick={() => handleScrollAndNavigate("/faq")}
-                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
+                <Link
+                  to="/faq"
+                  className="inline-block py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Tez-tez verilən suallar
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => handleScrollAndNavigate("/delivery-payment")}
-                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
+                <Link
+                  to="/delivery-payment"
+                  className="inline-block py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Çatdırılma və Ödəniş
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  onClick={() => handleScrollAndNavigate("/warranty")}
-                  className="py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
+                <Link
+                  to="/warranty"
+                  className="inline-block py-2.5 text-gray-400 hover:text-blue-400 transition-colors"
                 >
                   Zəmanət şərtləri
-                </button>
+                </Link>
               </li>
             </ul>
           </div>
@@ -139,9 +97,9 @@ export const Footer = () => {
             </h3>
             <ul className="text-sm">
               <li className="flex items-start gap-3 py-2.5">
-                <MapPin size={18} className="text-blue-500 shrink-0" />
+                <Globe size={18} className="text-blue-500 shrink-0" />
                 <span className="text-gray-400 text-xs">
-                  Bakı şəhəri, 28 Səməd Vurğun küç.
+                  Onlayn mağaza · Azərbaycan
                 </span>
               </li>
               <li className="flex items-center gap-3">
@@ -156,10 +114,10 @@ export const Footer = () => {
               <li className="flex items-center gap-3">
                 <Mail size={18} className="text-blue-500 shrink-0" />
                 <a
-                  href="mailto:info@nijatech.az"
-                  className="py-2.5 text-gray-400 hover:text-white"
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="py-2.5 text-gray-400 hover:text-white break-all"
                 >
-                  info@nijatech.az
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
@@ -176,13 +134,13 @@ export const Footer = () => {
               src="/images/visa-logo-png-transparent.png"
               alt="Visa"
               loading="lazy"
-              className="h-6"
+              className="h-8 px-2 py-1 bg-white rounded-lg object-contain"
             />
             <img
               src="/images/Mastercard-logo.svg.png"
               alt="Mastercard"
               loading="lazy"
-              className="h-6"
+              className="h-8 px-2 py-1 bg-white rounded-lg object-contain"
             />
           </div>
         </div>

@@ -88,12 +88,12 @@ export const SalesPerformance = () => {
                 style={{ height: `${(total / highest) * 100}%` }}
                 className="w-2 md:w-4 bg-primary rounded-t-sm transition-all duration-1000 ease-out hover:brightness-110 relative group/tooltip"
               >
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap">
+                <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap">
                   {formatPrice(total)} AZN
                 </span>
               </div>
             </div>
-            <span className="text-[10px] md:text-xs font-bold text-slate-500">
+            <span className="text-xs font-bold text-slate-500">
               {MONTHS[idx]}
             </span>
           </div>

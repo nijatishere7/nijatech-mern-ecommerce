@@ -1,0 +1,273 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentType } from "react";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const product = (id: string, extra: object = {}) => ({
+  _id: id,
+  title: `Laptop ${id}`,
+  price: 1000,
+  discountedPrice: null,
+  description: "A laptop",
+  rating: 3,
+  images: ["/l.png"],
+  brand: "Acer",
+  category: "Laptops",
+  stock: null,
+  ...extra,
+});
+const products = [
+  product("p1"),
+  product("p2", { rating: 5 }),
+  product("p3"),
+  product("p4", { discountedPrice: 900, discountPercentage: 10 }),
+  product("p5"),
+];
+
+let brandsFail = false;
+let sent: string[];
+
+beforeEach(() => {
+  brandsFail = false;
+  sent = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request: Request) => {
+      if (request.method !== "GET") sent.push(`${request.method} ${request.url}`);
+      let data: object = products;
+      if (request.url.endsWith("/category-counts")) data = { Laptops: 5 };
+      if (request.url.endsWith("/brands"))
+        data = { Laptops: ["Acer", "Logitech"], SSD: ["Acer", "Western Digital"] };
+      if (request.method !== "GET") data = { _id: "u1", name: "Nicat", role: "admin" };
+      return new Response(JSON.stringify(data), {
+        status: brandsFail && request.url.endsWith("/brands") ? 500 : 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
+});
+
+const open = async (Page: ComponentType, path = "/") => {
+  const { store } = await import("@/redux/store");
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="*" element={<Page />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+  return store;
+};
+const signIn = () =>
+  localStorage.setItem(
+    "userInfo",
+    JSON.stringify({ _id: "u1", name: "Nicat", email: "a@example.com", role: "admin" }),
+  );
+
+describe("the home page", () => {
+  const openHome = async () => {
+    const { HomePage } = await import("@/pages/public/Home/HomePage");
+    await open(HomePage);
+    await screen.findByRole("heading", { name: "Laptop p3" });
+  };
+
+  it("has one main heading", async () => {
+    await openHome();
+
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector("h1")!.textContent).toMatch(/Nijatech/);
+  });
+
+  it("has one button per slide, and an offer only on a cheaper product", async () => {
+    await openHome();
+
+    const slides = [...document.querySelectorAll(".mySwiper .swiper-slide")];
+    expect(slides).toHaveLength(3);
+    slides.forEach((slide) =>
+      expect(slide.querySelectorAll('a[href^="/product/"]:not([aria-hidden])')).toHaveLength(1),
+    );
+    expect(slides.map((slide) => slide.textContent!.includes("Endirim"))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(document.body.textContent).not.toMatch(/Yeni Təklif/);
+  });
+
+  it("keeps the hidden slides out of the tab order", async () => {
+    await openHome();
+
+    const slides = [...document.querySelectorAll(".mySwiper .swiper-slide > div")];
+    expect(slides.map((slide) => slide.hasAttribute("inert"))).toEqual([false, true, true]);
+  });
+
+  it("names the lists after what they show", async () => {
+    const { HomePageProducts } = await import("@/pages/public/Home/components");
+    await open(HomePageProducts);
+    const titles = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ən yüksək reytinq" }));
+    await waitFor(() => expect(titles()[0]).toBe("Laptop p2"));
+    fireEvent.click(screen.getByRole("button", { name: "Yeni məhsullar" }));
+    expect(titles()[0]).toBe("Laptop p5");
+  });
+});
+
+describe("the brands page", () => {
+  const openBrands = async () => {
+    const { BrandsPage } = await import("@/pages/public/Brands/BrandPage");
+    await open(BrandsPage);
+  };
+
+  it("shows every brand of the shop once", async () => {
+    await openBrands();
+
+    const link = await screen.findByRole("link", { name: /Western Digital/ });
+    expect(link.getAttribute("href")).toBe("/products?brand=Western%20Digital");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Acer",
+      "Logitech",
+      "Western Digital",
+    ]);
+  });
+
+  it("offers to try again when the brands don't load", async () => {
+    brandsFail = true;
+    await openBrands();
+
+    const retry = await screen.findByRole("button", { name: /yenidən/i });
+    brandsFail = false;
+    fireEvent.click(retry);
+
+    expect(await screen.findByText("Logitech")).toBeTruthy();
+  });
+
+  it("writes capital letters of a brand in English", async () => {
+    await openBrands();
+
+    // In Azerbaijani "i" becomes "İ".
+    expect((await screen.findByText("Logitech")).getAttribute("lang")).toBe("en");
+  });
+});
+
+describe("contacts and links", () => {
+  it("the questions page has working contacts only", async () => {
+    const { FaqPage } = await import("@/pages/public/Faq/FaqPage");
+    await open(FaqPage);
+
+    expect(screen.getByRole("link", { name: "+994 70 892 86 45" }).getAttribute("href")).toBe(
+      "tel:+994708928645",
+    );
+    expect(screen.getByRole("link", { name: "azwebss@gmail.com" }).getAttribute("href")).toBe(
+      "mailto:azwebss@gmail.com",
+    );
+    expect(screen.queryByText("Canlı Dəstək")).toBeNull();
+  });
+
+  it("the footer has links to pages, not buttons", async () => {
+    const { Footer } = await import("@/components/layouts/MainLayout/Footer/Footer");
+    await open(Footer);
+
+    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(screen.getByRole("link", { name: "Noutbuklar" }).getAttribute("href")).toBe(
+      "/products?category=Laptops",
+    );
+    expect(screen.getByRole("link", { name: "Zəmanət şərtləri" }).getAttribute("href")).toBe(
+      "/warranty",
+    );
+  });
+
+  it("the first link of a page skips the menu", async () => {
+    const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
+    await open(MainLayout);
+
+    const [first] = screen.getAllByRole("link");
+    expect(first.textContent).toBe("Əsas məzmuna keç");
+    fireEvent.click(first);
+    expect(document.activeElement).toBe(screen.getByRole("main"));
+  });
+});
+
+describe("the admin panel", () => {
+  const openLayout = async () => {
+    signIn();
+    const { AdminLayout } = await import("@/components/layouts/AdminLayout/AdminLayout");
+    await open(AdminLayout, "/admin/users");
+  };
+
+  it("closes the menu with Escape and returns to its button", async () => {
+    await openLayout();
+    const opener = screen.getByRole("button", { name: "Menyunu aç" });
+    opener.focus();
+    fireEvent.click(opener);
+    const menu = screen.getByRole("dialog", { name: "Menyu" });
+    // A browser can't focus a menu whose visibility is still changing.
+    expect(menu.className).not.toMatch(/transition-\S*visibility/);
+    expect(menu.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("counts the products without a made-up limit", async () => {
+    await openLayout();
+
+    const box = screen.getByText("Məhsul Portfeli").parentElement!;
+    expect(await within(box).findByText("5 məhsul")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/200|%/);
+  });
+
+  it("saves the settings with Enter", async () => {
+    signIn();
+    const { SettingsPage } = await import("@/pages/admin/Settings/Settings");
+    await open(SettingsPage);
+
+    // What a browser does for Enter in a field of a form.
+    const { form } = screen.getByLabelText<HTMLInputElement>("Tam Adınız");
+    form!.requestSubmit();
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+  });
+});
+
+describe("the texts and styles", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".tsx"))
+    .map((file) => ({ file, text: readFileSync(`src/${file}`, "utf8") }));
+  const using = (pattern: RegExp) =>
+    files.flatMap(({ file, text }) =>
+      (text.match(pattern) ?? []).map((found) => `${file}: ${found}`),
+    );
+
+  it("have no letters under 12px", () => {
+    expect(using(/text-\[([0-9]|1[01])px\]/g)).toEqual([]);
+  });
+
+  it("promise only what the shop has", () => {
+    // No pickup points, no pages on social networks, one contact address.
+    expect(using(/Məntəqə|məntəqə|mağazalarımızdan|Səməd Vurğun/g)).toEqual([]);
+    expect(using(/Onlayn mağaza · Azərbaycan/g)).toHaveLength(1);
+    expect(using(/(instagram|facebook|youtube)\.com|info@nijatech\.az/g)).toEqual([]);
+  });
+
+  it("name the same warranty on both pages", () => {
+    const pages = using(/12 aydan 24 aya qədər/g);
+    expect(pages).toHaveLength(2);
+    expect(using(/1 ildən 3 ilə/g)).toEqual([]);
+  });
+
+  it("are formal and in Azerbaijani", () => {
+    expect(using(/Karqo|unutmusan\?|alt="Profile"/g)).toEqual([]);
+  });
+
+  it("stop moving when the visitor asked for less motion", () => {
+    expect(readFileSync("src/App.css", "utf8")).toMatch(/prefers-reduced-motion: reduce/);
+    expect(using(/disableForReducedMotion/g)).toHaveLength(1);
+  });
+});

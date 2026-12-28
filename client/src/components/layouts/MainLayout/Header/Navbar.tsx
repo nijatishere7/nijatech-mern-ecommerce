@@ -167,7 +167,7 @@ export const Navbar = () => {
                 >
                   <Heart className="hover:text-red-500 transition-all duration-200" />
                   {wishlistCount > 0 && (
-                    <span className="absolute top-0.5 right-1 bg-red-600 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
+                    <span className="absolute top-0 right-0.5 bg-red-600 text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
                       {wishlistCount}
                     </span>
                   )}
@@ -180,7 +180,7 @@ export const Navbar = () => {
                 >
                   <ShoppingCart className="hover:text-primary transition-all duration-200" />
                   {cartCount > 0 && (
-                    <span className="absolute top-0.5 right-1 bg-primary text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
+                    <span className="absolute top-0 right-0.5 bg-primary text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
                       {cartCount}
                     </span>
                   )}
@@ -329,7 +329,7 @@ export const Navbar = () => {
                   <img
                     src={user.avatar}
                     className="w-6 h-6 rounded-full object-cover"
-                    alt="Profile"
+                    alt=""
                   />
                 ) : (
                   <User size={20} className="text-primary" />

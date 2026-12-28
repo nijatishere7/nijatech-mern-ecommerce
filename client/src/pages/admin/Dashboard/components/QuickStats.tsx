@@ -41,7 +41,7 @@ const StatCard = ({
       <h3 className="text-xl md:text-2xl font-bold mt-1 tracking-wide">
         {value}
       </h3>
-      <p className="text-slate-500 text-[11px] md:text-xs mt-2 tracking-wide">
+      <p className="text-slate-500 text-xs mt-2 tracking-wide">
         {note}
       </p>
     </div>

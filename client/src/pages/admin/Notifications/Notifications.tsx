@@ -89,7 +89,7 @@ export const NotificationsPage = () => {
                   </h3>
                   <p className="text-sm text-slate-500 mt-0.5">{n.desc}</p>
                   <div className="flex items-center gap-4 mt-2">
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 tracking-wider">
+                    <span className="flex items-center gap-1 text-xs font-medium text-slate-500 tracking-wider">
                       <Clock size={12} /> {n.time}
                     </span>
                   </div>

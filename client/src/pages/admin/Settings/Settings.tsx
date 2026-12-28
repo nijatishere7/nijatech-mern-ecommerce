@@ -1,6 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState, type ChangeEvent, type MouseEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
@@ -61,7 +61,7 @@ export const SettingsPage = () => {
     }
   };
 
-  const handleSubmit = async (e: MouseEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!formData.name.trim()) return toast.error("Adınızı daxil edin");
@@ -85,11 +85,11 @@ export const SettingsPage = () => {
   };
 
   return (
-    <div className="space-y-6 pb-10">
+    <form onSubmit={handleSubmit} className="space-y-6 pb-10">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-wide">
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-wide">
           Hesab Ayarları
-        </h2>
+        </h1>
         <p className="text-sm text-slate-600 font-medium tracking-wide">
           Profilinizi idarə edin
         </p>
@@ -98,9 +98,9 @@ export const SettingsPage = () => {
       <section className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-slate-50 flex items-center gap-2 text-primary">
           <User size={18} />
-          <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
+          <h2 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
             Profil Məlumatları
-          </h3>
+          </h2>
         </div>
 
         <div className="p-6 space-y-8">
@@ -140,7 +140,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-name"
-                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 uppercase ml-1"
               >
                 Tam Adınız
               </label>
@@ -162,7 +162,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-email"
-                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 uppercase ml-1"
               >
                 E-poçt
               </label>
@@ -184,7 +184,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-phone"
-                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 uppercase ml-1"
               >
                 Telefon
               </label>
@@ -206,7 +206,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-role"
-                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 uppercase ml-1"
               >
                 Vəzifə
               </label>
@@ -230,7 +230,7 @@ export const SettingsPage = () => {
 
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
-          onClick={handleSubmit}
+          type="submit"
           disabled={isLoading}
           className="btn-primary text-sm"
         >
@@ -242,6 +242,6 @@ export const SettingsPage = () => {
           Dəyişiklikləri Saxla
         </button>
       </div>
-    </div>
+    </form>
   );
 };

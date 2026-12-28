@@ -2,7 +2,7 @@
 import { Link } from "react-router";
 
 // Icons
-import { Youtube, Instagram, Phone, Facebook } from "lucide-react";
+import { Phone } from "lucide-react";
 
 export const Header = () => {
   return (
@@ -24,43 +24,12 @@ export const Header = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-5">
-          <div className="flex items-center max-md:-mr-3">
-            <Link
-              target="_blank"
-              to="https://www.instagram.com"
-              aria-label="Instagram"
-              className="p-3 text-gray-300 hover:text-pink-500 transition-all"
-            >
-              <Instagram size={16} />
-            </Link>
-            <Link
-              target="_blank"
-              to="https://www.facebook.com"
-              aria-label="Facebook"
-              className="p-3 text-gray-300 hover:text-blue-500 transition-all"
-            >
-              <Facebook size={16} />
-            </Link>
-            <Link
-              target="_blank"
-              to="https://www.youtube.com"
-              aria-label="Youtube"
-              className="p-3 text-gray-300 hover:text-red-500 transition-all"
-            >
-              <Youtube size={16} />
-            </Link>
-          </div>
-
-          <span className="w-px h-3 bg-gray-600 mx-1 hidden md:block"></span>
-
-          <Link
-            to="/faq"
-            className="text-gray-400 hover:text-white transition-colors hidden md:block"
-          >
-            Yardım
-          </Link>
-        </div>
+        <Link
+          to="/faq"
+          className="text-gray-400 hover:text-white transition-colors hidden md:block"
+        >
+          Yardım
+        </Link>
       </div>
     </div>
   );

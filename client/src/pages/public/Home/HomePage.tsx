@@ -14,6 +14,9 @@ export const HomePage = () => {
 
   return (
     <>
+      <h1 className="sr-only">
+        Nijatech – kompüter texnikası və aksesuarları
+      </h1>
       <HomePageHero />
       <HomePageCategories />
       <HomePageBrands />

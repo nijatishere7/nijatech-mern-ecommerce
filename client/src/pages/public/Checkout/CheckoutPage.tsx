@@ -154,6 +154,7 @@ export const CheckoutPage = () => {
   return (
     <div className="py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="sr-only">Sifarişin rəsmiləşdirilməsi</h1>
         <button
           onClick={() => navigate("/cart")}
           className="py-2.5 flex items-center gap-2 text-gray-600 hover:text-primary transition-colors mb-4 group"
@@ -386,7 +387,7 @@ export const CheckoutPage = () => {
 
               <div className="mt-6 flex items-center justify-center gap-2 text-gray-500">
                 <ShieldCheck size={18} className="text-green-500" />
-                <span className="text-[11px]">256-bit SSL ilə qorunur</span>
+                <span className="text-xs">256-bit SSL ilə qorunur</span>
               </div>
             </div>
           </div>

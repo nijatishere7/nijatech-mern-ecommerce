@@ -109,6 +109,7 @@ export const UsersPage = () => {
 
   return (
     <div className="space-y-6">
+      <h1 className="sr-only">İstifadəçilər</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
           title="Toplam İstifadəçi"
@@ -172,7 +173,7 @@ export const UsersPage = () => {
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
           <table className="card-table w-full text-left">
-            <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
+            <thead className="bg-slate-50/50 text-xs font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4">İstifadəçi</th>
                 <th className="px-6 py-4 text-center">Rol</th>
@@ -201,7 +202,7 @@ export const UsersPage = () => {
                       </div>
                       <div>
                         <p className="font-bold text-slate-800">{user.name}</p>
-                        <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                        <p className="text-xs text-slate-500 flex items-center gap-1">
                           <Mail size={10} /> {user.email}
                         </p>
                       </div>
@@ -209,7 +210,7 @@ export const UsersPage = () => {
                   </td>
                   <td data-label="Rol" className="px-6 py-4 text-center">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide ${
                         user.role === "admin"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                           : "bg-blue-50 text-primary border border-blue-100"

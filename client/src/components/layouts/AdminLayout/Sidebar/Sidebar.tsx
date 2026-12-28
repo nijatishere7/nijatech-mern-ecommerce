@@ -14,6 +14,9 @@ import {
 // React Router
 import { NavLink } from "react-router";
 
+// Hooks
+import { useDialog } from "@/hooks/useDialog";
+
 // Redux
 import { useGetCategoryCountsQuery } from "@/redux/services/productApi";
 
@@ -63,23 +66,25 @@ type SidebarProps = { isOpen: boolean; onClose: () => void };
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
   const { data: categoryCounts } = useGetCategoryCountsQuery();
 
-  const limit = 200;
-  const currentCount = Object.values(categoryCounts ?? {}).reduce(
+  const productCount = Object.values(categoryCounts ?? {}).reduce(
     (sum, count) => sum + count,
     0,
   );
-  const percentage = Math.min((currentCount / limit) * 100, 100);
 
-  const barColor = percentage > 80 ? "bg-rose-500" : "bg-primary";
-  const bgColor = percentage > 80 ? "bg-rose-50" : "bg-gray-50";
+  // On phones the menu covers the page. It is visible from the first moment it
+  // opens (no transition), or it could not take the focus.
+  const { ref, ...dialog } = useDialog(isOpen, onClose);
 
   return (
     <>
       <aside
+        ref={ref}
+        {...(isOpen && dialog)}
+        aria-label="Menyu"
         className={`
-          bg-white w-60 h-full border-r border-[#e7ebf3] fixed z-60 flex-col flex
-          transition-[translate,visibility] duration-300 ease-in-out
-          ${isOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible"}
+          bg-white w-60 h-full outline-none border-r border-[#e7ebf3] fixed z-60 flex-col flex
+          duration-300 ease-in-out
+          ${isOpen ? "translate-x-0 transition-[translate]" : "-translate-x-full max-lg:invisible transition-[translate,visibility]"}
           lg:translate-x-0
         `}
       >
@@ -89,9 +94,9 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
               <Grid2X2Plus size={24} />
             </div>
             <div className="whitespace-nowrap">
-              <h1 className="text-base font-bold leading-none tracking-wide">
+              <p className="text-base font-bold leading-none tracking-wide">
                 Admin Panel
-              </h1>
+              </p>
               <p className="text-slate-500 text-xs mt-1 font-normal tracking-wide">
                 Mağazanın idarəsi
               </p>
@@ -112,7 +117,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             <SidebarLink key={link.to} {...link} onClose={onClose} />
           ))}
 
-          <div className="mt-8 mb-2 px-3 text-[10px] uppercase tracking-widest font-bold text-slate-500">
+          <div className="mt-8 mb-2 px-3 text-xs uppercase tracking-widest font-bold text-slate-500">
             Sistem
           </div>
 
@@ -123,34 +128,10 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
         <div className="p-4 border-t border-[#e7ebf3]">
           <div
-            className={`${bgColor} rounded-xl p-4 transition-colors duration-500 ${categoryCounts ? "" : "invisible"}`}
+            className={`bg-gray-50 rounded-xl p-4 flex justify-between items-center text-xs ${categoryCounts ? "" : "invisible"}`}
           >
-            <div className="flex justify-between items-center mb-1">
-              <p className="text-[10px] font-bold text-[#0d121b] tracking-wider">
-                Məhsul Portfeli
-              </p>
-              <span
-                className={`text-[10px] font-bold ${percentage > 80 ? "text-rose-600" : "text-primary"}`}
-              >
-                {Math.round(percentage)}%
-              </span>
-            </div>
-
-            <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden mb-2">
-              <div
-                className={`${barColor} h-full transition-all duration-700 ease-out`}
-                style={{ width: `${percentage}%` }}
-              ></div>
-            </div>
-
-            <div className="flex justify-between items-center">
-              <p className="text-[11px] text-slate-500 font-medium whitespace-nowrap">
-                {currentCount} / {limit} aktiv
-              </p>
-              {percentage >= 100 && (
-                <div className="size-2 bg-rose-500 rounded-full animate-ping"></div>
-              )}
-            </div>
+            <p className="font-bold text-[#0d121b]">Məhsul Portfeli</p>
+            <p className="text-slate-500 font-medium">{productCount} məhsul</p>
           </div>
         </div>
       </aside>

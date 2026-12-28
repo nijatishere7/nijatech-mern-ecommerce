@@ -82,7 +82,7 @@ export const ProfileSidebar = ({
               {user?.avatar ? (
                 <img
                   src={user.avatar}
-                  alt="Profile"
+                  alt="Profil şəkli"
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -128,7 +128,7 @@ export const ProfileSidebar = ({
               key={link.id}
               onClick={() => onSelect(link.id)}
               aria-current={activeTab === link.id ? "page" : undefined}
-              className={`w-full flex items-center justify-center lg:justify-start gap-3 px-1 py-2.5 lg:p-2.5 text-xs max-[360px]:text-[11px] lg:text-sm rounded-xl font-medium transition-all ${
+              className={`w-full flex items-center justify-center lg:justify-start gap-3 px-1 py-2.5 lg:p-2.5 text-xs lg:text-sm rounded-xl font-medium transition-all ${
                 activeTab === link.id
                   ? "bg-blue-50 text-primary"
                   : "text-gray-500 hover:bg-gray-50"

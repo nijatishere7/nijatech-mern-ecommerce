@@ -139,14 +139,14 @@ export const AuthPage = () => {
           <button
             onClick={() => switchForm(true)}
             aria-pressed={isLogin}
-            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
+            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
             Daxil Ol
           </button>
           <button
             onClick={() => switchForm(false)}
             aria-pressed={!isLogin}
-            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
+            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
             Qeydiyyat
           </button>
@@ -158,9 +158,9 @@ export const AuthPage = () => {
               <UserPlus size={24} />
             </div>
           )}
-          <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
             {isLogin ? "Yenidən xoş gördük!" : "Hesab Yaradın"}
-          </h2>
+          </h1>
         </div>
 
         <form
@@ -239,9 +239,9 @@ export const AuthPage = () => {
               {isLogin && (
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="-my-3 py-3 text-xs font-semibold text-primary hover:underline"
                 >
-                  Şifrəni unutmusan?
+                  Şifrəni unutmusunuz?
                 </Link>
               )}
             </div>
@@ -264,7 +264,7 @@ export const AuthPage = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Şifrəni gizlət" : "Şifrəni göstər"}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500"
+                className="absolute inset-y-0 right-0 px-4 flex items-center text-gray-500"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
