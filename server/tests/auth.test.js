@@ -155,6 +155,7 @@ describe("password reset", () => {
     expect(sendMail).toHaveBeenCalledOnce();
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe(user.email);
+    expect(mail.from).toBe("Nijatech <shop@example.com>");
     return mail.html.match(/http:\/\/localhost:5173\/reset-password\/([a-f0-9]{64})/)[1];
   };
 

@@ -85,9 +85,17 @@ Recommended service settings:
 
 - Root directory: `server`.
 - Build: `npm ci`.
-- Start: `npm start` (`node app.js`).
+- Start: `node app.js`, so that Render's stop signal reaches the server directly.
+- Health check path: `/api/health`. Render then sends visitors to a new version only once it answers `200`.
 - Env: `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL=https://nijatech.vercel.app`, `API_PROXY_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUDINARY_*`.
 - Free tier sleeps after ~15 min idle; the first request then takes ~30 s.
+
+### Health, logs and restarts
+
+- `GET /api/health` answers `200` while the database is connected and `503` while it is not. It needs no login, so an uptime monitor can call it.
+- The log has one line per request, for example `GET /api/products 200 12ms`. It leaves out search text, password-reset tokens, visitor addresses and health checks. An unexpected error also names its request: `POST /api/orders failed: …`.
+- On `SIGTERM` (a deploy or restart) the server takes no new requests, finishes the open ones and closes the database connection. It stops after 10 seconds at the latest.
+- Cloudflare, in front of Render, already compresses the answers, so the API doesn't. A host without it needs the `compression` package.
 
 ### Client (Vercel)
 

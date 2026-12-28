@@ -2,7 +2,7 @@
 import express from "express";
 
 // Configs
-import uploadCloud from "../config/cloudinary.js";
+import upload from "../config/cloudinary.js";
 
 // Controllers
 import {
@@ -74,7 +74,7 @@ router.put(
   "/profile",
   protect,
   profileLimiter,
-  uploadCloud.single("avatar"),
+  upload.single("avatar"),
   validate(updateProfileSchema),
   updateUserProfile,
 );
@@ -82,7 +82,7 @@ router.put(
   "/profile/avatar",
   protect,
   profileLimiter,
-  uploadCloud.single("image"),
+  upload.single("image"),
   updateAvatar,
 );
 

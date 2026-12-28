@@ -3,7 +3,7 @@ import crypto from "crypto";
 import nodemailer from "nodemailer";
 
 // Config
-import { deleteImage } from "../config/cloudinary.js";
+import { deleteImage, savePicture } from "../config/cloudinary.js";
 import { getFrontendUrl } from "../config/env.js";
 import { endSession, startSession } from "../config/session.js";
 
@@ -117,6 +117,7 @@ export const forgotPassword = async (req, res) => {
   const resetUrl = `${getFrontendUrl()}/reset-password/${resetToken}`;
 
   const mailOptions = {
+    from: `Nijatech <${process.env.EMAIL_USER}>`,
     to: user.email,
     subject: "Nijatech - Şifrə Yeniləmə",
     html: `<h4>Şifrənizi yeniləmək üçün aşağıdakı linkə daxil olun:</h4>
@@ -178,7 +179,7 @@ export const updateUserProfile = async (req, res) => {
     user.address = req.body.address ?? user.address;
 
     const oldAvatar = user.avatar;
-    if (req.file) user.avatar = req.file.path;
+    if (req.file) user.avatar = await savePicture(req.file);
 
     const updatedUser = await user.save();
     if (req.file) await deleteImage(oldAvatar);
@@ -222,10 +223,8 @@ export const updateAvatar = async (req, res) => {
   const user = await User.findById(req.user._id);
 
   if (user) {
-    const imageUrl = req.file.path || req.file.secure_url;
-
     const oldAvatar = user.avatar;
-    user.avatar = imageUrl;
+    user.avatar = await savePicture(req.file);
     const updatedUser = await user.save();
     await deleteImage(oldAvatar);
 

@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -64,6 +65,64 @@ describe("starting the server", () => {
     expect(output).toContain("Server running");
     expect(output).toContain("EMAIL_PASS");
     expect(output).toContain("cloudinary: key-from-env-file");
+  }, 20_000);
+});
+
+describe("running the server", () => {
+  const appUrl = JSON.stringify(pathToFileURL(serverFile("app.js")).href);
+  const freePort = () =>
+    new Promise((resolve) => {
+      const probe = net.createServer().listen(0, "127.0.0.1", () => {
+        const { port } = probe.address();
+        probe.close(() => resolve(port));
+      });
+    });
+  const settings = (name, port) => ({ MONGO_URI: localDb(name), JWT_SECRET: "x", PORT: port });
+
+  // Windows can't send SIGTERM to a program, so the program sends it itself.
+  it("finishes an open request before it stops on SIGTERM", async () => {
+    const port = await freePort();
+    const script = `
+      import http from "node:http";
+      const log = console.log;
+      const started = new Promise((r) => (console.log = (...a) => (log(...a), /running/.test(a[0]) && r())));
+      await import(${appUrl});
+      await started;
+      const body = JSON.stringify({ email: "a@example.com", password: "wrong-password" });
+      const request = http.request({ port: ${port}, method: "POST", path: "/api/auth/login",
+        headers: { "Content-Type": "application/json", "Content-Length": body.length } },
+        (res) => log("answer:", res.statusCode));
+      request.write(body.slice(0, 10));
+      setTimeout(() => process.emit("SIGTERM", "SIGTERM"), 300);
+      setTimeout(() => http.get({ port: ${port}, path: "/api/health" }, () => log("still open"))
+        .on("error", () => log("refuses new requests")), 600);
+      setTimeout(() => request.end(body.slice(10)), 900);
+      setTimeout(() => (log("did not stop"), process.exit(9)), 8000).unref();`;
+
+    const { code, output } = await run(
+      ["--input-type=module", "-e", script],
+      settings("shutdown", port),
+    );
+
+    expect(output).toContain("refuses new requests");
+    expect(output).toContain("answer: 401");
+    expect(code).toBe(0);
+  }, 20_000);
+
+  it("stops with an error when the port is taken", async () => {
+    const other = net.createServer();
+    await new Promise((resolve) => other.listen(0, "0.0.0.0", resolve));
+
+    const script = `setTimeout(() => process.exit(9), 6000).unref(); await import(${appUrl});`;
+    const { code, output } = await run(
+      ["--input-type=module", "-e", script],
+      settings("port", other.address().port),
+    );
+    other.close();
+
+    expect(output).toContain("EADDRINUSE");
+    expect(output).not.toContain("Server running");
+    expect(code).toBe(1);
   }, 20_000);
 });
 

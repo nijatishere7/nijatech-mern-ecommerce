@@ -3,6 +3,7 @@ import cors from "cors";
 import path from "path";
 import helmet from "helmet";
 import express from "express";
+import mongoose from "mongoose";
 
 // Config
 import { getFrontendUrl } from "./config/env.js";
@@ -15,8 +16,20 @@ import orderRoutes from "./routes/order.route.js";
 import productRoutes from "./routes/product.route.js";
 
 // Middlewares
+import { logRequests } from "./middlewares/log.middleware.js";
 import { refuseOtherSites } from "./middlewares/origin.middleware.js";
 import { errorHandler, notFound } from "./middlewares/error.middleware.js";
+
+// For Render and uptime monitors.
+const checkHealth = (req, res) => {
+  const isConnected =
+    mongoose.connection.readyState === mongoose.ConnectionStates.connected;
+
+  res
+    .status(isConnected ? 200 : 503)
+    .set("Cache-Control", "no-store")
+    .json({ status: isConnected ? "ok" : "database is not connected" });
+};
 
 // Builds the Express app without opening a port or a database connection,
 // so tests can use it. Reads env vars when called, not when imported.
@@ -26,6 +39,9 @@ export const createApp = () => {
   const __dirname = path.resolve();
 
   app.use(helmet());
+  // Before the log, because it is called every few seconds.
+  app.get("/api/health", checkHealth);
+  app.use(logRequests);
   app.use(
     cors({
       origin: getFrontendUrl(),

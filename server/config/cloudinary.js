@@ -2,7 +2,6 @@
 import crypto from "crypto";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
-import { CloudinaryStorage } from "multer-storage-cloudinary";
 
 const FOLDER = "nijatech_uploads";
 const IMAGE_TYPE = /^image\/(jpeg|png|webp|gif|avif|heic|heif)$/;
@@ -13,26 +12,31 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: FOLDER,
-    format: async (req, file) => {
-      const extension = file.mimetype.split("/")[1];
-      return ["jpg", "png", "jpeg"].includes(extension) ? extension : "jpg";
-    },
-    public_id: () => `avatar-${crypto.randomUUID()}`,
-  },
-});
-
 const upload = multer({
-  storage: storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req, file, callback) =>
     IMAGE_TYPE.test(file.mimetype)
       ? callback(null, true)
       : callback(new multer.MulterError("LIMIT_UNEXPECTED_FILE", file.fieldname)),
 });
+
+// Call it after all checks, so a refused request leaves nothing in Cloudinary.
+export const savePicture = (file) =>
+  new Promise((resolve, reject) => {
+    const type = file.mimetype.split("/")[1];
+    const options = {
+      folder: FOLDER,
+      public_id: `avatar-${crypto.randomUUID()}`,
+      format: ["png", "jpeg"].includes(type) ? type : "jpg",
+    };
+
+    cloudinary.uploader
+      .upload_stream(options, (error, result) =>
+        error ? reject(error) : resolve(result.secure_url),
+      )
+      .end(file.buffer);
+  });
 
 // Ignores pictures that are not in our Cloudinary folder. A failure is only
 // logged, because the new picture is already saved.

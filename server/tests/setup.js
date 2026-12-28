@@ -15,6 +15,8 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  // The request log would hide the test results.
+  vi.spyOn(console, "log").mockImplementation(() => {});
   for (const model of Object.values(mongoose.models)) {
     await model.init(); // wait for the unique indexes
     await model.deleteMany({});
