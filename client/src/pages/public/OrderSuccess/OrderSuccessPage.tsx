@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 // Utils
-import { DELIVERY_TIME, formatOrderCode } from "@/utils";
+import { CONTACT_EMAIL, DELIVERY_TIME, formatOrderCode } from "@/utils";
 
 export const OrderSuccessPage = () => {
   usePageTitle("Sifariş qəbul edildi");
@@ -31,7 +31,13 @@ export const OrderSuccessPage = () => {
   useEffect(() => {
     const duration = 3 * 1000;
     const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+    const defaults = {
+      startVelocity: 30,
+      spread: 360,
+      ticks: 60,
+      zIndex: 0,
+      disableForReducedMotion: true,
+    };
 
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
@@ -136,7 +142,7 @@ export const OrderSuccessPage = () => {
         <p className="text-center mt-8 text-gray-500 text-sm">
           Sualınız var?{" "}
           <a
-            href="mailto:info@nijatech.az"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-primary font-bold hover:underline"
           >
             Dəstək komandası

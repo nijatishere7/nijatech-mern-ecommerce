@@ -133,7 +133,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             <div className="fixed top-16 inset-x-4 sm:absolute sm:top-full sm:inset-x-auto sm:left-0 mt-2 sm:w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2">
               {products.length > 0 && (
                 <div className="mb-2">
-                  <div className="px-4 py-1 text-[10px] font-bold text-primary uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-primary uppercase tracking-wider">
                     Məhsullar
                   </div>
                   {products.slice(0, 5).map((p) => (
@@ -153,7 +153,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                         <span className="text-sm font-medium text-slate-700 truncate">
                           {p.title}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-bold">
+                        <span className="text-xs text-slate-500 font-bold">
                           {formatPrice(p.price)} AZN
                         </span>
                       </div>
@@ -164,7 +164,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {users.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-[10px] font-bold text-purple-700 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-purple-700 uppercase tracking-wider">
                     İstifadəçilər
                   </div>
                   {users.slice(0, 5).map((u) => (
@@ -190,7 +190,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                         <span className="text-sm font-medium text-slate-700 truncate">
                           {u.name}
                         </span>
-                        <span className="text-[10px] text-slate-500 truncate">
+                        <span className="text-xs text-slate-500 truncate">
                           {u.email}
                         </span>
                       </div>
@@ -201,7 +201,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {orders.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-[10px] font-bold text-orange-700 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-orange-700 uppercase tracking-wider">
                     Sifarişlər
                   </div>
                   {orders.slice(0, 5).map((o) => (
@@ -217,7 +217,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                         <span className="text-sm font-medium text-slate-700">
                           Sifariş {formatOrderCode(o._id)}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-bold uppercase">
+                        <span className="text-xs text-slate-500 font-bold uppercase">
                           {o.user?.name || "Silinmiş hesab"}
                         </span>
                       </div>
@@ -263,7 +263,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                 <span className="text-sm font-bold text-slate-700">
                   Bildirişlər
                 </span>
-                <span className="text-[10px] bg-blue-100 text-primary px-2 py-0.5 rounded-full font-bold">
+                <span className="text-xs bg-blue-100 text-primary px-2 py-0.5 rounded-full font-bold">
                   {notifications.length} Aktiv
                 </span>
               </div>
@@ -292,12 +292,12 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                           <span className="text-xs font-bold text-slate-700">
                             {n.title}
                           </span>
-                          <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">
+                          <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">
                             {n.desc}
                           </p>
                           <div className="flex items-center gap-1 mt-1.5 text-slate-500">
                             <Clock size={10} />
-                            <span className="text-[10px] font-medium">
+                            <span className="text-xs font-medium">
                               {n.time}
                             </span>
                           </div>
@@ -333,7 +333,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             <p className="text-sm font-bold text-[#0d121b]">
               {currentUser?.name}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               {currentUser && ROLE_LABELS[currentUser.role]}
             </p>
           </div>

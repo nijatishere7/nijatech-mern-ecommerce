@@ -92,7 +92,7 @@ export const Transactions = () => {
       <div className="overflow-x-auto">
         <table className="card-table w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/50 text-slate-500 text-[11px] font-bold uppercase tracking-widest">
+            <tr className="bg-slate-50/50 text-slate-500 text-xs font-bold uppercase tracking-widest">
               <th className="px-6 py-4 border-b border-slate-50">Sifariş</th>
               <th className="px-6 py-4 border-b border-slate-50">Müştəri</th>
               <th className="px-6 py-4 border-b border-slate-50 text-center">

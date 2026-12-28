@@ -7,7 +7,7 @@ import { Outlet, useLocation } from "react-router";
 // Components
 import { Header } from "./Header/Header";
 import { Sidebar } from "./Sidebar/Sidebar";
-import { Loading, Toasts } from "@/components/shared";
+import { Loading, SkipLink, Toasts } from "@/components/shared";
 
 // Icons
 import { Menu } from "lucide-react";
@@ -19,6 +19,7 @@ export const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen relative">
+      <SkipLink />
       <Toasts position="top-right" top={72} />
 
       {isSidebarOpen && (
@@ -42,7 +43,11 @@ export const AdminLayout = () => {
           </button>
         </Header>
 
-        <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 p-4 md:p-6 overflow-x-hidden outline-none"
+        >
           <Suspense fallback={<Loading />}>
             {/* A search from the header starts its list afresh. */}
             <Outlet key={search ? key : pathname} />

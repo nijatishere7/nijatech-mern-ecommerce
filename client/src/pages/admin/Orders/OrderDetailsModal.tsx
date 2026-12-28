@@ -80,7 +80,7 @@ export const OrderDetailsModal = ({
             <h2 className="text-lg font-bold text-slate-800">
               Sifariş Detalları
             </h2>
-            <p className="text-[10px] text-primary font-mono font-bold uppercase tracking-wider">
+            <p className="text-xs text-primary font-mono font-bold uppercase tracking-wider">
               ID: {order._id}
             </p>
           </div>
@@ -162,7 +162,7 @@ export const OrderDetailsModal = ({
                       <p className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors">
                         {item.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 font-medium">
+                      <p className="text-xs text-slate-500 font-medium">
                         {item.qty} ədəd <span className="mx-1">×</span>{" "}
                         {formatPrice(item.price)} AZN
                       </p>
@@ -178,7 +178,7 @@ export const OrderDetailsModal = ({
 
           <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                 Sifariş Statusu
               </span>
               {nextStatuses.length === 0 ? (
@@ -200,7 +200,7 @@ export const OrderDetailsModal = ({
               )}
             </div>
             <div className="text-right">
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
                 Ümumi Məbləğ
               </p>
               <p className="text-3xl font-bold text-slate-900 tracking-tight">

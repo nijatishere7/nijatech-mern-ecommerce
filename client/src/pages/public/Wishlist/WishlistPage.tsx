@@ -37,6 +37,7 @@ export const WishlistPage = () => {
   if (wishlistItems.length === 0) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
+        <h1 className="sr-only">İstək siyahısı</h1>
         <EmptyState
           icon={<HeartOff size={64} />}
           title="İstək siyahınız boşdur"

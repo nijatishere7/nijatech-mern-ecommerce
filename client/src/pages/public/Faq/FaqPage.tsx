@@ -6,17 +6,22 @@ import { useState } from "react";
 import { Breadcrumb } from "@/components/shared";
 
 // Icons
-import { ChevronDown, MessageCircle, Mail, Phone } from "lucide-react";
+import { ChevronDown, Mail, Phone } from "lucide-react";
 
 // Utils
-import { DELIVERY_TIME, FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/utils";
+import {
+  CONTACT_EMAIL,
+  DELIVERY_TIME,
+  FREE_SHIPPING_OVER,
+  SHIPPING_FEE,
+} from "@/utils";
 
 const faqData = [
   {
     id: 1,
     question: "Məhsullara zəmanət verilirmi?",
     answer:
-      "Bəli, Nijatech-dən alınan bütün rəsmi məhsullara 1 ildən 3 ilə qədər istehsalçı zəmanəti verilir. Zəmanət talonu məhsulla birlikdə təqdim olunur.",
+      "Bəli, Nijatech-dən alınan bütün rəsmi məhsullara 12 aydan 24 aya qədər istehsalçı zəmanəti verilir. Zəmanət talonu məhsulla birlikdə təqdim olunur.",
   },
   {
     id: 2,
@@ -100,19 +105,23 @@ export const FaqPage = () => {
             Dəstək komandamız sizə kömək etməyə hazırdır.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <a
+              href="tel:+994708928645"
+              className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
+            >
               <Phone className="text-blue-500 mb-3" size={24} />
               <span className="text-sm font-medium">+994 70 892 86 45</span>
-            </div>
-            <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
+            >
               <Mail className="text-blue-500 mb-3" size={24} />
-              <span className="text-sm font-medium">info@nijatech.az</span>
-            </div>
-            <div className="flex flex-col items-center p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors">
-              <MessageCircle className="text-blue-500 mb-3" size={24} />
-              <span className="text-sm font-medium">Canlı Dəstək</span>
-            </div>
+              <span className="text-sm font-medium break-all">
+                {CONTACT_EMAIL}
+              </span>
+            </a>
           </div>
         </div>
       </div>

@@ -214,7 +214,9 @@ export const ProductDetails = () => {
 
           <div className="lg:col-span-6 xl:col-span-5 p-5 sm:p-8 bg-white rounded-2xl border border-gray-200">
             <div className="mb-6">
-              <span className="inline-block bg-blue-50 text-primary px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-widest mb-4">
+              <span
+                lang="en"
+                className="inline-block bg-blue-50 text-primary px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-widest mb-4">
                 {product?.brand}
               </span>
               <h1 className="text-2xl md:text-4xl font-bold text-slate-900 leading-[1.1] mb-4">
@@ -306,7 +308,7 @@ export const ProductDetails = () => {
                     <Truck size={22} />
                   </div>
                   <span className="text-xs text-center font-semibold text-gray-600">
-                    Sürətli Karqo
+                    Sürətli Çatdırılma
                   </span>
                 </div>
                 <div className="flex flex-col items-center gap-2">

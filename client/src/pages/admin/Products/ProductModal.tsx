@@ -313,7 +313,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
                 <div key={name} className="space-y-1">
                   <label
                     htmlFor={`product-${name}`}
-                    className="text-[10px] font-bold text-slate-500 uppercase ml-1"
+                    className="text-xs font-bold text-slate-500 uppercase ml-1"
                   >
                     {label}
                   </label>
@@ -337,7 +337,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
               <button
                 type="button"
                 onClick={addImageField}
-                className="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full hover:bg-emerald-100"
+                className="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full hover:bg-emerald-100"
               >
                 + Yeni URL
               </button>

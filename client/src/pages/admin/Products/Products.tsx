@@ -107,6 +107,7 @@ export const ProductsPage = () => {
 
   return (
     <div className="space-y-6">
+      <h1 className="sr-only">Məhsullar</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
           title="Toplam Məhsul"
@@ -185,7 +186,7 @@ export const ProductsPage = () => {
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
           <table className="card-table w-full text-left">
-            <thead className="bg-slate-50/50 text-[11px] font-bold uppercase text-slate-500">
+            <thead className="bg-slate-50/50 text-xs font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4">Məhsul / Brend</th>
                 <th className="px-6 py-4">Kateqoriya</th>
@@ -214,7 +215,10 @@ export const ProductsPage = () => {
                         <p className="font-bold text-slate-800">
                           {product.title}
                         </p>
-                        <p className="text-[10px] text-slate-500 uppercase font-mono">
+                        <p
+                          lang="en"
+                          className="text-xs text-slate-500 uppercase font-mono"
+                        >
                           {product.brand}
                         </p>
                       </div>
@@ -232,7 +236,7 @@ export const ProductsPage = () => {
                         <div className="font-bold text-slate-900">
                           {formatPrice(product.discountedPrice)} AZN
                         </div>
-                        <div className="text-[10px] text-slate-500 line-through">
+                        <div className="text-xs text-slate-500 line-through">
                           {formatPrice(product.price)} AZN
                         </div>
                       </div>
