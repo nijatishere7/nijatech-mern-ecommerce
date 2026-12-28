@@ -103,11 +103,42 @@ describe("the styles", () => {
     );
   const css = readFileSync("src/App.css", "utf8");
 
-  it("use Inter on one light gray background", () => {
+  it("use Inter on one light background", () => {
     expect(css).toMatch(/--font-sans: "Inter Variable"/);
-    expect(css).toMatch(/--color-page: #ebedf1/i);
+    expect(css).toMatch(/--color-page: #f4f7fb/);
     // A page doesn't bring its own background.
     expect(using(/bg-\S+ min-h-screen|min-h-screen bg-\S+|bg-\[#f\S+\]|className="bg-gray-50( py-12)?"/gi)).toEqual([]);
+  });
+
+  const token = (name: string) =>
+    css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))?.[1] ?? "missing";
+
+  // How bright a colour is, from 0 to 1, as WCAG measures it.
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  it.each([
+    ["ink", "page"],
+    ["ink", "tint"],
+    ["ink", "sale"],
+    ["ink", "hero"],
+    ["muted", "page"],
+    ["muted", "tint"],
+    ["primary", "page"],
+    ["primary", "tint"],
+    ["primary", "hero"],
+  ])("have readable %s text on %s", (text, background) => {
+    const [dark, light] = [token(text), token(background)].map(luminance);
+    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("have a light header and footer", () => {
+    const dark = /\bbg-(slate|gray)-[89]00\b|\bbg-\[#\w+\]|\btext-white\/\d+/g;
+    expect(using(dark).filter((found) => found.includes("MainLayout"))).toEqual([]);
   });
 
   it("have flat colours", () => {

@@ -25,7 +25,7 @@ export const confirmAction = async ({
     showCancelButton: true,
     confirmButtonText: confirmText,
     cancelButtonText: cancelText,
-    confirmButtonColor: isDanger ? "#dc2626" : "#155dfc",
+    confirmButtonColor: isDanger ? "#dc2626" : "#1448cc",
     cancelButtonColor: "#6b7280",
   });
   return isConfirmed;

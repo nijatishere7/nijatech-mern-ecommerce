@@ -8,9 +8,18 @@
    xl for controls, lg for small things. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-page: #ebedf1;
-  --color-primary: var(--color-blue-600);
-  --color-primary-dark: var(--color-blue-700);
+
+  /* Blue is for what you can press. Yellow is only for the hero and for sale
+     badges, so it stays special. */
+  --color-page: #f4f7fb;
+  --color-tint: #dfeafe;
+  --color-line: #d9e1ec;
+  --color-ink: #101c36;
+  --color-muted: #52607a;
+  --color-primary: #1448cc;
+  --color-primary-dark: #0f379e;
+  --color-sale: #ffcb2e;
+  --color-hero: #ffd65c;
 }
 
 /* The buttons of the site. Classes on the element itself win over these. */
@@ -80,6 +89,7 @@
 /* Body */
 body {
   background-color: var(--color-page);
+  color: var(--color-ink);
 }
 
 /* Less motion for visitors who asked for it. What spins still spins: it shows

@@ -87,7 +87,7 @@ export const Navbar = () => {
 
   return (
     <>
-      <div className="border-b border-gray-200 sticky top-0 z-100 shadow-md">
+      <div className="border-b border-line sticky top-0 z-100">
         <Header />
         <div className="bg-white h-20 flex items-center justify-between">
           <div className="max-w-7xl w-full px-4 sm:px-6 lg:px-8 mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
