@@ -3,7 +3,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, type MouseEvent } from "react";
 
 // React Router
-import { useParams, useNavigate } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 
 // Icons
 import {
@@ -16,6 +16,7 @@ import {
   Minus,
   Plus,
   Heart,
+  PackageX,
 } from "lucide-react";
 
 // Redux
@@ -36,7 +37,12 @@ import {
 import { useAddToCart } from "@/hooks/useAddToCart";
 
 // Components
-import { Loading } from "@/components/shared";
+import {
+  EmptyState,
+  ErrorMessage,
+  Loading,
+  ProductImage,
+} from "@/components/shared";
 
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
@@ -58,11 +64,22 @@ export const ProductDetails = () => {
 
   const addToCart = useAddToCart();
 
-  const { data: product, isLoading, error } = useGetProductByIdQuery(id!, {
+  const {
+    data: product,
+    isLoading,
+    error,
+    refetch,
+  } = useGetProductByIdQuery(id!, {
     refetchOnMountOrArgChange: true,
   });
 
-  usePageTitle(product?.title);
+  // The API answers 400 when the address holds no valid product id.
+  const isNotFound =
+    !!error &&
+    "status" in error &&
+    (error.status === 404 || error.status === 400);
+
+  usePageTitle(isNotFound ? "Məhsul tapılmadı" : product?.title);
 
   const isWishlisted = useSelector((state: RootState) =>
     state.wishlist.items.some((item) => item._id === id),
@@ -100,12 +117,31 @@ export const ProductDetails = () => {
       </div>
     );
 
+  if (isNotFound)
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <EmptyState
+          icon={<PackageX size={64} />}
+          title="Məhsul tapılmadı"
+          text="Bu məhsul satışdan çıxarılıb və ya ünvanı yanlışdır."
+        >
+          <Link
+            to="/products"
+            className="inline-block bg-primary text-white px-8 py-3 rounded-xl hover:bg-primary-dark transition-colors"
+          >
+            Məhsullara bax
+          </Link>
+        </EmptyState>
+      </div>
+    );
+
   if (error || !product)
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p role="alert" className="text-red-600 font-bold">
-          Xəta baş verdi: Məhsul tapılmadı.
-        </p>
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <ErrorMessage
+          text="Məhsulu yükləmək mümkün olmadı."
+          onRetry={refetch}
+        />
       </div>
     );
 
@@ -128,10 +164,11 @@ export const ProductDetails = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-6 xl:col-span-7 space-y-6">
-            <div className=" bg-[#F9FAFB] rounded-[40px] overflow-hidden border border-gray-100 flex items-center justify-center p-8 md:p-16 relative">
-              <img
+            <div className="min-h-64 bg-[#F9FAFB] rounded-[40px] overflow-hidden border border-gray-100 flex items-center justify-center p-8 md:p-16 relative">
+              <ProductImage
                 src={product?.images[activeImage]}
                 alt={product?.title}
+                iconSize={64}
                 className="max-w-full max-h-full object-contain hover:scale-110 transition-transform duration-500"
               />
               {(product.discountPercentage ?? 0) > 0 && (
@@ -154,7 +191,7 @@ export const ProductDetails = () => {
                       : "border-transparent opacity-50 hover:opacity-100"
                   }`}
                 >
-                  <img
+                  <ProductImage
                     src={img}
                     alt=""
                     className="w-full h-full object-contain"
@@ -200,29 +237,33 @@ export const ProductDetails = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center bg-white rounded-xl border border-gray-200">
-                  <button
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    aria-label="Sayı azalt"
-                    className="size-11 flex items-center justify-center text-gray-500 hover:text-primary transition-all"
-                  >
-                    <Minus size={16} />
-                  </button>
-                  <span
-                    aria-live="polite"
-                    className="w-10 text-center font-bold text-base text-slate-800">
-                    {quantity}
-                  </span>
-                  <button
-                    onClick={() =>
-                      setQuantity((q) => Math.min(maxQuantity, q + 1))
-                    }
-                    aria-label="Sayı artır"
-                    className="size-11 flex items-center justify-center text-gray-500 hover:text-primary transition-all"
-                  >
-                    <Plus size={16} />
-                  </button>
-                </div>
+                {maxQuantity > 0 && (
+                  <div className="flex items-center bg-white rounded-xl border border-gray-200">
+                    <button
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1}
+                      aria-label="Sayı azalt"
+                      className="size-11 flex items-center justify-center text-gray-500 enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed transition-all"
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <span
+                      aria-live="polite"
+                      className="w-10 text-center font-bold text-base text-slate-800">
+                      {quantity}
+                    </span>
+                    <button
+                      onClick={() =>
+                        setQuantity((q) => Math.min(maxQuantity, q + 1))
+                      }
+                      disabled={quantity >= maxQuantity}
+                      aria-label="Sayı artır"
+                      className="size-11 flex items-center justify-center text-gray-500 enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed transition-all"
+                    >
+                      <Plus size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
 
               {maxQuantity > 0 && maxQuantity < MAX_QUANTITY && (

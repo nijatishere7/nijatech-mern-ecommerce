@@ -16,6 +16,9 @@ import { Star, ShoppingCart, Check, Heart } from "lucide-react";
 import { formatPrice, getMaxQuantity } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
+// Components
+import { ProductImage } from "./ProductImage";
+
 // Types
 import type { Product } from "@/types";
 
@@ -52,7 +55,7 @@ export const ProductCard2 = ({ product }: { product: Product }) => {
         onClick={handleWishlist}
         aria-label={`${product.title}: istək siyahısına əlavə et`}
         aria-pressed={Boolean(isWishlisted)}
-        className={`absolute top-4 right-4 z-20 p-2.5 rounded-full transition-all duration-300 ${
+        className={`absolute top-4 right-4 z-30 p-2.5 rounded-full transition-all duration-300 ${
           isWishlisted
             ? "bg-red-50 text-red-500 shadow-md"
             : "bg-white/90 text-gray-500 hover:text-red-500 shadow-sm"
@@ -67,9 +70,10 @@ export const ProductCard2 = ({ product }: { product: Product }) => {
           </div>
         )}
         <div className="absolute inset-0 bg-blue-500 opacity-0 group-hover:opacity-5 transition-opacity duration-300"></div>
-        <img
+        <ProductImage
           src={product?.images[0]}
           alt={product?.title}
+          iconSize={48}
           loading="lazy"
           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300 relative z-10"
         />
@@ -81,8 +85,14 @@ export const ProductCard2 = ({ product }: { product: Product }) => {
             {product?.brand}
           </span>
         </div>
+        {/* The link covers the whole card; the buttons lie above it. */}
         <h3 className="text-sm font-bold text-gray-900 line-clamp-2 h-10 group-hover:text-primary transition-colors">
-          {product?.title}
+          <Link
+            to={`/product/${product._id}`}
+            className="after:absolute after:inset-0 after:z-20"
+          >
+            {product?.title}
+          </Link>
         </h3>
 
         <div className="flex items-center mb-3">
@@ -118,7 +128,7 @@ export const ProductCard2 = ({ product }: { product: Product }) => {
           )}
         </div>
 
-        <div className="flex gap-2">
+        <div className="relative z-30 flex gap-2">
           <button
             onClick={handleAddToCart}
             disabled={isAdded || isSoldOut}

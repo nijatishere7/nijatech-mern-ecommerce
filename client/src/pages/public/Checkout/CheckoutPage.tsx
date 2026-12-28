@@ -28,6 +28,9 @@ import API from "@/api/axios";
 // Swal
 import Swal from "sweetalert2";
 
+// Components
+import { ProductImage } from "@/components/shared";
+
 // Utils
 import { formatPrice, getCartTotals, getErrorMessage } from "@/utils";
 
@@ -280,7 +283,7 @@ export const CheckoutPage = () => {
                 {cartItems.map((item) => (
                   <div key={item._id} className="flex items-center gap-4 mb-4">
                     <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden shrink-0">
-                      <img
+                      <ProductImage
                         src={item.image}
                         alt=""
                         className="w-full h-full object-cover"
