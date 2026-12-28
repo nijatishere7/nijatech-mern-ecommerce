@@ -4,7 +4,7 @@ import mongoose, { type InferSchemaType } from "mongoose";
 // Ignores upper and lower case. A query uses the index only with this collation.
 export const CATALOG_COLLATION = { locale: "en", strength: 2 };
 
-// Keep in sync with client/src/utils/categories.js.
+// Keep in sync with client/src/utils/categories.ts.
 export const PRODUCT_CATEGORIES = [
   "Laptops",
   "Monitors",

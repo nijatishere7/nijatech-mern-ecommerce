@@ -36,7 +36,7 @@ import type {
 
 const PAGE_SIZE = 20;
 
-// Keep in sync with client/src/utils/cart.js.
+// Keep in sync with client/src/utils/cart.ts.
 const FREE_SHIPPING_OVER = 500;
 const SHIPPING_FEE = 10;
 

@@ -10,7 +10,7 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-// Keep in sync with client/src/utils/orderStatus.js.
+// Keep in sync with client/src/utils/orderStatus.ts.
 export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   processing: ["shipped", "delivered", "cancelled"],
   shipped: ["delivered", "cancelled"],

@@ -5,7 +5,7 @@ import { z } from "zod";
 // Models
 import { ORDER_STATUSES } from "../models/order.model.ts";
 
-// Keep in sync with client/src/utils/cart.js.
+// Keep in sync with client/src/utils/cart.ts.
 const MAX_QUANTITY = 10;
 
 const requiredText = (message: string) => z.string(message).trim().min(1, message);
