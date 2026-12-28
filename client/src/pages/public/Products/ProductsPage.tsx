@@ -7,6 +7,7 @@ import { useSearchParams } from "react-router";
 
 // Components
 import {
+  ActiveFilters,
   ProductsPageBanner,
   ProductsPageFilters,
   ProductsPageProducts,
@@ -16,7 +17,13 @@ import {
 import { Breadcrumb, ErrorMessage, Loading } from "@/components/shared";
 
 // RTK Query
-import { useSearchProductsQuery } from "@/redux/services/productApi";
+import {
+  useGetBrandsQuery,
+  useSearchProductsQuery,
+} from "@/redux/services/productApi";
+
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
 
 export const ProductsPage = () => {
   // The address is the only place where the filters are kept. The server
@@ -37,6 +44,8 @@ export const ProductsPage = () => {
   const { data, isLoading, isFetching, error, refetch } =
     useSearchProductsQuery(searchParams.toString());
 
+  const { data: brandsByCategory = {} } = useGetBrandsQuery();
+
   // Another filter gives another list, so it starts from the first page.
   const setFilters = (changes: Record<string, string | string[]>) => {
     const next = new URLSearchParams(searchParams);
@@ -56,10 +65,42 @@ export const ProductsPage = () => {
     setSearchParams(next);
   };
 
-  const setSelectedCategory = (category: string) =>
-    setFilters({ category, brand: [] });
+  // Without a category the brands still make sense, with another one they don't.
+  const setSelectedCategory = (category: string | null) =>
+    setFilters(category ? { category, brand: [] } : { category: [] });
 
   const setSelectedBrands = (brand: string[]) => setFilters({ brand });
+
+  const clearFilters = () =>
+    setFilters({ search: [], discount: [], category: [], brand: [] });
+
+  // The address has the brands in small letters.
+  const getBrandName = (brand: string) =>
+    Object.values(brandsByCategory)
+      .flat()
+      .find((name) => name.toLowerCase() === brand) ?? brand;
+
+  const activeFilters = [
+    ...(search
+      ? [{ label: `“${search}”`, onRemove: () => setFilters({ search: [] }) }]
+      : []),
+    ...(isDiscountPage
+      ? [{ label: "Endirimlər", onRemove: () => setFilters({ discount: [] }) }]
+      : []),
+    ...(selectedCategory
+      ? [
+          {
+            label: CATEGORY_LABELS[selectedCategory] ?? selectedCategory,
+            onRemove: () => setSelectedCategory(null),
+          },
+        ]
+      : []),
+    ...selectedBrands.map((brand) => ({
+      label: getBrandName(brand),
+      onRemove: () =>
+        setSelectedBrands(selectedBrands.filter((name) => name !== brand)),
+    })),
+  ];
 
   if (isLoading) return <Loading />;
   if (error || !data)
@@ -118,10 +159,16 @@ export const ProductsPage = () => {
                     onClose={closeMobileFilters}
                   />
                 </div>
-                <div className="p-4 border-t border-gray-200">
+                <div className="p-4 border-t border-gray-200 flex gap-3">
+                  <button
+                    onClick={clearFilters}
+                    className="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:border-primary hover:text-primary transition-colors"
+                  >
+                    Təmizlə
+                  </button>
                   <button
                     onClick={closeMobileFilters}
-                    className="w-full py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                    className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
                   >
                     {data.total} məhsulu göstər
                   </button>
@@ -136,9 +183,11 @@ export const ProductsPage = () => {
               sortBy={searchParams.get("sort") ?? "newest"}
               onSort={(sort) => setFilters({ sort })}
               onPage={setPage}
-              onClear={() => setSearchParams({})}
+              onClear={clearFilters}
               openMobileFilters={() => setMobileFiltersOpen(true)}
-            />
+            >
+              <ActiveFilters filters={activeFilters} onClear={clearFilters} />
+            </ProductsPageProducts>
           </div>
         </div>
       </div>

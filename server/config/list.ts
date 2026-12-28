@@ -2,6 +2,21 @@
 export const containsText = (text: string) =>
   new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
+// Many people type Azerbaijani without its letters: "sican" for "siçan".
+const toPlainLetters = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ı", "i")
+    .replaceAll("ə", "e");
+
+// The keys whose label has a word that starts with the text.
+export const findByLabel = (labels: Record<string, string>, text: string) =>
+  Object.keys(labels).filter((key) =>
+    ` ${toPlainLetters(labels[key])}`.includes(` ${toPlainLetters(text)}`),
+  );
+
 // A page past the end becomes the last one, for example after a deletion.
 export const getPaging = (
   total: number,

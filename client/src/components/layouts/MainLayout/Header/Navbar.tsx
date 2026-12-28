@@ -1,5 +1,5 @@
 // Hooks
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useDialog } from "@/hooks/useDialog";
 
 // Redux
@@ -35,6 +35,9 @@ export const Navbar = () => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const [isSearchOpen, setIsSearchOpen] = useState(false); // on phones
+  const searchButton = useRef<HTMLButtonElement>(null);
+
   const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
@@ -45,12 +48,14 @@ export const Navbar = () => {
 
   const menu = useDialog(isMenuOpen, () => setIsMenuOpen(false));
 
-  // The menu closes when another page opens, also with the back button.
+  // The menu and the search close when another page opens, also with the back
+  // button.
   const address = pathname + currentSearch;
   const [lastAddress, setLastAddress] = useState(address);
   if (address !== lastAddress) {
     setLastAddress(address);
     setIsMenuOpen(false);
+    setIsSearchOpen(false);
   }
 
   const navLinks = [
@@ -69,7 +74,14 @@ export const Navbar = () => {
     if (isSubmit && searchValue.trim()) {
       navigate(`/products?search=${encodeURIComponent(searchValue.trim())}`);
       setSearchValue("");
-      setIsMenuOpen(false);
+      setIsSearchOpen(false);
+    }
+  };
+
+  const handlePhoneSearchKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setIsSearchOpen(false);
+      searchButton.current?.focus();
     }
   };
 
@@ -133,7 +145,17 @@ export const Navbar = () => {
                 />
               </div>
 
-              <div className="flex items-center gap-3 sm:gap-6">
+              <div className="flex items-center gap-1 sm:gap-6">
+                <button
+                  ref={searchButton}
+                  onClick={() => setIsSearchOpen(!isSearchOpen)}
+                  aria-label="Axtarış"
+                  aria-expanded={isSearchOpen}
+                  className="md:hidden p-2.5 text-slate-700 hover:text-primary hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  {isSearchOpen ? <X size={24} /> : <Search size={24} />}
+                </button>
+
                 <Link
                   to="/wishlist"
                   aria-label={`İstək siyahısı, ${wishlistCount} məhsul`}
@@ -204,6 +226,34 @@ export const Navbar = () => {
             </div>
           </div>
         </div>
+
+        {isSearchOpen && (
+          <div
+            onKeyDown={handlePhoneSearchKey}
+            className="md:hidden absolute top-full inset-x-0 p-4 bg-white border-t border-gray-200 shadow-md"
+          >
+            <div className="relative">
+              <input
+                type="text"
+                autoFocus
+                enterKeyHint="search"
+                placeholder="Məhsul axtar..."
+                aria-label="Məhsul axtar"
+                className="w-full bg-gray-100 rounded-xl px-4 py-3 pr-14 outline-none focus:ring-2 focus:ring-primary transition-all"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onKeyDown={handleSearch}
+              />
+              <button
+                onClick={handleSearch}
+                aria-label="Axtar"
+                className="absolute right-1 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-primary text-white rounded-lg"
+              >
+                <Search size={18} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div
@@ -230,27 +280,6 @@ export const Navbar = () => {
               >
                 <X size={24} />
               </button>
-            </div>
-
-            <div className="p-6 md:hidden">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Məhsul axtar..."
-                  aria-label="Məhsul axtar"
-                  className="w-full bg-gray-100 rounded-xl px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-primary transition-all"
-                  value={searchValue}
-                  onChange={(e) => setSearchValue(e.target.value)}
-                  onKeyDown={handleSearch}
-                />
-                <button
-                  onClick={handleSearch}
-                  aria-label="Axtar"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-primary text-white rounded-lg"
-                >
-                  <Search size={18} />
-                </button>
-              </div>
             </div>
 
             <nav className="flex-1 overflow-y-auto p-6 space-y-2">

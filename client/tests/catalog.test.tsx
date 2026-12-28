@@ -138,6 +138,77 @@ describe("catalog filters", () => {
   });
 });
 
+describe("active filters", () => {
+  const ALL = "/products?search=razer&category=Laptops&brand=hp&discount=true&sort=rating&page=2";
+  const chips = () => within(screen.getByRole("group", { name: "Seçilmiş filtrlər" }));
+
+  it("are all listed by name", async () => {
+    await open(ALL);
+    await sidebar().findByLabelText("HP");
+
+    expect(chips().getAllByRole("button").map((chip) => chip.textContent)).toEqual([
+      "“razer”",
+      "Endirimlər",
+      "Noutbuklar",
+      "HP",
+      "Hamısını təmizlə",
+    ]);
+  });
+
+  it.each([
+    ["“razer”", "search"],
+    ["Endirimlər", "discount"],
+    ["Noutbuklar", "category"],
+    ["HP", "brand"],
+  ])("%s goes away alone", async (label, name) => {
+    await open(ALL);
+    await sidebar().findByLabelText("HP");
+
+    fireEvent.click(chips().getByRole("button", { name: `${label}: filtri sil` }));
+
+    const left = ["search", "discount", "category", "brand"].filter((key) => address().has(key));
+    expect(left).toEqual(["search", "discount", "category", "brand"].filter((key) => key !== name));
+    expect(address().get("sort")).toBe("rating");
+    expect(address().has("page")).toBe(false);
+  });
+
+  it("go away together and keep the order", async () => {
+    await open(ALL);
+
+    fireEvent.click(chips().getByRole("button", { name: "Hamısını təmizlə" }));
+
+    expect([...address().keys()]).toEqual(["sort"]);
+  });
+
+  it("can be cleared in the phone window", async () => {
+    await open(ALL);
+
+    fireEvent.click(screen.getByRole("button", { name: "Filtrlər" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Filtrlər" })).getByRole("button", { name: "Təmizlə" }),
+    );
+
+    expect([...address().keys()]).toEqual(["sort"]);
+  });
+
+  it("show nothing when there are none", async () => {
+    await open("/products?sort=rating");
+
+    expect(screen.queryByRole("group", { name: "Seçilmiş filtrlər" })).toBeNull();
+  });
+
+  it("a chosen category can be left again", async () => {
+    await open("/products?category=Laptops");
+    const category = () => sidebar().getByRole("button", { name: "Noutbuklar" });
+    expect(category().getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(category());
+
+    await waitFor(() => expect(category().getAttribute("aria-expanded")).toBe("false"));
+    expect(address().has("category")).toBe(false);
+  });
+});
+
 describe("catalog pages", () => {
   it("shows the total and moves between pages", async () => {
     answer = { products: [product("p1", "Swift")], total: 27, page: 1, pages: 3 };
@@ -212,7 +283,7 @@ describe("scrolling", () => {
 });
 
 describe("header search", () => {
-  it("keeps special characters in the search text", async () => {
+  const openNavbar = async () => {
     const { store } = await import("@/redux/store");
     const { Navbar } = await import("@/components/layouts/MainLayout/Header/Navbar");
     render(
@@ -223,6 +294,37 @@ describe("header search", () => {
         </MemoryRouter>
       </Provider>,
     );
+  };
+
+  it("opens on a phone, searches and closes", async () => {
+    await openNavbar();
+    const button = screen.getByRole("button", { name: "Axtarış" });
+    expect(screen.queryByPlaceholderText("Məhsul axtar...")).toBeNull();
+
+    fireEvent.click(button);
+    const input = screen.getByPlaceholderText("Məhsul axtar...");
+    expect(document.activeElement).toBe(input);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.change(input, { target: { value: "siçan" } });
+    fireEvent.click(screen.getByRole("button", { name: "Axtar" }));
+
+    expect(address().get("search")).toBe("siçan");
+    expect(screen.queryByPlaceholderText("Məhsul axtar...")).toBeNull();
+  });
+
+  it("closes on a phone with Escape and gives the focus back", async () => {
+    await openNavbar();
+    const button = screen.getByRole("button", { name: "Axtarış" });
+    fireEvent.click(button);
+
+    fireEvent.keyDown(screen.getByPlaceholderText("Məhsul axtar..."), { key: "Escape" });
+
+    expect(screen.queryByPlaceholderText("Məhsul axtar...")).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("keeps special characters in the search text", async () => {
+    await openNavbar();
     const input = screen.getAllByPlaceholderText(/Axtar/)[0];
 
     fireEvent.change(input, { target: { value: "a&b +c" } });

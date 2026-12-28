@@ -28,7 +28,7 @@ export const ProductsPageBanner = ({
   } else if (categoryName) {
     title = CATEGORY_LABELS[categoryName] || categoryName;
   } else if (searchFromUrl) {
-    title = searchFromUrl.toUpperCase();
+    title = `“${searchFromUrl}”`;
   }
 
   usePageTitle(title);
