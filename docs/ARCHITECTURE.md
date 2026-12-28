@@ -14,7 +14,7 @@ flowchart LR
   V -->|serves static build| B
 ```
 
-- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.js`); both call `/api` on the site's own address (`src/api/config.js`). Cart, wishlist and session live in Redux slices backed by `localStorage`.
+- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.ts`); both call `/api` on the site's own address (`src/api/config.ts`). Cart, wishlist and session live in Redux slices backed by `localStorage`. The shared code is strict TypeScript and `src/types.ts` describes the API's answers; the pages are still JavaScript, which TypeScript reads but doesn't check.
 - **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.ts` builds the Express app; `app.ts` loads `.env`, connects to MongoDB and starts listening. It is written in strict TypeScript without a build step: Node removes the types itself, so only syntax that can simply be removed is allowed (no `enum`), and imports name the `.ts` file. `app.js` only starts `app.ts`. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
 - **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
 
@@ -51,12 +51,12 @@ sequenceDiagram
 - **Client guard**: `AdminRouter` redirects anyone who is not signed in as an admin away from `/admin/*`. The API checks again, so hiding the UI is not the only protection.
 - **Profile update** (`PUT /api/auth/profile`): changing the password requires `currentPassword`; the response sets a fresh cookie. A wrong current password returns `400`, because `401` always means the session has ended.
 - **Ending sessions**: each user has a `tokenVersion`, which is also written into the token. Changing or resetting the password raises it, so every older token stops working. The browser that changed the password keeps working with the fresh cookie. Tokens and accounts from before this rule count as version 0.
-- **Client session**: `api/session.js` holds the rule for both request paths, `api/axios.js` (page requests) and `redux/services/baseApi.js` (cached queries). After a `401` it asks for the profile, and if that is refused too, it signs the user out with a message. The second question matters because the first `401` may answer a cookie that a password change has just replaced. Logout also clears the cached API data. The cart and wishlist are stored per user and come back at the next login; what a guest picked is added at login.
+- **Client session**: `api/session.ts` holds the rule for both request paths, `api/axios.ts` (page requests) and `redux/services/baseApi.ts` (cached queries). After a `401` it asks for the profile, and if that is refused too, it signs the user out with a message. The second question matters because the first `401` may answer a cookie that a password change has just replaced. Logout also clears the cached API data. The cart and wishlist are stored per user and come back at the next login; what a guest picked is added at login.
 
 ### Session cookie
 
 - The token is only in the cookie, never in a response body, `localStorage` or a header, so a script injected into the page can't steal it. `config/session.ts` sets it: `HttpOnly`, `SameSite=Strict`, `Path=/api`, and `Secure` when `FRONTEND_URL` is HTTPS.
-- Browsers block cookies between different sites, so the client always calls `/api` on the site's own address. Vercel (`client/vercel.json`) or, during development, Vite (`client/vite.config.js`) forwards the request to the API.
+- Browsers block cookies between different sites, so the client always calls `/api` on the site's own address. Vercel (`client/vercel.json`) or, during development, Vite (`client/vite.config.ts`) forwards the request to the API.
 - **Other sites** can't use a visitor's login: the browser doesn't send them the cookie, and `middlewares/origin.middleware.ts` refuses every change that names another `Origin`.
 - **Logout** (`POST /api/auth/logout`) removes the cookie, because page scripts can't. If the request fails, the user stays signed in and is told so.
 
@@ -148,7 +148,7 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 
 ## Loading the site
 
-- **Pages:** each page is its own file, listed in `client/src/routes/pages.js`. `main.jsx` loads the file of the first page before it draws anything. A deploy removes the old files, so an open tab that misses one reloads itself once (`lazyPage`).
+- **Pages:** each page is its own file, listed in `client/src/routes/pages.ts`. `main.tsx` loads the file of the first page before it draws anything. A deploy removes the old files, so an open tab that misses one reloads itself once (`lazyPage`).
 - **Pictures:** products and past orders store the path of a picture, so replace a file in `client/public/images` under the same name. Keep pictures at 900px or less; a test refuses files over 200 KB. Browsers keep them for a day.
 - **Fonts:** Montserrat as WOFF2 in the six weights the site uses. The `latin` files cover Azerbaijani and English; the `other` files (Cyrillic and more) load only when a text needs them.
 - **Caching:** files in `/assets` have a hash in their name, so browsers keep them for a year (`client/vercel.json`).
