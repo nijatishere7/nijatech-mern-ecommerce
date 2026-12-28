@@ -1,5 +1,5 @@
 // Hooks
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDialog } from "@/hooks/useDialog";
 
 // Icons
@@ -17,42 +17,32 @@ import { CATEGORY_LABELS } from "@/utils";
 // Toast
 import toast from "react-hot-toast";
 
-export const ProductModal = ({ isOpen, onClose, editData }) => {
-  const initialState = {
-    title: "",
-    price: "",
-    discountedPrice: "",
-    stock: "",
-    description: "",
-    brand: "",
-    category: "",
-    rating: 5,
-    images: [""],
-    ram: "",
-    processor: "",
-    screen: "",
-    memory: "",
-    vram: "",
-    weight: "",
-  };
+const EMPTY_PRODUCT = {
+  title: "",
+  price: "",
+  discountedPrice: "",
+  stock: "",
+  description: "",
+  brand: "",
+  category: "",
+  rating: 5,
+  images: [""],
+  ram: "",
+  processor: "",
+  screen: "",
+  memory: "",
+  vram: "",
+  weight: "",
+};
 
-  const [formData, setFormData] = useState(initialState);
-
-  useEffect(() => {
-    if (editData) {
-      setFormData({ ...editData });
-    } else {
-      setFormData(initialState);
-    }
-  }, [editData, isOpen]);
+export const ProductModal = ({ onClose, editData }) => {
+  const [formData, setFormData] = useState(editData ?? EMPTY_PRODUCT);
 
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
   const [updateProduct] = useUpdateProductMutation();
 
-  const dialog = useDialog(isOpen, onClose);
-
-  if (!isOpen) return null;
+  const dialog = useDialog(true, onClose);
 
   const title = editData ? "Məhsulu Redaktə Et" : "Yeni Məhsul Əlavə Et";
 
@@ -108,7 +98,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
       <div
         {...dialog}
         aria-label={title}
-        className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto outline-none rounded-2xl shadow-2xl animate-in zoom-in duration-200"
+        className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto outline-none rounded-2xl shadow-2xl"
       >
         <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center z-10">
           <h2 className="text-xl font-bold text-slate-800 tracking-wide">

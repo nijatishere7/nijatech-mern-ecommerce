@@ -130,7 +130,7 @@ export const Header = () => {
           />
 
           {isDropdownOpen && (hasResults || isSearched) && (
-            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="absolute top-full left-0 mt-2 w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2">
               {products.length > 0 && (
                 <div className="mb-2">
                   <div className="px-4 py-1 text-[10px] font-bold text-primary uppercase tracking-wider">
@@ -272,7 +272,7 @@ export const Header = () => {
           </button>
 
           {isBellOpen && (
-            <div className="absolute top-full right-0 mt-2 w-80 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="absolute top-full right-0 mt-2 w-80 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 overflow-hidden">
               <div className="px-4 py-3 border-b border-gray-50 flex justify-between items-center bg-slate-50/50">
                 <span className="text-sm font-bold text-slate-700">
                   Bildirişlər

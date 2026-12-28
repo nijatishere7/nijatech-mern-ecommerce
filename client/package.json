@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -22,7 +22,6 @@
     "react-hot-toast": "^2.6.0",
     "react-redux": "^9.2.0",
     "react-router": "^7.13.0",
-    "recharts": "^3.7.0",
     "sweetalert2": "^11.26.18",
     "swiper": "^12.1.0",
     "tailwindcss": "^4.1.18"

@@ -7,7 +7,7 @@ import { Navigate, useNavigate } from "react-router";
 
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 
 // Icons
 import {
@@ -39,20 +39,10 @@ export const CheckoutPage = () => {
     auth?.userInfo || JSON.parse(localStorage.getItem("userInfo"));
 
   const [formData, setFormData] = useState({
-    fullName: "",
-    phone: "",
+    fullName: userInfo?.name || "",
+    phone: userInfo?.phone || "",
     address: "",
   });
-
-  useEffect(() => {
-    if (userInfo && formData.fullName === "" && formData.phone === "") {
-      setFormData({
-        fullName: userInfo.name || "",
-        phone: userInfo.phone || "",
-        address: "",
-      });
-    }
-  }, [userInfo, formData.fullName, formData.phone]);
 
   const navigate = useNavigate();
 

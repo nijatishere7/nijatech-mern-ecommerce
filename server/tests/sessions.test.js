@@ -94,7 +94,7 @@ describe("sessions", () => {
     const auth = sessionOf(admin);
 
     const bodies = [
-      (await api().get("/api/users").set(auth)).body,
+      (await api().get("/api/users/search").set(auth)).body,
       (await api().put(`/api/users/${user._id}`).set(auth).send({ role: "admin" })).body,
       (await api().get("/api/auth/profile").set(auth)).body,
     ];

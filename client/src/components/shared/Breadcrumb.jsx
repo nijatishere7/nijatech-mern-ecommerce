@@ -4,18 +4,10 @@ import { Link } from "react-router";
 // Icons
 import { ChevronRight } from "lucide-react";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 export const Breadcrumb = ({ categoryName }) => {
-  const translate = {
-    Laptops: "Noutbuklar",
-    Monitors: "Monitorlar",
-    "Graphics Cards": "Grafik Kartlar",
-    Processors: "Prosessorlar",
-    Keyboards: "Klaviaturalar",
-    SSD: "SSD",
-    RAM: "RAM",
-    Mouses: "Siçanlar",
-    Headphones: "Qulaqlıqlar",
-  };
   return (
     <>
       <div className="bg-white border-b border-gray-200">
@@ -29,7 +21,7 @@ export const Breadcrumb = ({ categoryName }) => {
             </Link>
             <ChevronRight className="h-4 w-4 text-gray-500" />
             {categoryName
-              ? translate[categoryName] || categoryName
+              ? CATEGORY_LABELS[categoryName] || categoryName
               : "Bütün məhsullar"}
           </div>
         </div>

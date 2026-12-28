@@ -3,7 +3,6 @@ import express from "express";
 
 // Controllers
 import {
-  getUsers,
   deleteUser,
   searchUsers,
   updateUserRole,
@@ -18,7 +17,6 @@ import { updateRoleSchema } from "../schemas/user.schema.js";
 
 const router = express.Router();
 
-router.route("/").get(protect, isAdmin, getUsers);
 router.get("/search", protect, isAdmin, searchUsers);
 
 router

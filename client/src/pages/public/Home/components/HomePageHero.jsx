@@ -11,7 +11,7 @@ import { formatPrice } from "@/utils";
 import { Link } from "react-router";
 
 // Hooks
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 // RTK Query
 import { useGetProductsQuery } from "@/redux/services/productApi";
@@ -20,17 +20,13 @@ import { useGetProductsQuery } from "@/redux/services/productApi";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 // Required modules
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import { Autoplay, Pagination } from "swiper/modules";
 
 // Swiper styles
 import "swiper/css";
-import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 export const HomePageHero = () => {
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
-
   const [swiperInstance, setSwiperInstance] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -55,25 +51,10 @@ export const HomePageHero = () => {
   return (
     <div className="relative overflow-hidden group">
       <Swiper
-        modules={[Autoplay, Navigation, Pagination]}
+        modules={[Autoplay, Pagination]}
         loop={true}
         autoplay={{ delay: 5000, disableOnInteraction: false }}
-        navigation={{
-          prevEl: prevRef.current,
-          nextEl: nextRef.current,
-        }}
-        onBeforeInit={(swiper) => {
-          swiper.params.navigation.prevEl = prevRef.current;
-          swiper.params.navigation.nextEl = nextRef.current;
-        }}
-        onSwiper={(swiper) => {
-          setSwiperInstance(swiper);
-          setTimeout(() => {
-            swiper.navigation.destroy();
-            swiper.navigation.init();
-            swiper.navigation.update();
-          });
-        }}
+        onSwiper={setSwiperInstance}
         onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
         className="mySwiper"
       >
@@ -84,7 +65,7 @@ export const HomePageHero = () => {
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                  <div className="min-w-0 text-white space-y-6 animate-in fade-in slide-in-from-left duration-700">
+                  <div className="min-w-0 text-white space-y-6">
                     <div className="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold">
                       🔥 Yeni Təklif
                     </div>
@@ -123,7 +104,7 @@ export const HomePageHero = () => {
                   </div>
 
                   <Link to={`/product/${product._id}`} className="min-w-0">
-                    <div className="flex justify-center animate-in zoom-in duration-1000">
+                    <div className="flex justify-center">
                       <div className="relative">
                         <div className="absolute inset-0 bg-white/10 blur-[100px] rounded-full"></div>
                         <img
@@ -143,14 +124,14 @@ export const HomePageHero = () => {
         ))}
 
         <button
-          ref={prevRef}
+          onClick={() => swiperInstance?.slidePrev()}
           aria-label="Əvvəlki slayd"
           className="absolute left-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-4 rounded-full transition-all z-30 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-300"
         >
           <ChevronLeft size={30} />
         </button>
         <button
-          ref={nextRef}
+          onClick={() => swiperInstance?.slideNext()}
           aria-label="Növbəti slayd"
           className="absolute right-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/30 text-white p-4 rounded-full transition-all z-30 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-300"
         >

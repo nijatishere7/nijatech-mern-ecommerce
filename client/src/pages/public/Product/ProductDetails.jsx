@@ -40,6 +40,13 @@ import { Loading } from "@/components/shared";
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
 
+const SpecRow = ({ label, value }) => (
+  <div className="flex items-center justify-between py-4 border border-gray-200 group hover:bg-gray-50/50 px-4 transition-colors rounded-xl">
+    <span className="text-gray-500 font-medium">{label}</span>
+    <span className="text-slate-900 font-bold">{value}</span>
+  </div>
+);
+
 export const ProductDetails = () => {
   const { id } = useParams();
 
@@ -61,13 +68,6 @@ export const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
 
   const [activeImage, setActiveImage] = useState(0);
-
-  const SpecRow = ({ label, value }) => (
-    <div className="flex items-center justify-between py-4 border border-gray-200 group hover:bg-gray-50/50 px-4 transition-colors rounded-xl">
-      <span className="text-gray-500 font-medium">{label}</span>
-      <span className="text-slate-900 font-bold">{value}</span>
-    </div>
-  );
 
   const handleWishlist = (e) => {
     e.preventDefault();

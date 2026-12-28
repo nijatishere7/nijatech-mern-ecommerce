@@ -61,6 +61,18 @@ const STATUS_CARDS = [
   },
 ];
 
+const OrderStatCard = ({ title, value, icon, color, bg }) => (
+  <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
+    <div>
+      <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
+        {title}
+      </p>
+      <h3 className="text-2xl font-bold text-slate-800 mt-1">{value}</h3>
+    </div>
+    <div className={`p-3 rounded-xl ${bg} ${color}`}>{icon}</div>
+  </div>
+);
+
 export const OrdersPage = () => {
   usePageTitle("Sifarişlər");
 
@@ -99,20 +111,8 @@ export const OrdersPage = () => {
 
   if (isLoading) return <Loading />;
 
-  const OrderStatCard = ({ title, value, icon, color, bg }) => (
-    <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
-      <div>
-        <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-          {title}
-        </p>
-        <h3 className="text-2xl font-bold text-slate-800 mt-1">{value}</h3>
-      </div>
-      <div className={`p-3 rounded-xl ${bg} ${color}`}>{icon}</div>
-    </div>
-  );
-
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {STATUS_CARDS.map(({ status, ...card }) => (
           <OrderStatCard

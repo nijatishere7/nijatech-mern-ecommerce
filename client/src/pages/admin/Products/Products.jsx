@@ -33,8 +33,25 @@ import {
 } from "lucide-react";
 
 // Components
+import { StatCard } from "../StatCard";
 import { ProductModal } from "./ProductModal";
 import { Loading, Pagination } from "@/components/shared";
+
+const ProductPicture = ({ src, alt }) => {
+  const [isMissing, setIsMissing] = useState(false);
+
+  if (!src || isMissing)
+    return <ImageIcon size={20} className="text-slate-500" />;
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="w-full h-full object-contain"
+      onError={() => setIsMissing(true)}
+    />
+  );
+};
 
 export const ProductsPage = () => {
   usePageTitle("Məhsullar");
@@ -73,7 +90,7 @@ export const ProductsPage = () => {
       try {
         await deleteProduct(id).unwrap();
         toast.success("Məhsul uğurla silindi!");
-      } catch (err) {
+      } catch {
         toast.error("Silinmə zamanı xəta baş verdi.");
       }
     }
@@ -89,22 +106,10 @@ export const ProductsPage = () => {
     setIsModalOpen(true);
   };
 
-  const StatCard = ({ title, value, icon, color }) => (
-    <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center gap-4">
-      <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
-      <div>
-        <p className="text-slate-500 text-[10px] font-bold uppercase">
-          {title}
-        </p>
-        <h3 className="text-xl font-bold text-slate-800">{value}</h3>
-      </div>
-    </div>
-  );
-
   if (isLoading) return <Loading />;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Toplam Məhsul"
@@ -187,21 +192,11 @@ export const ProductsPage = () => {
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     <div className="size-10 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
-                      {product.images &&
-                      product.images.length > 0 &&
-                      product.images[0] !== "" ? (
-                        <img
-                          src={product.images[0]}
-                          alt={product.title}
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            e.target.src =
-                              "https://via.placeholder.com/150?text=No+Image";
-                          }}
-                        />
-                      ) : (
-                        <ImageIcon size={20} className="text-slate-500" />
-                      )}
+                      <ProductPicture
+                        key={product.images?.[0]}
+                        src={product.images?.[0]}
+                        alt={product.title}
+                      />
                     </div>
                     <div>
                       <p className="font-bold text-slate-800">
@@ -264,14 +259,12 @@ export const ProductsPage = () => {
         </table>
       </div>
       <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
-      <ProductModal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedProduct(null);
-        }}
-        editData={selectedProduct}
-      />
+      {isModalOpen && (
+        <ProductModal
+          onClose={() => setIsModalOpen(false)}
+          editData={selectedProduct}
+        />
+      )}
     </div>
   );
 };

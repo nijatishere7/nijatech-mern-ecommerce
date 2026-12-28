@@ -17,11 +17,11 @@ export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px] animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px]">
       <div
         {...dialog}
         aria-label="Məlumatları Redaktə Et"
-        className="bg-white w-full max-w-lg max-h-full rounded-4xl overflow-y-auto outline-none shadow-2xl animate-in zoom-in duration-300">
+        className="bg-white w-full max-w-lg max-h-full rounded-4xl overflow-y-auto outline-none shadow-2xl">
         <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
           <h3 className="text-xl font-bold text-slate-900">
             Məlumatları Redaktə Et

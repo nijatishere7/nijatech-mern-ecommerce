@@ -67,7 +67,7 @@ describe("a session the API no longer accepts", () => {
     const { store, userApi } = await load();
     stubSession(401);
 
-    await store.dispatch(userApi.endpoints.getUsers.initiate());
+    await store.dispatch(userApi.endpoints.searchUsers.initiate());
 
     expect(isSignedIn(store)).toBe(false);
   });
@@ -165,11 +165,11 @@ describe("requests", () => {
       return axiosReply(200)(config);
     };
 
-    await store.dispatch(userApi.endpoints.getUsers.initiate());
+    await store.dispatch(userApi.endpoints.searchUsers.initiate());
     await API.get("/orders/myorders");
 
     expect(sent).toEqual([
-      [`${location.origin}/api/users`, null],
+      [`${location.origin}/api/users/search`, null],
       [`${location.origin}/api/orders/myorders`, null],
     ]);
   });
@@ -180,7 +180,7 @@ describe("logout", () => {
     signIn({ ...user, role: "admin" });
     const { store, userApi, logout } = await load();
     vi.stubGlobal("fetch", vi.fn(async () => reply(200, [{ _id: "u9", email: "secret@example.com" }])));
-    await store.dispatch(userApi.endpoints.getUsers.initiate());
+    await store.dispatch(userApi.endpoints.searchUsers.initiate());
     expect(JSON.stringify(store.getState())).toContain("secret@example.com");
 
     store.dispatch(logout());

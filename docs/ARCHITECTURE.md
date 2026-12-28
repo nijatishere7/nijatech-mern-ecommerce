@@ -111,7 +111,6 @@ stateDiagram-v2
 | Place order | Signed-in user | `POST /api/orders` | Only product ids and quantities are trusted; the server sets name, image, price (`discountedPrice` or `price`), shipping (10 AZN, free over 500) and total. Empty cart, bad quantity or missing product → `400`; more than 10 of one product → `400`; real total above the one the customer confirmed, or not enough stock → `409`; status starts as `processing`. The checkout page sends a `checkoutKey`; a retry with the same key returns the stored order (`200`) instead of creating a second one |
 | My orders | Signed-in user | `GET /api/orders/myorders` | Only the caller's orders, newest first |
 | Cancel | Order's owner or admin | `DELETE /api/orders/:id` | Sets `cancelled` and keeps the order; a delivered order → `400`; another customer's order → `404` |
-| All orders | Admin | `GET /api/orders` | Includes customer name, email, phone. No page uses it any more |
 | Order list | Admin | `GET /api/orders/search` | One page of 20, newest first. Filters: `status`, `days`, `search` (order number or customer name), `page`. `counts` holds the number of orders per status, whatever the filter |
 | Change status | Admin | `PUT /api/orders/:id {status}` | Only the steps in the diagram, otherwise `400`; `delivered` and `cancelled` are final. `delivered` also sets `isDelivered` + `deliveredAt` |
 
@@ -136,7 +135,6 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 - **Stock**: an empty stock number means the product is not tracked and has no limit. With a number, placing an order lowers it and cancelling puts it back, each in one database transaction with the order. `fromStock` on the order item records whether anything was taken. The admin window sends the stock only when it was changed, so sales made in the meantime are kept.
 
 ### Users
-- `GET /api/users` lists all users. No page uses it any more.
 - `GET /api/users/search` returns one page of 20, newest first, with `role`, `search` (name or email) and `page` filters and the number of users per role.
 - `PUT /api/users/:id {role}` sets the role to `user` or `admin`. Admins can't change their own role, so there is always at least one.
 - `DELETE /api/users/:id` deletes a user; admin accounts cannot be deleted.

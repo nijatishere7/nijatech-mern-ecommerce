@@ -29,6 +29,12 @@ describe("indexes", () => {
   });
 });
 
+it.each(["/api/orders", "/api/users"])("%s no longer sends every entry at once", async (url) => {
+  const res = await api().get(url).set(sessionOf(await createAdmin()));
+
+  expect(res.status).toBe(404);
+});
+
 describe("GET /api/products/search", () => {
   const search = async (query = "") => {
     const res = await api().get(`/api/products/search${query}`);

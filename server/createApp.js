@@ -1,6 +1,5 @@
 // Packages
 import cors from "cors";
-import path from "path";
 import helmet from "helmet";
 import express from "express";
 import mongoose from "mongoose";
@@ -36,8 +35,6 @@ const checkHealth = (req, res) => {
 export const createApp = () => {
   const app = express();
 
-  const __dirname = path.resolve();
-
   app.use(helmet());
   // Before the log, because it is called every few seconds.
   app.get("/api/health", checkHealth);
@@ -56,7 +53,6 @@ export const createApp = () => {
   app.use("/api/orders", orderRoutes);
   app.use("/api/products", productRoutes);
   app.use("/api", notFound);
-  app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
 
   app.use(errorHandler);
 

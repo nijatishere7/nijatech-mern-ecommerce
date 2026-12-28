@@ -51,13 +51,13 @@ The API refuses to start without `MONGO_URI` and `JWT_SECRET`, and names what is
 cd server; npm test        # API tests against an in-memory MongoDB
 cd client; npm test        # cart, session, wishlist and admin-guard tests
 cd client; npm run build   # must pass; Vercel runs the same build
-cd client; npm run lint    # ESLint (not clean yet)
+cd client; npm run lint    # ESLint; must report nothing
 ```
 
 - `npm run test:watch` reruns tests while you edit.
 - Tests never read `.env`, never touch the real database and never send email.
 - The first server run downloads a MongoDB binary (about 780 MB on Windows) and caches it in `~/.cache/mongodb-binaries`.
-- GitHub Actions (`.github/workflows/ci.yml`) runs both test suites and the client build on every pull request and every push to `main`. It does not block a deploy by itself.
+- GitHub Actions (`.github/workflows/ci.yml`) runs both test suites, the client lint and the client build on every pull request and every push to `main`. It does not block a deploy by itself.
 
 ## Data
 

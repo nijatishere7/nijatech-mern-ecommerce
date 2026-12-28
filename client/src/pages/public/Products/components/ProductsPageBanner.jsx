@@ -1,6 +1,9 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 export const ProductsPageBanner = ({
   categoryName,
   count,
@@ -8,18 +11,6 @@ export const ProductsPageBanner = ({
   brandName,
   searchFromUrl,
 }) => {
-  const translate = {
-    Laptops: "Noutbuklar",
-    Monitors: "Monitorlar",
-    "Graphics Cards": "Grafik Kartlar",
-    SSD: "SSD",
-    RAM: "RAM",
-    Processors: "Prosessorlar",
-    Keyboards: "Klaviaturalar",
-    Mouses: "Siçanlar",
-    Headphones: "Qulaqlıqlar",
-  };
-
   let title = "Bütün məhsullar";
 
   if (isDiscountPage) {
@@ -27,7 +18,7 @@ export const ProductsPageBanner = ({
   } else if (brandName) {
     title = brandName.toUpperCase();
   } else if (categoryName) {
-    title = translate[categoryName] || categoryName;
+    title = CATEGORY_LABELS[categoryName] || categoryName;
   } else if (searchFromUrl) {
     title = searchFromUrl.toUpperCase();
   }

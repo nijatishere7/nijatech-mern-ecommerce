@@ -7,8 +7,11 @@ import { Link } from "react-router";
 // Icons
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 // Hooks
-import { useRef } from "react";
+import { useState } from "react";
 
 // RTK Query
 import {
@@ -18,80 +21,57 @@ import {
 
 // Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
 
 // Swiper styles
 import "swiper/css";
-import "swiper/css/navigation";
 
 export const HomePageCategories = () => {
   const { data: products = [], isLoading, error, refetch } =
     useGetProductsQuery();
   const { data: categoryCounts } = useGetCategoryCountsQuery();
 
-  const getCount = (name) => categoryCounts?.[name] || 0;
-
   const getCategoryImage = (categoryName) => {
     const product = products.find((p) => p.category === categoryName);
-    return product?.images[0] || "fallback-image-url.png";
+    return product?.images[0];
   };
 
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
+  const [swiper, setSwiper] = useState(null);
 
   const categories = [
     {
       name: "Laptops",
-      title: "Noutbuklar",
-      productIndex: 3,
       gradientClass: "from-blue-500 to-blue-600",
     },
     {
       name: "Monitors",
-      title: "Monitorlar",
-      productIndex: 11,
       gradientClass: "from-orange-500 to-orange-600",
     },
     {
       name: "Keyboards",
-      title: "Klaviaturalar",
-      productIndex: 21,
       gradientClass: "from-green-500 to-green-600",
     },
     {
       name: "Mouses",
-      title: "Siçanlar",
-      productIndex: 23,
       gradientClass: "from-purple-500 to-purple-600",
     },
     {
       name: "Headphones",
-      title: "Qulaqlıqlar",
-      productIndex: 25,
       gradientClass: "from-red-500 to-red-600",
     },
     {
       name: "RAM",
-      title: "RAM",
-      productIndex: 17,
       gradientClass: "from-teal-500 to-teal-600",
     },
     {
       name: "Graphics Cards",
-      title: "Qrafik Kartlar",
-      productIndex: 13,
       gradientClass: "from-pink-500 to-pink-600",
     },
     {
       name: "SSD",
-      title: "SSD",
-      productIndex: 15,
       gradientClass: "from-yellow-500 to-yellow-600",
     },
     {
       name: "Processors",
-      title: "Prosessorlar",
-      productIndex: 19,
       gradientClass: "from-cyan-500 to-cyan-600",
     },
   ];
@@ -119,7 +99,7 @@ export const HomePageCategories = () => {
             </div>
             <div className="flex space-x-2">
               <button
-                ref={prevRef}
+                onClick={() => swiper?.slidePrev()}
                 aria-label="Əvvəlki kateqoriyalar"
                 className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
                 hover:border-primary transition-all shadow-md duration-300"
@@ -127,7 +107,7 @@ export const HomePageCategories = () => {
                 <ChevronLeft />
               </button>
               <button
-                ref={nextRef}
+                onClick={() => swiper?.slideNext()}
                 aria-label="Növbəti kateqoriyalar"
                 className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
                 hover:border-primary transition-all shadow-md duration-300"
@@ -137,26 +117,10 @@ export const HomePageCategories = () => {
             </div>
           </div>
           <Swiper
-            modules={[Navigation]}
             spaceBetween={20}
             slidesPerView={5}
             loop={true}
-            navigation={{
-              prevEl: prevRef.current,
-              nextEl: nextRef.current,
-            }}
-            onBeforeInit={(swiper) => {
-              swiper.params.navigation.prevEl = prevRef.current;
-              swiper.params.navigation.nextEl = nextRef.current;
-            }}
-            onSwiper={(swiper) => {
-              setTimeout(() => {
-                swiper.params.navigation.prevEl = prevRef.current;
-                swiper.params.navigation.nextEl = nextRef.current;
-                swiper.navigation.init();
-                swiper.navigation.update();
-              });
-            }}
+            onSwiper={setSwiper}
             breakpoints={{
               320: { slidesPerView: 2, spaceBetween: 10 },
               640: { slidesPerView: 2 },
@@ -180,7 +144,7 @@ export const HomePageCategories = () => {
                       <span className="relative text-6xl group-hover:scale-115 transition-transform duration-300 inline-block rounded-3xl overflow-hidden">
                         <img
                           src={getCategoryImage(cat.name)}
-                          alt={cat.title}
+                          alt={CATEGORY_LABELS[cat.name]}
                           loading="lazy"
                           className="w-32 h-24 object-contain"
                         />
@@ -190,7 +154,7 @@ export const HomePageCategories = () => {
                       className="text-base font-bold text-gray-900 mb-2 group-hover:text-transparent group-hover:bg-clip-text 
                       group-hover:bg-linear-to-r group-hover:from-blue-600 group-hover:to-purple-600 transition-all"
                     >
-                      {cat.title}
+                      {CATEGORY_LABELS[cat.name]}
                     </h3>
                     <p className="text-sm text-gray-500 font-medium">
                       {categoryCounts?.[cat.name] || 0} məhsul
