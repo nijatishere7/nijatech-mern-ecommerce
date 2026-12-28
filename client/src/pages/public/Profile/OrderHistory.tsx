@@ -1,5 +1,5 @@
 // Icons
-import { Trash2, Package, ShoppingBag } from "lucide-react";
+import { Package } from "lucide-react";
 
 // Axios
 import API from "@/api/axios";
@@ -14,6 +14,7 @@ import {
   formatOrderCode,
   formatPrice,
   getErrorMessage,
+  getOrdersTotal,
 } from "@/utils";
 import { confirmAction } from "@/utils/confirm";
 
@@ -76,11 +77,24 @@ export const OrderHistory = ({
     );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-ink">Sifarişlər</h2>
+          <p className="text-sm text-muted">{orders.length} sifariş</p>
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-muted">Ümumi Məbləğ</p>
+          <h3 className="text-lg font-bold text-ink">
+            {formatPrice(getOrdersTotal(orders))} AZN
+          </h3>
+        </div>
+      </div>
+
       {orders.length === 0 ? (
-        <div className="bg-white p-10 rounded-2xl text-center border border-dashed border-gray-200">
-          <Package className="mx-auto text-gray-300 mb-4" size={48} />
-          <p className="text-gray-500 font-medium">
+        <div className="bg-white p-10 rounded-2xl text-center border border-line">
+          <Package className="mx-auto text-muted mb-4" size={48} />
+          <p className="text-muted font-medium">
             Hələ heç bir sifarişiniz yoxdur.
           </p>
         </div>
@@ -88,100 +102,55 @@ export const OrderHistory = ({
         orders.map((order) => (
           <div
             key={order._id}
-            className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-2xl p-4 sm:p-6 border border-line"
           >
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-200">
-              <div className="flex items-center gap-4">
-                <div className="bg-slate-50 w-16 h-16 rounded-2xl overflow-hidden border border-gray-100 shrink-0">
-                  <ProductImage
-                    src={order.orderItems?.[0]?.image}
-                    alt={order.orderItems?.[0]?.name ?? ""}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
-                    Sifariş kodu
-                  </p>
-                  <p className="font-bold text-slate-900">
-                    {formatOrderCode(order._id)}
-                  </p>
-                </div>
+            <div className="grid grid-cols-[3rem_1fr_auto] md:grid-cols-[4rem_1fr_6.5rem_7.5rem_8rem] items-center gap-x-3 md:gap-x-4 gap-y-3 pb-4 border-b border-line">
+              <div className="size-12 md:size-16 overflow-hidden">
+                <ProductImage
+                  src={order.orderItems?.[0]?.image}
+                  alt={order.orderItems?.[0]?.name ?? ""}
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <div className="flex gap-8 sm:gap-18">
-                <div className="flex flex-col items-center gap-2">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
-                    Tarix
-                  </p>
-                  <p className="font-semibold text-slate-700">
-                    {formatDate(order.createdAt)}
-                  </p>
+              <div>
+                <p className="text-xs text-muted">Sifariş kodu</p>
+                <p className="font-semibold text-ink">
+                  {formatOrderCode(order._id)}
+                </p>
+              </div>
+              {/* One row on phones; on wider screens two cells of the grid. */}
+              <div className="max-md:col-span-full max-md:flex justify-between md:contents">
+                <div>
+                  <p className="text-xs text-muted">Tarix</p>
+                  <p className="text-ink">{formatDate(order.createdAt)}</p>
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
-                    Məbləğ
-                  </p>
-                  <p className="font-bold text-primary">
+                <div className="text-right">
+                  <p className="text-xs text-muted">Məbləğ</p>
+                  <p className="font-bold text-ink whitespace-nowrap">
                     {formatPrice(order.totalPrice)} AZN
                   </p>
                 </div>
               </div>
-              <OrderStatusBadge status={order.status} />
+              <div className="max-md:col-start-3 max-md:row-start-1 text-right">
+                <OrderStatusBadge status={order.status} />
+              </div>
             </div>
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <p className="text-sm text-gray-500 font-medium max-w-md">
-                Məhsul:{" "}
-                <span className="text-slate-900 font-semibold">
-                  {order.orderItems.map((item) => item.name).join(", ")}
-                </span>
-              </p>
-
+            <p className="pt-4 font-medium text-ink">
+              {order.orderItems.map((item) => item.name).join(", ")}
+            </p>
+            <OrderDetails order={order}>
               {canCancelOrder(order) && (
                 <button
                   onClick={() => handleCancelOrder(order._id)}
-                  className="flex items-center justify-center gap-2 min-h-11 bg-red-50 text-red-700 px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-red-100 transition-colors"
+                  className="min-h-11 text-sm text-muted hover:text-red-600 hover:underline"
                 >
-                  <Trash2 size={14} />
                   Sifarişi ləğv et
                 </button>
               )}
-            </div>
-            <OrderDetails order={order} />
+            </OrderDetails>
           </div>
         ))
       )}
-
-      <div className="flex justify-end">
-        <div className="w-full md:w-100 min-h-22 h-auto md:h-22 bg-slate-900 rounded-2xl px-6 py-6 md:py-0 text-white flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-5 w-full md:w-auto">
-            <div className="bg-white/10 p-4 rounded-xl">
-              <ShoppingBag size={16} />
-            </div>
-            <div>
-              <p className="text-slate-300 text-xs font-bold uppercase tracking-[0.2em] mb-1">
-                Ümumi Məbləğ
-              </p>
-              <h3 className="text-lg tracking-wider font-bold">
-                {formatPrice(
-                  orders
-                    .filter((order) => order.status !== "cancelled")
-                    .reduce((acc, curr) => acc + curr.totalPrice, 0),
-                )}{" "}
-                <span className="text-xs font-medium text-slate-300">
-                  AZN
-                </span>
-              </h3>
-            </div>
-          </div>
-
-          <div className="text-center md:text-right w-full md:w-auto border-t border-white/10 md:border-none pt-4 md:pt-0">
-            <p className="text-slate-300 text-xs font-medium mb-1">
-              Cəmi Sifariş Sayı
-            </p>
-            <p className="text-sm font-bold">{orders.length} Ədəd</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

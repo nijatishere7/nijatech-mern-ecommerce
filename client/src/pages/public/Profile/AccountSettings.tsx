@@ -109,7 +109,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+      <div className="bg-white rounded-2xl p-5 sm:p-8 border border-line">
         <div className="flex items-center gap-3 mb-8">
           <div className="bg-amber-100 p-2.5 rounded-xl text-amber-600">
             <Lock size={22} />
@@ -225,9 +225,9 @@ export const AccountSettings = ({ user }: { user: User }) => {
         </form>
       </div>
 
-      <div className="bg-red-50 rounded-2xl p-8 border border-red-100">
+      <div className="bg-red-50 rounded-2xl p-5 sm:p-8 border border-red-100">
         <div className="flex items-center gap-3 mb-4">
-          <Trash2 className="text-red-500" size={22} />
+          <Trash2 className="text-red-600" size={22} />
           <h3 className="text-lg font-bold text-red-700">
             Təhlükəli Zona
           </h3>

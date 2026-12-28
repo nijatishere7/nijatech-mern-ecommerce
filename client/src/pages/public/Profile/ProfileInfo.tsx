@@ -1,8 +1,8 @@
 // Hooks
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 // Icons
-import { User as UserIcon, Mail, Edit3, Phone, MapPin } from "lucide-react";
+import { Edit3 } from "lucide-react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
@@ -16,39 +16,13 @@ import API from "@/api/axios";
 import toast from "react-hot-toast";
 
 // Utils
-import { formatPrice, getErrorMessage } from "@/utils";
+import { formatPrice, getErrorMessage, getOrdersTotal } from "@/utils";
 
 // Components
 import { EditProfileModal } from "./EditProfileModal";
 
 // Types
 import type { Order, User } from "@/types";
-
-type FieldProps = {
-  id: string;
-  label: string;
-  value?: string;
-  children: ReactNode;
-};
-
-const Field = ({ id, label, value, children }: FieldProps) => (
-  <div className="space-y-2">
-    <label htmlFor={id} className="text-xs font-bold text-gray-500 uppercase">
-      {label}
-    </label>
-    <div className="relative">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2">
-        {children}
-      </span>
-      <input
-        id={id}
-        readOnly
-        value={value || "Qeyd edilməyib"}
-        className="w-full pl-12 pr-4 py-3.5 font-medium bg-gray-50/50 border border-gray-200 rounded-xl outline-none"
-      />
-    </div>
-  </div>
-);
 
 type ProfileInfoProps = {
   user: User;
@@ -77,47 +51,50 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
     }
   };
 
-  const stats = {
-    totalOrders: orders?.length ?? "—",
-    cartCount: cartItems.length,
-    totalSpent: orders
-      ? `${formatPrice(
-          orders
-            .filter((order) => order.status === "delivered")
-            .reduce((acc, item) => acc + item.totalPrice, 0),
-        )} AZN`
-      : "—",
-  };
+  const info = [
+    { label: "Ad və Soyad", value: user.name },
+    { label: "Email", value: user.email },
+    { label: "Telefon", value: user.phone },
+    { label: "Ünvan", value: user.address },
+  ];
+
+  const stats = [
+    { label: "Ümumi sifariş", value: orders?.length ?? "—" },
+    { label: "Səbətdə məhsul", value: cartItems.length },
+    {
+      label: "Ümumi Məbləğ",
+      value: orders ? `${formatPrice(getOrdersTotal(orders))} AZN` : "—",
+    },
+  ];
 
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-100 relative">
-      <button
-        onClick={() => setIsModalOpen(true)}
-        aria-label="Redaktə et"
-        className="absolute top-4 right-4 sm:top-7 sm:right-8 min-h-10 flex items-center gap-2 px-3 py-1.5 border border-blue-400 text-primary rounded-lg text-sm font-bold hover:bg-blue-50 transition-all"
-      >
-        <Edit3 size={16} />{" "}
-        <span className="hidden sm:block">Redaktə et</span>
-      </button>
-
-      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-8">
-        Şəxsi məlumatlar
-      </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-        <Field id="profile-name" label="Ad və Soyad" value={user.name}>
-          <UserIcon className="text-primary" size={18} />
-        </Field>
-        <Field id="profile-email" label="Email" value={user.email}>
-          <Mail className="text-primary" size={18} />
-        </Field>
-        <Field id="profile-phone" label="Telefon" value={user.phone}>
-          <Phone className="text-green-500" size={18} />
-        </Field>
-        <Field id="profile-address" label="Ünvan" value={user.address}>
-          <MapPin className="text-red-500" size={18} />
-        </Field>
+    <div className="bg-white rounded-2xl p-5 sm:p-8 border border-line">
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-ink">
+          Şəxsi məlumatlar
+        </h2>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          aria-label="Redaktə et"
+          className="btn-secondary min-h-11 px-4 py-2 text-sm"
+        >
+          <Edit3 size={16} />
+          <span className="max-sm:hidden">Redaktə et</span>
+        </button>
       </div>
+
+      <dl className="divide-y divide-line">
+        {info.map(({ label, value }) => (
+          <div key={label} className="py-3 sm:flex sm:gap-4">
+            <dt className="sm:w-40 shrink-0 text-muted">{label}</dt>
+            <dd
+              className={`min-w-0 wrap-break-word ${value ? "font-medium text-ink" : "text-muted"}`}
+            >
+              {value || "Qeyd edilməyib"}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       <EditProfileModal
         isOpen={isModalOpen}
@@ -126,38 +103,17 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
         onSave={handleSaveData}
       />
 
-      <div className="mt-12">
-        <h3 className="text-lg font-bold text-slate-800 mb-6">
-          Statistika
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-blue-100 p-6 rounded-2xl border border-blue-100">
-            <p className="text-2xl font-bold text-primary mb-2">
-              {stats.totalOrders}
-            </p>
-            <p className="text-sm font-semibold text-gray-700">
-              Ümumi sifariş
-            </p>
+      <h3 className="mt-8 mb-4 text-lg font-bold text-ink">Statistika</h3>
+      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-3">
+        {stats.map(({ label, value }) => (
+          <div
+            key={label}
+            className="flex flex-row-reverse items-baseline justify-between sm:block"
+          >
+            <p className="text-lg sm:text-xl font-bold text-ink">{value}</p>
+            <p className="text-sm text-muted">{label}</p>
           </div>
-
-          <div className="bg-blue-200 p-6 rounded-2xl border border-blue-100">
-            <p className="text-2xl font-bold text-primary mb-2">
-              {stats.cartCount}
-            </p>
-            <p className="text-sm font-semibold text-gray-700">
-              Səbətdə məhsul
-            </p>
-          </div>
-
-          <div className="bg-green-200 p-6 rounded-2xl border border-green-100">
-            <p className="text-2xl font-bold text-green-800 mb-2">
-              {stats.totalSpent}
-            </p>
-            <p className="text-sm font-semibold text-gray-700">
-              Ümumi xərc
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

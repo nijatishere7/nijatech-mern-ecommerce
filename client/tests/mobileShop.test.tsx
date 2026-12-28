@@ -120,7 +120,7 @@ describe("the order history", () => {
 
     await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
     expect(card("Ümumi sifariş")).toBe("—Ümumi sifariş");
-    expect(card("Ümumi xərc")).toBe("—Ümumi xərc");
+    expect(card("Ümumi Məbləğ")).toBe("—Ümumi Məbləğ");
   });
 
   it("opens the details of an order", async () => {

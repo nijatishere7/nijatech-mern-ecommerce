@@ -22,3 +22,9 @@ export const getNextStatuses = (status: OrderStatus) =>
 
 export const canCancelOrder = (order: Pick<Order, "status">) =>
   getNextStatuses(order.status).includes("cancelled");
+
+// The one sum of orders shown to a shopper. Nobody pays for a cancelled order.
+export const getOrdersTotal = (orders: Pick<Order, "status" | "totalPrice">[]) =>
+  orders
+    .filter((order) => order.status !== "cancelled")
+    .reduce((sum, order) => sum + order.totalPrice, 0);
