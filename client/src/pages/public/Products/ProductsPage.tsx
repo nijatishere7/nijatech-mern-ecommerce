@@ -14,7 +14,7 @@ import {
 } from "./components";
 
 // Shared Components
-import { Breadcrumb, ErrorMessage, Loading } from "@/components/shared";
+import { Breadcrumb, ErrorMessage } from "@/components/shared";
 
 // RTK Query
 import {
@@ -41,7 +41,7 @@ export const ProductsPage = () => {
   const closeMobileFilters = () => setMobileFiltersOpen(false);
   const mobileFilters = useDialog(mobileFiltersOpen, closeMobileFilters);
 
-  const { data, isLoading, isFetching, error, refetch } =
+  const { data, isFetching, error, refetch } =
     useSearchProductsQuery(searchParams.toString());
 
   const { data: brandsByCategory = {} } = useGetBrandsQuery();
@@ -102,8 +102,7 @@ export const ProductsPage = () => {
     })),
   ];
 
-  if (isLoading) return <Loading />;
-  if (error || !data)
+  if (error)
     return (
       <ErrorMessage
         text="Məhsulları yükləmək mümkün olmadı."
@@ -118,7 +117,7 @@ export const ProductsPage = () => {
       />
       <ProductsPageBanner
         categoryName={isDiscountPage ? "Möhtəşəm Endirimlər" : selectedCategory}
-        count={data.total}
+        count={data?.total}
         isDiscountPage={isDiscountPage}
         brandName={selectedCategory ? null : selectedBrands.join(", ")}
         searchFromUrl={search}
@@ -170,15 +169,15 @@ export const ProductsPage = () => {
                     onClick={closeMobileFilters}
                     className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
                   >
-                    {data.total} məhsulu göstər
+                    {data ? `${data.total} məhsulu göstər` : "Məhsulları göstər"}
                   </button>
                 </div>
               </div>
             </div>
             <ProductsPageProducts
-              products={data.products}
-              page={data.page}
-              pages={data.pages}
+              products={data?.products}
+              page={data?.page ?? 1}
+              pages={data?.pages ?? 1}
               isFetching={isFetching}
               sortBy={searchParams.get("sort") ?? "newest"}
               onSort={(sort) => setFilters({ sort })}

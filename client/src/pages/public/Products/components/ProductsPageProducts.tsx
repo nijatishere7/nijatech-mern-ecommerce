@@ -5,13 +5,18 @@ import type { ReactNode } from "react";
 import { PackageSearch, SlidersHorizontal } from "lucide-react";
 
 // Components
-import { EmptyState, Pagination, ProductCard2 } from "@/components/shared";
+import {
+  EmptyState,
+  Pagination,
+  ProductCard2,
+  ProductSkeletons,
+} from "@/components/shared";
 
 // Types
 import type { Product } from "@/types";
 
 type ProductsPageProductsProps = {
-  products: Product[];
+  products?: Product[]; // missing while they load
   page: number;
   pages: number;
   isFetching: boolean;
@@ -62,7 +67,7 @@ export const ProductsPageProducts = ({
         </div>
       </div>
       {children}
-      {products.length === 0 ? (
+      {products?.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-lg">
           <EmptyState
             icon={<PackageSearch size={56} />}
@@ -79,11 +84,15 @@ export const ProductsPageProducts = ({
         </div>
       ) : (
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity ${isFetching ? "opacity-60" : ""}`}
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
         >
-          {products.map((product) => (
-            <ProductCard2 key={product._id} product={product} />
-          ))}
+          {products ? (
+            products.map((product) => (
+              <ProductCard2 key={product._id} product={product} />
+            ))
+          ) : (
+            <ProductSkeletons count={6} />
+          )}
         </div>
       )}
       <Pagination page={page} pages={pages} onChange={onPage} />

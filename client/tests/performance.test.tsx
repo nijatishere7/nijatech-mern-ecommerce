@@ -109,7 +109,7 @@ describe("pictures", () => {
         </MemoryRouter>
       </Provider>,
     );
-    await screen.findByText("Kateqoriyalar");
+    await screen.findAllByText("Laptop 2");
 
     const pictures = [...container.querySelectorAll("img")];
     const atOnce = pictures.filter((img) => img.getAttribute("loading") !== "lazy");

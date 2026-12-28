@@ -57,6 +57,7 @@ const open = async (path: string) => {
     </Provider>,
   );
   await screen.findByRole("heading", { level: 1 });
+  await waitFor(() => expect(screen.queryAllByText(/yüklənir/i)).toEqual([]));
 };
 const address = () => new URLSearchParams(document.querySelector("output")!.textContent);
 const lastRequest = () => requests.at(-1)!.searchParams;

@@ -21,9 +21,9 @@ import type { RootState } from "@/redux/store";
 // Components
 import {
   EmptyState,
-  Loading,
   ProductCard2,
   ProductImage,
+  ProductSkeletons,
 } from "@/components/shared";
 
 // RTX Query
@@ -107,8 +107,6 @@ export const CartPage = () => {
   const recommendations = products
     .filter((p) => !cartItems.find((item) => item._id === p._id))
     .slice(0, 4);
-
-  if (isLoading) return <Loading />;
 
   return (
     <div className="bg-gray-50 min-h-screen py-12">
@@ -228,7 +226,7 @@ export const CartPage = () => {
                     </div>
                     <button
                       onClick={handleCheckout}
-                      disabled={isOverLimit}
+                      disabled={isLoading || isOverLimit}
                       className="w-full bg-primary text-white py-3 rounded-2xl font-bold mt-4 enabled:hover:bg-primary-dark transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       Sifarişi Tamamla
@@ -265,6 +263,7 @@ export const CartPage = () => {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
               <ProductCard2 key={product._id} product={product} />
             ))}

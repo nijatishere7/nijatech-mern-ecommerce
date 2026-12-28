@@ -1,5 +1,5 @@
 // Components
-import { Loading, ProductCard } from "@/components/shared";
+import { ProductCard, ProductSkeletons } from "@/components/shared";
 
 // RTK Query
 import { useGetProductsQuery } from "@/redux/services/productApi";
@@ -30,7 +30,6 @@ export const HomePageProducts = () => {
     }
   }, [products, activeTab]);
 
-  if (isLoading) return <Loading />;
   if (error) return null;
 
   const tabs = [
@@ -65,7 +64,9 @@ export const HomePageProducts = () => {
           key={activeTab}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
         >
-          {filteredProducts.length > 0 ? (
+          {isLoading ? (
+            <ProductSkeletons count={8} />
+          ) : filteredProducts.length > 0 ? (
             filteredProducts.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))

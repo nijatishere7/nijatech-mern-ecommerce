@@ -76,8 +76,6 @@ export const HomePageCategories = () => {
     },
   ];
 
-  // The slider above shows that the products are loading.
-  if (isLoading) return null;
   if (error)
     return (
       <ErrorMessage
@@ -142,12 +140,16 @@ export const HomePageCategories = () => {
                   <div className="relative flex flex-col items-center text-center overflow-hidden p-7  rounded-3xl shadow-lg">
                     <div className="mb-6 relative rounded-3xl">
                       <span className="relative text-6xl group-hover:scale-115 transition-transform duration-300 inline-block rounded-3xl overflow-hidden">
-                        <img
-                          src={getCategoryImage(cat.name)}
-                          alt={CATEGORY_LABELS[cat.name]}
-                          loading="lazy"
-                          className="w-32 h-24 object-contain"
-                        />
+                        {isLoading ? (
+                          <span className="block w-32 h-24 rounded-3xl bg-gray-100 animate-pulse" />
+                        ) : (
+                          <img
+                            src={getCategoryImage(cat.name)}
+                            alt={CATEGORY_LABELS[cat.name]}
+                            loading="lazy"
+                            className="w-32 h-24 object-contain"
+                          />
+                        )}
                       </span>
                     </div>
                     <h3
@@ -157,7 +159,9 @@ export const HomePageCategories = () => {
                       {CATEGORY_LABELS[cat.name]}
                     </h3>
                     <p className="text-sm text-gray-500 font-medium">
-                      {categoryCounts?.[cat.name] || 0} məhsul
+                      {categoryCounts
+                        ? `${categoryCounts[cat.name] || 0} məhsul`
+                        : "\u00a0"}
                     </p>
                   </div>
                 </Link>

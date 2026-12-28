@@ -14,15 +14,9 @@ export const MainLayout = () => {
     <>
       <Toasts position="top-center" top={128} />
       <Navbar />
-      <main>
-        <Suspense
-          fallback={
-            // As high as the screen, so the footer doesn't jump.
-            <div className="min-h-screen">
-              <Loading />
-            </div>
-          }
-        >
+      {/* As high as the screen, so the footer doesn't jump during loading. */}
+      <main className="min-h-screen">
+        <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
       </main>

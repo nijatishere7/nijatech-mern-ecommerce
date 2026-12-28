@@ -10,3 +10,4 @@ export * from "./ProductImage";
 export * from "./ErrorMessage";
 export * from "./ErrorBoundary";
 export * from "./OrderStatusBadge";
+export * from "./ProductSkeletons";

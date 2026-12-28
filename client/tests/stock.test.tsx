@@ -164,6 +164,7 @@ describe("cart page", () => {
     catalog = [item];
     const store = await open(() => import("@/pages/public/Cart"), "CartPage");
     await screen.findByText("Sifarişi Tamamla");
+    await waitFor(() => expect(screen.queryAllByText(/yüklənir/i)).toEqual([]));
     return store;
   };
   const plus = () => document.querySelector(".lucide-plus")!.closest("button")!;
