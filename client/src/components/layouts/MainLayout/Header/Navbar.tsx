@@ -268,7 +268,7 @@ export const Navbar = () => {
         <div
           {...menu}
           aria-label="Menyu"
-          className={`absolute right-0 top-0 h-full w-full md:w-100 bg-white outline-none shadow-2xl transition-transform duration-300 transform ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}
+          className={`absolute right-0 top-0 h-full w-full md:w-100 bg-white outline-none transition duration-300 transform ${isMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
         >
           <div className="flex flex-col h-full">
             <div className="flex items-center justify-between p-6 border-b border-gray-100">

@@ -44,7 +44,8 @@ export const HomePageHero = () => {
 
   if (isLoading)
     return (
-      <div className="h-125 flex items-center justify-center">
+      // As high as the slider, so the page below doesn't jump.
+      <div className="h-250 lg:h-179 xl:h-156.5 max-lg:pt-40 lg:content-center bg-gray-100">
         <Loading />
       </div>
     );
@@ -115,7 +116,7 @@ export const HomePageHero = () => {
                           iconSize={96}
                           loading={index === 0 ? "eager" : "lazy"}
                           fetchPriority={index === 0 ? "high" : "auto"}
-                          className="relative z-10 w-112.5 max-w-full object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transform hover:rotate-3 transition-transform duration-500"
+                          className="relative z-10 w-112.5 max-w-full aspect-square object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transform hover:rotate-3 transition-transform duration-500"
                         />
                       </div>
                     </div>

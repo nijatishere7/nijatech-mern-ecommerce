@@ -156,7 +156,9 @@ describe("who can open the checkout", () => {
       </>,
     );
 
-    fireEvent.click(await screen.findByText("Sifarişi Tamamla"));
+    const checkout = await screen.findByText<HTMLButtonElement>("Sifarişi Tamamla");
+    await waitFor(() => expect(checkout.disabled).toBe(false));
+    fireEvent.click(checkout);
     logIn();
 
     await waitFor(() => expect(address()).toBe("/checkout"));
