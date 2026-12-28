@@ -66,23 +66,22 @@ const open = async <Name extends string>(
 type Store = typeof import("@/redux/store").store;
 const quantity = (store: Store) => store.getState().cart.items[0]?.quantity;
 
-describe("product cards", () => {
-  const cards = [["ProductCard"], ["ProductCard2"]] as const;
-  const openCard = async (name: "ProductCard" | "ProductCard2", item: object) => {
-    const { [name]: Card } = await import("@/components/shared");
-    return open(async () => ({ Page: () => <Card product={item as Product} /> }), "Page");
+describe("product card", () => {
+  const openCard = async (item: object) => {
+    const { ProductCard } = await import("@/components/shared");
+    return open(async () => ({ Page: () => <ProductCard product={item as Product} /> }), "Page");
   };
 
-  it.each(cards)("%s can't be added when sold out", async (name) => {
-    await openCard(name, product({ stock: 0 }));
+  it("can't be added when sold out", async () => {
+    await openCard(product({ stock: 0 }));
 
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
     expect(screen.queryByText("Səbətə at")).toBeNull();
   });
 
-  it.each(cards)("%s stops at the stock and says so", async (name) => {
+  it("stops at the stock and says so", async () => {
     localStorage.setItem("cart_guest", JSON.stringify([cartItem(2)]));
-    const store = await openCard(name, product({ stock: 2 }));
+    const store = await openCard(product({ stock: 2 }));
 
     fireEvent.click(screen.getByText("Səbətə at"));
 
@@ -91,9 +90,9 @@ describe("product cards", () => {
     expect(screen.queryByText(/səbətə əlavə edildi/)).toBeNull();
   });
 
-  it.each(cards)("%s allows 10 without a stock number", async (name) => {
+  it("allows 10 without a stock number", async () => {
     localStorage.setItem("cart_guest", JSON.stringify([cartItem(9)]));
-    const store = await openCard(name, product());
+    const store = await openCard(product());
 
     fireEvent.click(screen.getByText("Səbətə at"));
 

@@ -26,6 +26,7 @@ import {
   Box,
   Gem,
   Plus,
+  Star,
   Edit2,
   Search,
   Trash2,
@@ -164,7 +165,7 @@ export const ProductsPage = () => {
           <button
             onClick={handleAddNew}
             aria-label="Yeni Məhsul"
-            className="flex items-center justify-center gap-2 min-h-10 px-5 sm:px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark hover:shadow-lg hover:shadow-blue-200 transition-all shrink-0"
+            className="btn-primary min-h-10 text-sm shrink-0"
           >
             <Plus size={18} />
             <span className="hidden sm:inline">Yeni Məhsul</span>
@@ -202,7 +203,7 @@ export const ProductsPage = () => {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="size-10 shrink-0 rounded bg-slate-100 flex items-center justify-center overflow-hidden">
+                      <div className="size-10 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden">
                         <ProductImage
                           src={product.images?.[0]}
                           alt={product.title}
@@ -255,7 +256,9 @@ export const ProductsPage = () => {
                     data-label="Reytinq"
                     className="px-6 py-4 text-amber-700 font-bold"
                   >
-                    ★ {product.rating}
+                    <span className="inline-flex items-center gap-1">
+                      <Star size={14} fill="currentColor" /> {product.rating}
+                    </span>
                   </td>
                   <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <button

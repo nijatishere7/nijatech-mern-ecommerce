@@ -42,7 +42,10 @@ it("ships compressed fonts, small for Azerbaijani and English text", () => {
 
   expect(fonts.length).toBeGreaterThan(0);
   expect(fonts.filter((file) => !file.fileName.endsWith(".woff2"))).toEqual([]);
-  fonts
-    .filter((file) => file.fileName.includes("latin"))
-    .forEach((file) => expect(file.source.length).toBeLessThan(45 * 1024));
+  // One file has every weight. These two cover our texts.
+  const latin = fonts.filter((file) => file.fileName.includes("inter-latin"));
+  expect(latin).toHaveLength(2);
+  expect(
+    latin.reduce((size, file) => size + file.source.length, 0),
+  ).toBeLessThan(140 * 1024);
 });

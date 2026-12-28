@@ -21,7 +21,7 @@ import type { RootState } from "@/redux/store";
 // Components
 import {
   EmptyState,
-  ProductCard2,
+  ProductCard,
   ProductImage,
   ProductSkeletons,
 } from "@/components/shared";
@@ -109,13 +109,13 @@ export const CartPage = () => {
     .slice(0, 4);
 
   return (
-    <div className="bg-gray-50 min-h-screen py-12">
+    <div className="min-h-screen py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {cartItems.length > 0 ? (
           <>
             <h1 className="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-3">
               Səbətim{" "}
-              <span className="text-gray-500 text-lg font-normal">
+              <span className="text-gray-600 text-lg font-normal">
                 ({cartItems.length})
               </span>
             </h1>
@@ -205,7 +205,7 @@ export const CartPage = () => {
               </div>
 
               <div className="lg:col-span-1">
-                <div className="bg-white p-6 rounded-3xl shadow-lg sticky top-32">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-32">
                   <h2 className="text-xl font-bold text-slate-900 mb-6">
                     Sifariş xülasəsi
                   </h2>
@@ -227,7 +227,7 @@ export const CartPage = () => {
                     <button
                       onClick={handleCheckout}
                       disabled={isLoading || isOverLimit}
-                      className="w-full bg-primary text-white py-3 rounded-2xl font-bold mt-4 enabled:hover:bg-primary-dark transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="btn-primary w-full mt-4"
                     >
                       Sifarişi Tamamla
                     </button>
@@ -243,7 +243,7 @@ export const CartPage = () => {
           >
             <Link
               to="/products"
-              className="inline-block bg-primary text-white px-8 py-3 rounded-xl hover:bg-primary-dark transition-colors"
+              className="btn-primary"
             >
               Alış-verişə başla
             </Link>
@@ -257,7 +257,7 @@ export const CartPage = () => {
             </h2>
             <Link
               to="/products"
-              className="text-primary font-semibold hover:underline"
+              className="text-primary-dark font-semibold hover:underline"
             >
               Hamısına bax
             </Link>
@@ -265,7 +265,7 @@ export const CartPage = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
-              <ProductCard2 key={product._id} product={product} />
+              <ProductCard key={product._id} product={product} />
             ))}
           </div>
         </div>

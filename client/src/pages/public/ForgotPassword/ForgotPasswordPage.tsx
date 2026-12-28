@@ -55,7 +55,7 @@ export const ForgotPassword = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white p-10 rounded-[40px] border border-gray-100 shadow-2xl shadow-blue-50">
+      <div className="max-w-md w-full bg-white p-10 rounded-2xl border border-gray-200 shadow-sm">
         <Link
           to="/auth"
           className="inline-flex items-center text-sm font-bold text-gray-500 hover:text-primary mb-8 transition-colors"
@@ -95,7 +95,7 @@ export const ForgotPassword = () => {
                     {...getFieldProps("forgot-email")}
                     type="email"
                     autoComplete="email"
-                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                     placeholder="example@mail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -112,7 +112,7 @@ export const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center py-3 px-6 rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-primary transition-all shadow-lg disabled:opacity-70"
+                className="btn-primary w-full"
               >
                 {loading ? <Loader2 className="animate-spin" /> : "Link göndər"}
               </button>

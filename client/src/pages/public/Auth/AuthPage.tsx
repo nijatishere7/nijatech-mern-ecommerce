@@ -134,7 +134,7 @@ export const AuthPage = () => {
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-[40px] border border-gray-200 shadow-2xl shadow-blue-50 transition-all duration-500">
+      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex bg-gray-100 p-1.5 rounded-2xl mb-8">
           <button
             onClick={() => switchForm(true)}
@@ -184,7 +184,7 @@ export const AuthPage = () => {
                   {...getFieldProps("auth-name")}
                   type="text"
                   autoComplete="name"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="Nicat Allahverdiyev"
                   value={formData.name}
                   onChange={(e) =>
@@ -214,7 +214,7 @@ export const AuthPage = () => {
                 {...getFieldProps("auth-email")}
                 type="email"
                 autoComplete="email"
-                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(e) =>
@@ -253,7 +253,7 @@ export const AuthPage = () => {
                 {...getFieldProps("auth-password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete={isLogin ? "current-password" : "new-password"}
-                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) =>
@@ -292,7 +292,7 @@ export const AuthPage = () => {
                   {...getFieldProps("auth-confirm")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={(e) =>
@@ -315,7 +315,7 @@ export const AuthPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center py-3 px-6 border border-transparent rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-primary transition-all shadow-xl shadow-slate-100 active:scale-[0.98] disabled:opacity-70 group"
+            className="btn-primary w-full group"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />
@@ -324,7 +324,7 @@ export const AuthPage = () => {
                 {isLogin ? "Daxil Ol" : "Qeydiyyatı Tamamla"}
                 <ArrowRight
                   size={18}
-                  className="ml-2 group-hover:translate-x-1 transition-transform"
+                  className="group-hover:translate-x-1 transition-transform"
                 />
               </>
             )}

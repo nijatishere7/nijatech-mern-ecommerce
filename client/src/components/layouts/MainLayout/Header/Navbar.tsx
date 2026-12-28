@@ -294,7 +294,7 @@ export const Navbar = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl hover:bg-blue-50 hover:text-primary transition-all font-semibold"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-blue-50 hover:text-primary transition-all font-semibold"
                 >
                   {link.name}
                   <ArrowRight
@@ -305,7 +305,7 @@ export const Navbar = () => {
               ))}
               <Link
                 to="/products?discount=true"
-                className="flex items-center justify-between p-4 bg-red-50 text-red-600 rounded-2xl font-bold"
+                className="flex items-center justify-between p-4 bg-red-50 text-red-600 rounded-xl font-bold"
               >
                 Endirimlər
                 <span className="flex h-2 w-2 rounded-full bg-red-600 animate-pulse"></span>

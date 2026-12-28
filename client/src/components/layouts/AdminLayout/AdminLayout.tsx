@@ -18,7 +18,7 @@ export const AdminLayout = () => {
   const { key, pathname, search } = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-gray-100 relative">
+    <div className="flex min-h-screen relative">
       <Toasts position="top-right" top={72} />
 
       {isSidebarOpen && (

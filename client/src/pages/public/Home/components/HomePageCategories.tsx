@@ -38,42 +38,15 @@ export const HomePageCategories = () => {
   const [swiper, setSwiper] = useState<SwiperClass | null>(null);
 
   const categories = [
-    {
-      name: "Laptops",
-      gradientClass: "from-blue-500 to-blue-600",
-    },
-    {
-      name: "Monitors",
-      gradientClass: "from-orange-500 to-orange-600",
-    },
-    {
-      name: "Keyboards",
-      gradientClass: "from-green-500 to-green-600",
-    },
-    {
-      name: "Mouses",
-      gradientClass: "from-purple-500 to-purple-600",
-    },
-    {
-      name: "Headphones",
-      gradientClass: "from-red-500 to-red-600",
-    },
-    {
-      name: "RAM",
-      gradientClass: "from-teal-500 to-teal-600",
-    },
-    {
-      name: "Graphics Cards",
-      gradientClass: "from-pink-500 to-pink-600",
-    },
-    {
-      name: "SSD",
-      gradientClass: "from-yellow-500 to-yellow-600",
-    },
-    {
-      name: "Processors",
-      gradientClass: "from-cyan-500 to-cyan-600",
-    },
+    "Laptops",
+    "Monitors",
+    "Keyboards",
+    "Mouses",
+    "Headphones",
+    "RAM",
+    "Graphics Cards",
+    "SSD",
+    "Processors",
   ];
 
   if (error)
@@ -86,7 +59,7 @@ export const HomePageCategories = () => {
 
   return (
     <>
-      <div className="bg-linear-to-b from-white to-gray-50 py-16">
+      <div className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-10">
             <div>
@@ -100,7 +73,7 @@ export const HomePageCategories = () => {
                 onClick={() => swiper?.slidePrev()}
                 aria-label="Əvvəlki kateqoriyalar"
                 className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
-                hover:border-primary transition-all shadow-md duration-300"
+                hover:border-primary transition-colors"
               >
                 <ChevronLeft />
               </button>
@@ -108,7 +81,7 @@ export const HomePageCategories = () => {
                 onClick={() => swiper?.slideNext()}
                 aria-label="Növbəti kateqoriyalar"
                 className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
-                hover:border-primary transition-all shadow-md duration-300"
+                hover:border-primary transition-colors"
               >
                 <ChevronRight />
               </button>
@@ -127,43 +100,30 @@ export const HomePageCategories = () => {
               1280: { slidesPerView: 5 },
             }}
           >
-            {categories.map((cat) => (
-              <SwiperSlide key={cat.name} className="py-4">
+            {categories.map((name) => (
+              <SwiperSlide key={name}>
                 <Link
-                  to={`/products?category=${cat.name}`}
-                  className="group relative bg-white rounded-3xl overflow-hidden cursor-pointer transform hover:-translate-y-3 transition-all duration-300"
+                  to={`/products?category=${name}`}
+                  className="group flex flex-col items-center p-6 text-center bg-white rounded-2xl border border-gray-200 hover:border-primary transition-colors"
                 >
-                  <div
-                    className={`absolute inset-0 bg-linear-to-br ${cat.gradientClass} opacity-10 group-hover:opacity-15 transition-opacity duration-300 rounded-3xl overflow-hidden`}
-                  ></div>
-
-                  <div className="relative flex flex-col items-center text-center overflow-hidden p-7  rounded-3xl shadow-lg">
-                    <div className="mb-6 relative rounded-3xl">
-                      <span className="relative text-6xl group-hover:scale-115 transition-transform duration-300 inline-block rounded-3xl overflow-hidden">
-                        {isLoading ? (
-                          <span className="block w-32 h-24 rounded-3xl bg-gray-100 animate-pulse" />
-                        ) : (
-                          <img
-                            src={getCategoryImage(cat.name)}
-                            alt={CATEGORY_LABELS[cat.name]}
-                            loading="lazy"
-                            className="w-32 h-24 object-contain"
-                          />
-                        )}
-                      </span>
-                    </div>
-                    <h3
-                      className="text-base font-bold text-gray-900 mb-2 group-hover:text-transparent group-hover:bg-clip-text 
-                      group-hover:bg-linear-to-r group-hover:from-blue-600 group-hover:to-purple-600 transition-all"
-                    >
-                      {CATEGORY_LABELS[cat.name]}
-                    </h3>
-                    <p className="text-sm text-gray-500 font-medium">
-                      {categoryCounts
-                        ? `${categoryCounts[cat.name] || 0} məhsul`
-                        : "\u00a0"}
-                    </p>
-                  </div>
+                  {isLoading ? (
+                    <span className="mb-6 block w-32 h-24 rounded-xl bg-gray-100 animate-pulse" />
+                  ) : (
+                    <img
+                      src={getCategoryImage(name)}
+                      alt=""
+                      loading="lazy"
+                      className="mb-6 w-32 h-24 object-contain group-hover:scale-105 transition-transform duration-300"
+                    />
+                  )}
+                  <h3 className="text-base font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">
+                    {CATEGORY_LABELS[name]}
+                  </h3>
+                  <p className="text-sm text-gray-500 font-medium">
+                    {categoryCounts
+                      ? `${categoryCounts[name] || 0} məhsul`
+                      : "\u00a0"}
+                  </p>
                 </Link>
               </SwiperSlide>
             ))}

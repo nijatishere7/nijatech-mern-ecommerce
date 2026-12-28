@@ -34,18 +34,12 @@ export const HomePageHero = () => {
 
   const { data: products, isLoading, error } = useGetProductsQuery();
 
-  const slideStyles = [
-    "bg-linear-to-r from-red-600 via-red-700 to-red-900",
-    "bg-linear-to-r from-purple-600 via-purple-700 to-purple-900",
-    "bg-linear-to-r from-blue-600 via-blue-700 to-blue-900",
-  ];
-
   const heroProducts = products?.slice(2, 5) || [];
 
   if (isLoading)
     return (
       // As high as the slider, so the page below doesn't jump.
-      <div className="h-250 lg:h-179 xl:h-156.5 max-lg:pt-40 lg:content-center bg-gray-100">
+      <div className="h-232 sm:h-250 lg:h-156.5 max-lg:pt-40 lg:content-center bg-gray-100">
         <Loading />
       </div>
     );
@@ -64,15 +58,15 @@ export const HomePageHero = () => {
         {heroProducts.map((product, index) => (
           <SwiperSlide key={product._id}>
             <div
-              className={`relative ${slideStyles[index]} transition-all duration-700 min-h-125 flex items-center`}
+              className="relative bg-slate-900 min-h-125 flex items-center"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 w-full">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                   <div className="min-w-0 text-white space-y-6">
-                    <div className="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold">
+                    <div className="inline-block bg-white/10 px-4 py-2 rounded-full text-sm font-semibold">
                       🔥 Yeni Təklif
                     </div>
-                    <h1 className="text-4xl sm:text-5xl lg:text-7xl wrap-break-word font-bold leading-tight drop-shadow-lg">
+                    <h1 className="text-4xl sm:text-5xl lg:text-7xl wrap-break-word font-bold leading-tight">
                       {product.title}
                     </h1>
                     <p className="text-xl text-white/80 max-w-lg line-clamp-2">
@@ -80,11 +74,11 @@ export const HomePageHero = () => {
                     </p>
 
                     <div className="flex items-center space-x-4">
-                      <span className="text-5xl font-bold text-green-400">
+                      <span className="text-4xl sm:text-5xl font-bold text-white">
                         {formatPrice(product.discountedPrice || product.price)} AZN
                       </span>
                       {product.discountedPrice && (
-                        <span className="text-2xl text-white/80 line-through decoration-red-500">
+                        <span className="text-2xl text-slate-400 line-through">
                           {formatPrice(product.price)} AZN
                         </span>
                       )}
@@ -93,13 +87,13 @@ export const HomePageHero = () => {
                     <div className="flex space-x-4 pt-4">
                       <Link
                         to={`/product/${product._id}`}
-                        className="bg-white text-gray-900 px-6 sm:px-10 py-4 rounded-xl font-bold text-lg hover:shadow-white/20 hover:shadow-2xl transition-all active:scale-95"
+                        className="btn-primary sm:px-10 py-4 text-lg"
                       >
                         İndi Al
                       </Link>
                       <Link
                         to={`/product/${product._id}`}
-                        className="bg-white/10 backdrop-blur-sm text-white border border-white/30 px-6 sm:px-10 py-4 rounded-xl font-bold text-lg hover:bg-white/20 transition-all"
+                        className="inline-flex items-center text-white border border-white/30 px-6 sm:px-10 py-4 rounded-xl font-semibold text-lg hover:bg-white/10 transition-colors"
                       >
                         Ətraflı
                       </Link>
@@ -109,14 +103,13 @@ export const HomePageHero = () => {
                   <Link to={`/product/${product._id}`} className="min-w-0">
                     <div className="flex justify-center">
                       <div className="relative">
-                        <div className="absolute inset-0 bg-white/10 blur-[100px] rounded-full"></div>
                         <ProductImage
                           src={product.images[0]}
                           alt={product.title}
                           iconSize={96}
                           loading={index === 0 ? "eager" : "lazy"}
                           fetchPriority={index === 0 ? "high" : "auto"}
-                          className="relative z-10 w-112.5 max-w-full aspect-square object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transform hover:rotate-3 transition-transform duration-500"
+                          className="relative z-10 w-112.5 max-w-full aspect-square object-contain"
                         />
                       </div>
                     </div>

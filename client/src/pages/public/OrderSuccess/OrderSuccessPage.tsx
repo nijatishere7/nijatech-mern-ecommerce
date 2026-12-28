@@ -61,9 +61,9 @@ export const OrderSuccessPage = () => {
   }, [realOrderId, navigate]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen flex items-center justify-center py-12 px-4">
       <div className="max-w-2xl w-full">
-        <div className="bg-white rounded-[40px] shadow-2xl shadow-blue-100 overflow-hidden border border-gray-100 relative">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200 relative">
           <div className="h-3 bg-primary w-full"></div>
 
           <div className="p-8 md:p-12 text-center">
@@ -76,7 +76,7 @@ export const OrderSuccessPage = () => {
               </div>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Sifarişiniz Tamamlandı!
             </h1>
             <p className="text-gray-500 text-lg mb-8 max-w-md mx-auto">
@@ -84,7 +84,7 @@ export const OrderSuccessPage = () => {
               olunur.
             </p>
 
-            <div className="bg-slate-50 rounded-3xl p-6 mb-10 grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-100">
+            <div className="bg-slate-50 rounded-2xl p-6 mb-10 grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-100">
               <div className="text-left space-y-1">
                 <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Sifariş Nömrəsi
@@ -106,14 +106,14 @@ export const OrderSuccessPage = () => {
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 onClick={() => navigate("/profile?tab=orders")}
-                className="flex-1 bg-white border-2 border-slate-200 text-slate-700 py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-all group"
+                className="btn-secondary flex-1"
               >
                 <ClipboardList size={20} className="text-primary" />
                 <span>Sifarişlərim</span>
               </button>
               <Link
                 to="/products"
-                className="flex-1 bg-slate-900 text-white py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 group"
+                className="btn-primary flex-1 group"
               >
                 <ShoppingBag size={20} />
                 <span>Alış-verişə davam</span>

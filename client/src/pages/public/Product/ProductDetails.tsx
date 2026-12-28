@@ -112,7 +112,7 @@ export const ProductDetails = () => {
 
   if (isLoading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="min-h-screen flex items-center justify-center">
         <Loading text="Məhsul yüklənir..." />
       </div>
     );
@@ -127,7 +127,7 @@ export const ProductDetails = () => {
         >
           <Link
             to="/products"
-            className="inline-block bg-primary text-white px-8 py-3 rounded-xl hover:bg-primary-dark transition-colors"
+            className="btn-primary"
           >
             Məhsullara bax
           </Link>
@@ -152,19 +152,19 @@ export const ProductDetails = () => {
     <button
       onClick={() => addToCart(product, { quantity })}
       disabled={maxQuantity === 0}
-      className="flex-1 h-12 bg-primary text-white rounded-3xl font-bold text-lg flex items-center justify-center gap-3 enabled:hover:bg-primary-dark enabled:hover:-translate-y-1 transition-all shadow-2xl shadow-blue-200 disabled:bg-gray-200 disabled:text-gray-600 disabled:shadow-none disabled:cursor-not-allowed"
+      className="btn-primary flex-1 h-12 px-3 py-0 leading-tight sm:text-lg disabled:bg-gray-200 disabled:text-gray-600 disabled:opacity-100"
     >
-      <ShoppingCart size={24} />
+      <ShoppingCart size={20} />
       {maxQuantity === 0 ? "Stokda yoxdur" : "Səbətə əlavə et"}
     </button>
   );
 
   return (
-    <div className="bg-white min-h-screen lg:pb-20">
+    <div className="min-h-screen lg:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors py-2.5 mb-5 group font-semibold"
+          className="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors py-2.5 mb-5 group font-semibold"
         >
           <ChevronLeft
             size={20}
@@ -173,9 +173,9 @@ export const ProductDetails = () => {
           Geri
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 xl:col-span-7 space-y-6">
-            <div className="min-h-64 bg-[#F9FAFB] rounded-[40px] overflow-hidden border border-gray-100 flex items-center justify-center p-8 md:p-16 relative">
+            <div className="min-h-64 bg-white rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center p-8 md:p-16 relative">
               <ProductImage
                 src={product?.images[activeImage]}
                 alt={product?.title}
@@ -183,7 +183,7 @@ export const ProductDetails = () => {
                 className="max-w-full max-h-full object-contain hover:scale-110 transition-transform duration-500"
               />
               {(product.discountPercentage ?? 0) > 0 && (
-                <div className="absolute top-8 left-8 bg-green-700 text-white font-bold px-3 py-1 text-sm rounded-2xl shadow-xl shadow-red-100">
+                <div className="absolute top-8 left-8 bg-green-700 text-white font-bold px-3 py-1 text-sm rounded-full">
                   -{product.discountPercentage}%
                 </div>
               )}
@@ -196,9 +196,9 @@ export const ProductDetails = () => {
                   onClick={() => setActiveImage(index)}
                   aria-label={`Şəkil ${index + 1}`}
                   aria-current={activeImage === index}
-                  className={`w-24 h-24 shrink-0 rounded-2xl border-2 transition-all p-2 bg-gray-50 ${
+                  className={`w-24 h-24 shrink-0 rounded-xl border-2 transition-all p-2 bg-white ${
                     activeImage === index
-                      ? "border-primary shadow-lg shadow-blue-50"
+                      ? "border-primary"
                       : "border-transparent opacity-50 hover:opacity-100"
                   }`}
                 >
@@ -212,25 +212,25 @@ export const ProductDetails = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-start">
+          <div className="lg:col-span-6 xl:col-span-5 p-5 sm:p-8 bg-white rounded-2xl border border-gray-200">
             <div className="mb-6">
-              <span className="inline-block bg-blue-50 text-primary px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest mb-4">
+              <span className="inline-block bg-blue-50 text-primary px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-widest mb-4">
                 {product?.brand}
               </span>
-              <h1 className="text-2xl md:text-4xl font-black text-slate-900 leading-[1.1] mb-4">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-900 leading-[1.1] mb-4">
                 {product?.title}
               </h1>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1 bg-yellow-50 px-3 py-1 rounded-lg">
                   <Star size={18} className="text-yellow-400 fill-yellow-400" />
-                  <span className="text-slate-900 font-black">
+                  <span className="text-slate-900 font-bold">
                     {product?.rating}
                   </span>
                 </div>
               </div>
             </div>
 
-            <p className="text-gray-500 text-lg leading-relaxed mb-8 border-l-4 border-primary pl-6 bg-blue-50/30 py-4 rounded-r-2xl">
+            <p className="text-gray-500 text-lg leading-relaxed mb-8 border-l-4 border-primary pl-6">
               {product?.description}
             </p>
 
@@ -289,7 +289,7 @@ export const ProductDetails = () => {
                   onClick={handleWishlist}
                   aria-label="İstək siyahısına əlavə et"
                   aria-pressed={Boolean(isWishlisted)}
-                  className={`flex-1 h-12 bg-white border-2 border-gray-100 rounded-3xl font-bold flex items-center justify-center hover:bg-red-50 hover:border-red-100 hover:text-red-500 transition-all ${
+                  className={`flex-1 h-12 bg-white border border-gray-300 rounded-xl flex items-center justify-center hover:bg-red-50 hover:border-red-100 hover:text-red-500 transition-all ${
                     isWishlisted ? "text-red-500" : "text-slate-900"
                   }`}
                 >
@@ -305,7 +305,7 @@ export const ProductDetails = () => {
                   <div className="w-12 h-12 bg-green-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
                     <Truck size={22} />
                   </div>
-                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                  <span className="text-xs text-center font-semibold text-gray-600">
                     Sürətli Karqo
                   </span>
                 </div>
@@ -313,7 +313,7 @@ export const ProductDetails = () => {
                   <div className="w-12 h-12 bg-blue-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
                     <ShieldCheck size={22} />
                   </div>
-                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                  <span className="text-xs text-center font-semibold text-gray-600">
                     Orijinal Məhsul
                   </span>
                 </div>
@@ -321,7 +321,7 @@ export const ProductDetails = () => {
                   <div className="w-12 h-12 bg-purple-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
                     <RefreshCcw size={22} />
                   </div>
-                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                  <span className="text-xs text-center font-semibold text-gray-600">
                     14 Gün İadə
                   </span>
                 </div>
@@ -330,7 +330,7 @@ export const ProductDetails = () => {
           </div>
         </div>
 
-        <div className="mt-20 border-t border-gray-200 pt-12">
+        <div className="mt-6 p-5 sm:p-8 bg-white rounded-2xl border border-gray-200">
           <div className="flex items-center gap-3 mb-8">
             <div className="w-1.5 h-8 bg-primary rounded-full"></div>
             <h2 className="text-2xl font-bold text-slate-900 uppercase tracking-tight">
@@ -368,7 +368,7 @@ export const ProductDetails = () => {
         aria-label="Səbətə əlavə etmək"
         className="lg:hidden sticky bottom-0 z-50 mt-12 px-4 py-3 flex items-center gap-4 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
       >
-        <p className="text-xl font-bold text-slate-900 whitespace-nowrap">
+        <p className="text-lg sm:text-xl font-bold text-slate-900 whitespace-nowrap">
           {formatPrice(product.discountedPrice || product.price)} AZN
         </p>
         {cartButton}

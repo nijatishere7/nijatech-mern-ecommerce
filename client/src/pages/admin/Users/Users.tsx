@@ -209,7 +209,7 @@ export const UsersPage = () => {
                   </td>
                   <td data-label="Rol" className="px-6 py-4 text-center">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wide ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
                         user.role === "admin"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                           : "bg-blue-50 text-primary border border-blue-100"

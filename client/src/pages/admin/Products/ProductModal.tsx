@@ -367,7 +367,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
             <button
               disabled={isSaving}
               type="submit"
-              className="flex items-center gap-2 px-5 sm:px-10 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
+              className="btn-primary text-sm"
             >
               {isSaving ? (
                 "Yadda saxlanılır..."

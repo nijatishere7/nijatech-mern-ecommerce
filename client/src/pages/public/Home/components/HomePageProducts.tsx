@@ -39,7 +39,7 @@ export const HomePageProducts = () => {
   ];
 
   return (
-    <div className="py-16 bg-gray-50">
+    <div className="py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex justify-center sm:justify-start">
           <div className="inline-flex bg-gray-200/50 p-1 rounded-2xl">
@@ -80,7 +80,7 @@ export const HomePageProducts = () => {
         <div className="mt-12 text-center">
           <Link
             to="/products"
-            className="inline-block px-8 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-600 hover:border-primary hover:text-primary transition-all duration-300"
+            className="btn-secondary"
           >
             Bütün məhsullara bax
           </Link>

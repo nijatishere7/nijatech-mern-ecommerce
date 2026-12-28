@@ -43,7 +43,7 @@ export const ProductsPageFilters = ({
       className={`${onClose ? "" : "hidden lg:block w-64 shrink-0"}`}
     >
       <div
-        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl shadow-lg sticky top-32"}`}
+        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl shadow-sm sticky top-32"}`}
       >
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-gray-900 flex items-center">
@@ -92,7 +92,7 @@ export const ProductsPageFilters = ({
                           type="checkbox"
                           checked={selectedBrands.includes(brand.toLowerCase())}
                           onChange={() => handleBrandChange(brand)}
-                          className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                          className="w-4 h-4 text-primary border-gray-300 rounded-lg focus:ring-primary"
                         />
                         <span className="ml-2 text-sm text-gray-700 group-hover:text-primary transition">
                           {brand}

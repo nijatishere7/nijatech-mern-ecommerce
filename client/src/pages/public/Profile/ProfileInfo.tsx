@@ -90,7 +90,7 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-gray-100 relative">
+    <div className="bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-gray-100 relative">
       <button
         onClick={() => setIsModalOpen(true)}
         aria-label="Redaktə et"

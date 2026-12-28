@@ -51,9 +51,9 @@ const open = async (Page: ComponentType, path = "/", route = "/") => {
   );
 };
 
-const openCard = async (name: "ProductCard" | "ProductCard2") => {
-  const { [name]: Card } = await import("@/components/shared");
-  await open(() => <Card product={laptop} />);
+const openCard = async () => {
+  const { ProductCard } = await import("@/components/shared");
+  await open(() => <ProductCard product={laptop} />);
 };
 const openWishlist = async () => {
   localStorage.setItem("wishlist", JSON.stringify([laptop]));
@@ -72,8 +72,7 @@ const openProduct = async () => {
 };
 
 const places: [string, () => Promise<void>][] = [
-  ["the home card", () => openCard("ProductCard")],
-  ["the catalog card", () => openCard("ProductCard2")],
+  ["the card", openCard],
   ["the wishlist", openWishlist],
   ["the cart", openCart],
 ];

@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }> {
         {/* A normal link reloads the site, which clears the error. */}
         <a
           href="/"
-          className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary-dark transition-all"
+          className="btn-primary"
         >
           Ana səhifəyə qayıt
         </a>

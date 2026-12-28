@@ -8,7 +8,7 @@ import { PackageSearch, SlidersHorizontal } from "lucide-react";
 import {
   EmptyState,
   Pagination,
-  ProductCard2,
+  ProductCard,
   ProductSkeletons,
 } from "@/components/shared";
 
@@ -42,7 +42,7 @@ export const ProductsPageProducts = ({
 }: ProductsPageProductsProps) => {
   return (
     <div className="flex-1 min-w-0">
-      <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl shadow-sm p-4 mb-6 flex items-center justify-between gap-4">
         <button
           onClick={openMobileFilters}
           className="lg:hidden min-h-11 flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
@@ -68,7 +68,7 @@ export const ProductsPageProducts = ({
       </div>
       {children}
       {products?.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-lg">
+        <div className="bg-white rounded-2xl shadow-sm">
           <EmptyState
             icon={<PackageSearch size={56} />}
             title="Heç bir məhsul tapılmadı"
@@ -76,7 +76,7 @@ export const ProductsPageProducts = ({
           >
             <button
               onClick={onClear}
-              className="px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+              className="btn-primary"
             >
               Filtrləri təmizlə
             </button>
@@ -88,7 +88,7 @@ export const ProductsPageProducts = ({
         >
           {products ? (
             products.map((product) => (
-              <ProductCard2 key={product._id} product={product} />
+              <ProductCard key={product._id} product={product} />
             ))
           ) : (
             <ProductSkeletons count={6} />
