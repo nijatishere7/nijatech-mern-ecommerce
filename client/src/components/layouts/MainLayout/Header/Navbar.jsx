@@ -1,5 +1,5 @@
 // Hooks
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDialog } from "@/hooks/useDialog";
 
 // Redux
@@ -18,6 +18,9 @@ import {
 
 // React Router
 import { Link, useNavigate, useLocation } from "react-router";
+
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
 
 // Components
 import { Header } from "./Header";
@@ -41,17 +44,24 @@ export const Navbar = () => {
 
   const menu = useDialog(isMenuOpen, () => setIsMenuOpen(false));
 
-  useEffect(() => {
+  // The menu closes when another page opens, also with the back button.
+  const address = pathname + currentSearch;
+  const [lastAddress, setLastAddress] = useState(address);
+  if (address !== lastAddress) {
+    setLastAddress(address);
     setIsMenuOpen(false);
-  }, [pathname, currentSearch]);
+  }
 
   const navLinks = [
-    { name: "Noutbuklar", path: "/products?category=Laptops" },
-    { name: "Monitorlar", path: "/products?category=Monitors" },
-    { name: "Klaviaturalar", path: "/products?category=Keyboards" },
-    { name: "Siçanlar", path: "/products?category=Mouses" },
-    { name: "Qulaqlıqlar", path: "/products?category=Headphones" },
-  ];
+    "Laptops",
+    "Monitors",
+    "Keyboards",
+    "Mouses",
+    "Headphones",
+  ].map((category) => ({
+    name: CATEGORY_LABELS[category],
+    path: `/products?category=${category}`,
+  }));
 
   const handleSearch = (e) => {
     if ((e.key === "Enter" || e.type === "click") && searchValue.trim()) {

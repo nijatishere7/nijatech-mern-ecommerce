@@ -15,7 +15,7 @@ export default defineConfig({
   server: { proxy: { "/api": new URL(VITE_API_URL).origin } },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 });

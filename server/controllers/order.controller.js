@@ -200,14 +200,6 @@ export const deleteOrder = async (req, res) => {
   }
 };
 
-export const getAllOrders = async (req, res) => {
-  const orders = await Order.find({})
-    .populate("user", "id name email phone")
-    .sort({ createdAt: -1 })
-    .lean();
-  res.json(orders);
-};
-
 export const searchOrders = async (req, res) => {
   const { page, search, status, days } = orderListSchema.parse(req.query);
 
@@ -258,17 +250,4 @@ export const updateOrderStatus = async (req, res) => {
   } else {
     res.status(404).json({ message: "Sifariş tapılmadı" });
   }
-};
-
-export const getOrderStats = async (req, res) => {
-  const totalOrders = await Order.countDocuments();
-  const totalSales = await Order.aggregate([
-    { $match: { isPaid: true } },
-    { $group: { _id: null, total: { $sum: "$totalPrice" } } },
-  ]);
-
-  res.json({
-    totalOrders,
-    totalSales: totalSales.length > 0 ? totalSales[0].total : 0,
-  });
 };

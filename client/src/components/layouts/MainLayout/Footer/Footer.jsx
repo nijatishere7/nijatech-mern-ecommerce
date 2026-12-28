@@ -11,6 +11,9 @@ import {
 // React Router
 import { useNavigate } from "react-router";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 export const Footer = () => {
   const navigate = useNavigate();
 
@@ -19,12 +22,12 @@ export const Footer = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const shopLinks = [
-    { name: "Noutbuklar", path: "/products?category=Laptops" },
-    { name: "Monitorlar", path: "/products?category=Monitors" },
-    { name: "Klaviaturalar", path: "/products?category=Keyboards" },
-    { name: "Siçanlar", path: "/products?category=Mouses" },
-  ];
+  const shopLinks = ["Laptops", "Monitors", "Keyboards", "Mouses"].map(
+    (category) => ({
+      name: CATEGORY_LABELS[category],
+      path: `/products?category=${category}`,
+    }),
+  );
 
   return (
     <footer className="bg-[#0f172a] text-gray-300 border-t border-white/5">

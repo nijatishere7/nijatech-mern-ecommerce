@@ -1,6 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
@@ -31,23 +31,14 @@ export const SettingsPage = () => {
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
   const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
+    name: user?.name || "",
+    phone: user?.phone || "",
   });
 
-  const [avatar, setAvatar] = useState(null);
+  // A chosen picture that is not saved yet: { file, url }
+  const [newAvatar, setNewAvatar] = useState(null);
 
-  const [preview, setPreview] = useState(null);
-
-  useEffect(() => {
-    if (user) {
-      setFormData({
-        name: user.name || "",
-        phone: user.phone || "",
-      });
-      setPreview(user.avatar || null);
-    }
-  }, [user]);
+  const preview = newAvatar?.url ?? user?.avatar;
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -59,8 +50,7 @@ export const SettingsPage = () => {
       if (file.size > 2 * 1024 * 1024) {
         return toast.error("Şəkil ölçüsü 2MB-dan çox olmamalıdır!");
       }
-      setAvatar(file);
-      setPreview(URL.createObjectURL(file));
+      setNewAvatar({ file, url: URL.createObjectURL(file) });
     }
   };
 
@@ -72,13 +62,14 @@ export const SettingsPage = () => {
     const data = new FormData();
     data.append("name", formData.name);
     data.append("phone", formData.phone);
-    if (avatar) data.append("avatar", avatar);
+    if (newAvatar) data.append("avatar", newAvatar.file);
 
     try {
       const response = await updateProfile(data).unwrap();
 
       dispatch(setUser(response));
-      setAvatar(null);
+      setFormData({ name: response.name, phone: response.phone || "" });
+      setNewAvatar(null);
 
       toast.success("Profil uğurla yeniləndi!");
     } catch (err) {
@@ -87,7 +78,7 @@ export const SettingsPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-10">
+    <div className="space-y-6 pb-10">
       <div className="flex flex-col gap-1">
         <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-wide">
           Hesab Ayarları

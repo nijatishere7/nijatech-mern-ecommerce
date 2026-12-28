@@ -16,7 +16,7 @@ This project was designed and developed end-to-end, including the frontend archi
 - Tailwind CSS v4
 - Redux Toolkit + RTK Query
 - React Router 7
-- Recharts, Swiper
+- Swiper
 
 ### Backend
 - Node.js

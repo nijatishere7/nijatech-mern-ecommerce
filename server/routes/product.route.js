@@ -24,8 +24,6 @@ router.get("/search", searchProducts);
 
 router.route("/").get(getProducts).post(protect, isAdmin, createProduct);
 
-router.get("/", getProducts);
-
 router
   .route("/:id")
   .get(getProductById)

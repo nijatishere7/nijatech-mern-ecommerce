@@ -293,3 +293,15 @@ describe("admin order window", () => {
     expect(screen.getByText("Murad Aliyev")).toBeTruthy();
   });
 });
+
+it("the checkout fills in the shopper's name and phone, and lets them be cleared", async () => {
+  signIn();
+  fillCart("cart_u1");
+  await openCheckout();
+  const [name, phone] = ["checkout-name", "checkout-phone"].map((id) => document.getElementById(id));
+
+  expect([name.value, phone.value]).toEqual([user.name, user.phone]);
+
+  for (const input of [name, phone]) fireEvent.change(input, { target: { value: "" } });
+  expect([name.value, phone.value]).toEqual(["", ""]);
+});

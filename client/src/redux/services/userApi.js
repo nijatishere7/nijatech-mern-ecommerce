@@ -3,10 +3,6 @@ import { baseApi } from "./baseApi";
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query({
-      query: () => "/users",
-      providesTags: ["User"],
-    }),
     searchUsers: builder.query({
       query: (params) => ({ url: "/users/search", params }),
       providesTags: ["User"],
@@ -38,7 +34,6 @@ export const userApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetUsersQuery,
   useSearchUsersQuery,
   useDeleteUserMutation,
   useUpdateUserRoleMutation,

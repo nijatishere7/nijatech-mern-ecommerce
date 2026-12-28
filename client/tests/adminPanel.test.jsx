@@ -378,3 +378,45 @@ describe("controls that did nothing", () => {
     expect(document.querySelector("input[type=checkbox]")).toBeNull();
   });
 });
+
+describe("products page", () => {
+  const openProducts = async () => {
+    await open(() => import("@/pages/admin/Products/Products"), "ProductsPage");
+    return within((await screen.findByText("Laptop")).closest("tr"));
+  };
+
+  it("shows an icon in place of a picture that is missing", async () => {
+    const row = await openProducts();
+
+    fireEvent.error(row.getByAltText("Laptop"));
+
+    expect(row.queryByAltText("Laptop")).toBeNull();
+    expect(document.querySelector("tbody .lucide-image")).toBeTruthy();
+  });
+
+  it("opens an empty form for a new product, also after editing one", async () => {
+    const row = await openProducts();
+    const name = () => document.querySelector("[name=title]").value;
+
+    fireEvent.click(row.getByRole("button", { name: "Redaktə et" }));
+    expect(name()).toBe("Laptop");
+    fireEvent.click(screen.getByRole("button", { name: "Bağla" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yeni Məhsul" }));
+
+    expect(name()).toBe("");
+  });
+});
+
+it("the settings show the saved name and picture", async () => {
+  const saved = { ...admin, name: "Yeni ad", avatar: "/new.png" };
+  answers["/auth/profile"] = saved;
+  await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
+  const name = () => document.querySelector("[name=name]");
+  expect(name().value).toBe("Admin");
+
+  change(name(), " Yeni ad ");
+  fireEvent.click(screen.getByRole("button"));
+
+  await waitFor(() => expect(name().value).toBe("Yeni ad"));
+  expect(screen.getByAltText("Profile").getAttribute("src")).toBe("/new.png");
+});

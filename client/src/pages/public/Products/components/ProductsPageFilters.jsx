@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 // Icons
 import { X, Funnel, ChevronDown } from "lucide-react";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 // RTK Query
 import { useGetBrandsQuery } from "@/redux/services/productApi";
 
@@ -20,30 +23,6 @@ export const ProductsPageFilters = ({
   useEffect(() => {
     setOpenCategory(selectedCategory);
   }, [selectedCategory]);
-
-  const categories = [
-    "Laptops",
-    "Monitors",
-    "Graphics Cards",
-    "Processors",
-    "Keyboards",
-    "SSD",
-    "RAM",
-    "Mouses",
-    "Headphones",
-  ];
-
-  const translate = {
-    Laptops: "Noutbuklar",
-    Monitors: "Monitorlar",
-    "Graphics Cards": "Grafik Kartlar",
-    Processors: "Prosessorlar",
-    Keyboards: "Klaviaturalar",
-    SSD: "SSD",
-    RAM: "RAM",
-    Mouses: "Siçanlar",
-    Headphones: "Qulaqlıqlar",
-  };
 
   const handleBrandChange = (brand) => {
     const normalized = brand.toLowerCase();
@@ -83,7 +62,7 @@ export const ProductsPageFilters = ({
         </div>
 
         <div className="space-y-4">
-          {categories.map((category) => {
+          {Object.entries(CATEGORY_LABELS).map(([category, label]) => {
             const brands = brandsByCategory[category] ?? [];
             const isOpen = openCategory === category;
 
@@ -101,7 +80,7 @@ export const ProductsPageFilters = ({
                       : "text-gray-900"
                   } hover:text-primary`}
                 >
-                  {translate[category] || category}
+                  {label}
                   <ChevronDown
                     className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
                   />

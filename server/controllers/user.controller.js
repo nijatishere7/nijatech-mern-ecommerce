@@ -30,11 +30,6 @@ export const removeAccount = async (user) => {
   return true;
 };
 
-export const getUsers = async (req, res) => {
-  const users = await User.find({}).lean();
-  res.json(users);
-};
-
 export const searchUsers = async (req, res) => {
   const { page, search, role } = userListSchema.parse(req.query);
 

@@ -6,7 +6,6 @@ import {
   createOrder,
   getMyOrders,
   deleteOrder,
-  getAllOrders,
   searchOrders,
   updateOrderStatus,
 } from "../controllers/order.controller.js";
@@ -23,11 +22,7 @@ import {
 
 const router = express.Router();
 
-router
-  .route("/")
-  .post(protect, validate(createOrderSchema), createOrder)
-  .get(protect, isAdmin, getAllOrders);
-
+router.post("/", protect, validate(createOrderSchema), createOrder);
 router.get("/myorders", protect, getMyOrders);
 router.get("/search", protect, isAdmin, searchOrders);
 

@@ -66,10 +66,10 @@ describe("order lists", () => {
     await createOrder(user);
     await createOrder(await createUser());
 
-    const res = await api().get("/api/orders").set(sessionOf(await createAdmin()));
+    const res = await api().get("/api/orders/search").set(sessionOf(await createAdmin()));
 
-    expect(res.body).toHaveLength(2);
-    const order = res.body.find((o) => o.user._id === user.id);
+    expect(res.body.orders).toHaveLength(2);
+    const order = res.body.orders.find((o) => o.user._id === user.id);
     expect(order.user.email).toBe(user.email);
     expect(order.user).not.toHaveProperty("password");
   });

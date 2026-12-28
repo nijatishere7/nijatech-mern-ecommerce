@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 
 // Components
+import { StatCard } from "../StatCard";
 import { Loading, Pagination } from "@/components/shared";
 
 export const UsersPage = () => {
@@ -79,22 +80,10 @@ export const UsersPage = () => {
     }
   };
 
-  const StatCard = ({ title, value, icon, color }) => (
-    <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center gap-4">
-      <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
-      <div>
-        <p className="text-slate-500 text-[10px] font-bold uppercase">
-          {title}
-        </p>
-        <h3 className="text-xl font-bold text-slate-800">{value}</h3>
-      </div>
-    </div>
-  );
-
   if (isLoading) return <Loading />;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           title="Toplam İstifadəçi"

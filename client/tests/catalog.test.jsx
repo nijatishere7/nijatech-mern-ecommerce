@@ -99,6 +99,14 @@ describe("catalog filters", () => {
     expect(address().get("sort")).toBe("rating");
   });
 
+  it("uses one name for a category everywhere", async () => {
+    await open("/products?category=Graphics+Cards");
+
+    expect(title()).toBe("Qrafik Kartlar");
+    expect(sidebar().getByRole("button", { name: "Qrafik Kartlar" })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Grafik");
+  });
+
   it("adds and removes brands in the address", async () => {
     await open("/products?category=Laptops");
 

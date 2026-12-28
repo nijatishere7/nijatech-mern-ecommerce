@@ -77,9 +77,9 @@ describe("server failures", () => {
     ["get", "/api/products/category-counts", Product, "aggregate"],
     ["get", "/api/products/64b000000000000000000001", Product, "findById"],
     ["post", "/api/products", Product.prototype, "save"],
-    ["get", "/api/orders", Order, "find"],
+    ["get", "/api/orders/search", Order, "find"],
     ["get", "/api/orders/myorders", Order, "find"],
-    ["get", "/api/users", User, "find"],
+    ["get", "/api/users/search", User, "find"],
     ["post", "/api/auth/login", User, "findOne"],
     ["post", "/api/auth/forgot-password", User, "findOne"],
   ])("hides details and logs them: %s %s", async (method, url, model, fn) => {

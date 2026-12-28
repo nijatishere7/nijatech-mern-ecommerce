@@ -3,10 +3,6 @@ import { baseApi } from "./baseApi";
 
 export const orderApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getOrders: builder.query({
-      query: () => "/orders",
-      providesTags: ["Order"],
-    }),
     searchOrders: builder.query({
       query: (params) => ({ url: "/orders/search", params }),
       providesTags: ["Order"],
@@ -30,7 +26,6 @@ export const orderApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetOrdersQuery,
   useSearchOrdersQuery,
   useUpdateStatusMutation,
   useDeleteOrderMutation,

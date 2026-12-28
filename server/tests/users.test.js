@@ -15,9 +15,9 @@ describe("admin user management", () => {
   it("lists users without passwords or reset tokens", async () => {
     const user = await createUserWithPendingReset();
 
-    const res = await api().get("/api/users").set(sessionOf(await createAdmin()));
+    const res = await api().get("/api/users/search").set(sessionOf(await createAdmin()));
 
-    const listed = res.body.find((u) => u._id === user.id);
+    const listed = res.body.users.find((u) => u._id === user.id);
     expect(listed).toMatchObject({ name: user.name, email: user.email, role: "user" });
     for (const field of SECRETS) expect(listed).not.toHaveProperty(field);
   });

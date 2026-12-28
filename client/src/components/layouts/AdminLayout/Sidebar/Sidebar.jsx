@@ -16,6 +16,40 @@ import { NavLink } from "react-router";
 // Redux
 import { useGetCategoryCountsQuery } from "@/redux/services/productApi";
 
+const MAIN_LINKS = [
+  { to: "/admin", name: "Dashboard", icon: LayoutGrid },
+  { to: "/admin/users", name: "İstifadəçilər", icon: Users },
+  { to: "/admin/products", name: "Məhsullar", icon: ShoppingBag },
+  { to: "/admin/orders", name: "Sifarişlər", icon: ShoppingCart },
+];
+
+const SYSTEM_LINKS = [
+  { to: "/admin/settings", name: "Ayarlar", icon: Settings },
+  {
+    to: "/admin/help-center",
+    name: "Yardım Mərkəzi",
+    icon: MessageCircleQuestionMark,
+  },
+];
+
+const SidebarLink = ({ to, name, icon: Icon, onClose }) => (
+  <NavLink
+    to={to}
+    end
+    onClick={() => window.innerWidth < 1024 && onClose()} // Mobildə linkə basanda menyunu bağla
+    className={({ isActive }) =>
+      `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
+        isActive
+          ? "bg-primary/10 text-primary"
+          : "text-slate-500 hover:bg-gray-100"
+      }`
+    }
+  >
+    <Icon size={22} />
+    <span className="text-sm font-semibold tracking-wide">{name}</span>
+  </NavLink>
+);
+
 export const Sidebar = ({ isOpen, onClose }) => {
   const { data: categoryCounts = {} } = useGetCategoryCountsQuery();
 
@@ -64,115 +98,17 @@ export const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         <nav className="flex-1 px-4 py-4 flex flex-col gap-1 overflow-y-auto">
-          <NavLink
-            to="/admin"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()} // Mobildə linkə basanda menyunu bağla
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <LayoutGrid size={22} />
-            <span className="text-sm font-semibold tracking-wide">
-              Dashboard
-            </span>
-          </NavLink>
-
-          <NavLink
-            to="/admin/users"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <Users size={22} />
-            <span className="text-sm font-semibold tracking-wide">
-              İstifadəçilər
-            </span>
-          </NavLink>
-
-          <NavLink
-            to="/admin/products"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <ShoppingBag size={22} />
-            <span className="text-sm font-semibold tracking-wide">
-              Məhsullar
-            </span>
-          </NavLink>
-
-          <NavLink
-            to="/admin/orders"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <ShoppingCart size={22} />
-            <span className="text-sm font-medium tracking-wide">
-              Sifarişlər
-            </span>
-          </NavLink>
+          {MAIN_LINKS.map((link) => (
+            <SidebarLink key={link.to} {...link} onClose={onClose} />
+          ))}
 
           <div className="mt-8 mb-2 px-3 text-[10px] uppercase tracking-widest font-bold text-slate-500">
             System
           </div>
 
-          <NavLink
-            to="/admin/settings"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <Settings size={22} />
-            <span className="text-sm font-medium tracking-wide">Ayarlar</span>
-          </NavLink>
-
-          <NavLink
-            to="/admin/help-center"
-            end
-            onClick={() => window.innerWidth < 1024 && onClose()}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-slate-500 hover:bg-gray-100"
-              }`
-            }
-          >
-            <MessageCircleQuestionMark size={22} />
-            <span className="text-sm font-medium tracking-wide">
-              Yardım Mərkəzi
-            </span>
-          </NavLink>
+          {SYSTEM_LINKS.map((link) => (
+            <SidebarLink key={link.to} {...link} onClose={onClose} />
+          ))}
         </nav>
 
         <div className="p-4 border-t border-[#e7ebf3]">
