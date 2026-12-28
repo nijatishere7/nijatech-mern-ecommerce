@@ -133,6 +133,63 @@ describe("the quantity on the product page", () => {
   });
 });
 
+describe("the product page", () => {
+  const openWith = async (changes: object) => {
+    answer = () => json({ ...laptop, ...changes });
+    await openProduct();
+    await screen.findByRole("heading", { name: "Laptop" });
+  };
+
+  it("lists the specs in one table, without the missing ones", async () => {
+    await openWith({ ram: "16GB", processor: null, weight: 2.4 });
+
+    const rows = within(screen.getByRole("table", { name: "Texniki xüsusiyyətlər" }))
+      .getAllByRole("row")
+      .map((row) => [...row.children].map((cell) => cell.textContent));
+    expect(rows).toEqual([
+      ["Brend", "Acer"],
+      ["RAM", "16GB"],
+      ["Çəki", "2.4 kq"],
+      ["Kateqoriya", "Noutbuklar"],
+    ]);
+  });
+
+  it("shows small pictures only when there are several", async () => {
+    await openWith({ images: ["/l.png"] });
+
+    expect(screen.queryByRole("button", { name: /Şəkil/ })).toBeNull();
+    expect(screen.getByAltText("Laptop")).toBeTruthy();
+  });
+
+  it("shows no rating, because the shop has no reviews", async () => {
+    await openWith({ rating: 4.2 });
+
+    expect(screen.queryByText(/4\.2/)).toBeNull();
+  });
+
+  it.each([
+    [6.9, null],
+    [7.1, "-7%"],
+  ])("a discount of %s% has the badge %s", async (discountPercentage, badge) => {
+    await openWith({ price: 1200, discountedPrice: 1100, discountPercentage });
+
+    expect(screen.queryByText(/^-.*%$/)?.textContent ?? null).toBe(badge);
+    expect(screen.getByText("1.200 AZN").className).toContain("line-through");
+  });
+
+  it.each([
+    [500, "Çatdırılma 10 AZN, 500 AZN-dən yuxarı pulsuz"],
+    [501, "Pulsuz çatdırılma"],
+  ])("for %s AZN says: %s", async (price, delivery) => {
+    await openWith({ price, discountedPrice: null });
+
+    expect(screen.getByText(delivery)).toBeTruthy();
+    expect(screen.getByText("Bakıda 24 saat, regionlara 2–3 iş günü")).toBeTruthy();
+    expect(screen.getByText("12–24 ay rəsmi zəmanət")).toBeTruthy();
+    expect(screen.getByText("14 gün ərzində qaytarma")).toBeTruthy();
+  });
+});
+
 describe("a product page that can't be shown", () => {
   it.each([404, 400])("offers the catalog when there is no such product (%i)", async (status) => {
     answer = () => json({ message: "Məhsul tapılmadı" }, status);

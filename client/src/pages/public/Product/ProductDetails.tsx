@@ -7,7 +7,6 @@ import { Link, useParams, useNavigate } from "react-router";
 
 // Icons
 import {
-  Star,
   ShoppingCart,
   ShieldCheck,
   Truck,
@@ -29,10 +28,14 @@ import toast from "react-hot-toast";
 
 // Utils
 import {
+  CATEGORY_LABELS,
+  DELIVERY_TIME,
+  FREE_SHIPPING_OVER,
   MAX_QUANTITY,
+  SHIPPING_FEE,
   formatPrice,
   getMaxQuantity,
-  CATEGORY_LABELS,
+  hasBigDiscount,
 } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
@@ -46,15 +49,6 @@ import {
 
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
-
-type SpecRowProps = { label: string; value: string | number | null };
-
-const SpecRow = ({ label, value }: SpecRowProps) => (
-  <div className="flex items-center justify-between py-4 border border-gray-200 group hover:bg-gray-50/50 px-4 transition-colors rounded-xl">
-    <span className="text-gray-500 font-medium">{label}</span>
-    <span className="text-slate-900 font-bold">{value}</span>
-  </div>
-);
 
 export const ProductDetails = () => {
   const { id } = useParams();
@@ -148,6 +142,40 @@ export const ProductDetails = () => {
   const maxQuantity = getMaxQuantity(product);
   const categoryName = CATEGORY_LABELS[product.category] ?? product.category;
 
+  const price = product.discountedPrice || product.price;
+
+  const specs = [
+    { label: "Brend", value: product.brand },
+    { label: "Prosessor", value: product.processor },
+    { label: "RAM", value: product.ram },
+    { label: "Yaddaş", value: product.memory },
+    { label: "Ekran", value: product.screen },
+    { label: "Video kart (VRAM)", value: product.vram },
+    { label: "Çəki", value: product.weight && `${product.weight} kq` },
+    { label: "Kateqoriya", value: categoryName },
+  ].filter(({ value }) => value);
+
+  const facts = [
+    {
+      Icon: Truck,
+      title:
+        price > FREE_SHIPPING_OVER
+          ? "Pulsuz çatdırılma"
+          : `Çatdırılma ${SHIPPING_FEE} AZN, ${FREE_SHIPPING_OVER} AZN-dən yuxarı pulsuz`,
+      text: DELIVERY_TIME,
+    },
+    {
+      Icon: ShieldCheck,
+      title: "12–24 ay rəsmi zəmanət",
+      text: "Zəmanət talonu məhsulla birlikdə verilir",
+    },
+    {
+      Icon: RefreshCcw,
+      title: "14 gün ərzində qaytarma",
+      text: "Məhsul və qablaşdırması zədələnməyibsə",
+    },
+  ];
+
   const cartButton = (
     <button
       onClick={() => addToCart(product, { quantity })}
@@ -164,7 +192,7 @@ export const ProductDetails = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors py-2.5 mb-5 group font-semibold"
+          className="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors py-2.5 mb-3 group font-semibold"
         >
           <ChevronLeft
             size={20}
@@ -173,70 +201,60 @@ export const ProductDetails = () => {
           Geri
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 xl:col-span-7 space-y-6">
-            <div className="min-h-64 bg-white rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center p-8 md:p-16 relative">
+        {/* On wide screens the specs fill the place under the picture. */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] items-start gap-6">
+          <div className="min-w-0 lg:col-span-6 xl:col-span-7 space-y-4">
+            <div className="h-72 sm:h-96 lg:h-112 bg-white rounded-2xl border border-line flex items-center justify-center p-6 sm:p-10 relative">
               <ProductImage
-                src={product?.images[activeImage]}
-                alt={product?.title}
+                src={product.images[activeImage]}
+                alt={product.title}
                 iconSize={64}
-                className="max-w-full max-h-full object-contain hover:scale-110 transition-transform duration-500"
+                className="size-full object-contain"
               />
-              {(product.discountPercentage ?? 0) > 0 && (
-                <div className="absolute top-8 left-8 bg-green-700 text-white font-bold px-3 py-1 text-sm rounded-full">
-                  -{product.discountPercentage}%
+              {hasBigDiscount(product) && (
+                <div className="absolute top-4 left-4 bg-sale text-ink font-bold px-3 py-1 text-sm rounded-lg">
+                  -{Math.round(product.discountPercentage ?? 0)}%
                 </div>
               )}
             </div>
 
-            <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
-              {product?.images.map((img, index) => (
-                <button
-                  key={index}
-                  onClick={() => setActiveImage(index)}
-                  aria-label={`Şəkil ${index + 1}`}
-                  aria-current={activeImage === index}
-                  className={`w-24 h-24 shrink-0 rounded-xl border-2 transition-all p-2 bg-white ${
-                    activeImage === index
-                      ? "border-primary"
-                      : "border-transparent opacity-50 hover:opacity-100"
-                  }`}
-                >
-                  <ProductImage
-                    src={img}
-                    alt=""
-                    className="w-full h-full object-contain"
-                  />
-                </button>
-              ))}
-            </div>
+            {product.images.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-2 custom-scrollbar">
+                {product.images.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setActiveImage(index)}
+                    aria-label={`Şəkil ${index + 1}`}
+                    aria-current={activeImage === index}
+                    className={`size-20 shrink-0 rounded-xl border-2 transition-colors p-2 bg-white ${
+                      activeImage === index
+                        ? "border-primary"
+                        : "border-line hover:border-primary"
+                    }`}
+                  >
+                    <ProductImage
+                      src={img}
+                      alt=""
+                      className="w-full h-full object-contain"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="lg:col-span-6 xl:col-span-5 p-5 sm:p-8 bg-white rounded-2xl border border-gray-200">
-            <div className="mb-6">
-              <span
-                lang="en"
-                className="inline-block bg-blue-50 text-primary px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-widest mb-4">
-                {product?.brand}
-              </span>
-              <h1 className="text-2xl md:text-4xl font-bold text-slate-900 leading-[1.1] mb-4">
-                {product?.title}
-              </h1>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1 bg-yellow-50 px-3 py-1 rounded-lg">
-                  <Star size={18} className="text-yellow-400 fill-yellow-400" />
-                  <span className="text-slate-900 font-bold">
-                    {product?.rating}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-gray-500 text-lg leading-relaxed mb-8 border-l-4 border-primary pl-6">
-              {product?.description}
+          <div className="min-w-0 lg:col-span-6 xl:col-span-5 lg:row-span-2 p-5 sm:p-8 bg-white rounded-2xl border border-line">
+            <p lang="en" className="text-sm text-muted mb-1">
+              {product.brand}
+            </p>
+            <h1 className="text-2xl md:text-3xl font-bold text-ink leading-tight wrap-break-word">
+              {product.title}
+            </h1>
+            <p className="mt-3 mb-6 text-muted leading-relaxed">
+              {product.description}
             </p>
 
-            <div className="space-y-8">
+            <div className="space-y-6">
               <div className="flex flex-wrap items-center gap-x-12 gap-y-4">
                 <div className="flex flex-col">
                   {product?.discountedPrice && (
@@ -244,8 +262,8 @@ export const ProductDetails = () => {
                       {formatPrice(product.price)} AZN
                     </span>
                   )}
-                  <span className="text-4xl font-bold text-slate-900 tracking-tighter">
-                    {formatPrice(product?.discountedPrice || product?.price)}{" "}
+                  <span className="text-3xl sm:text-4xl font-bold text-ink">
+                    {formatPrice(price)}{" "}
                     <span className="text-2xl">AZN</span>
                   </span>
                 </div>
@@ -302,65 +320,41 @@ export const ProductDetails = () => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 border-t border-gray-100 pt-8">
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-12 h-12 bg-green-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
-                    <Truck size={22} />
-                  </div>
-                  <span className="text-xs text-center font-semibold text-gray-600">
-                    Sürətli Çatdırılma
-                  </span>
-                </div>
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-12 h-12 bg-blue-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
-                    <ShieldCheck size={22} />
-                  </div>
-                  <span className="text-xs text-center font-semibold text-gray-600">
-                    Orijinal Məhsul
-                  </span>
-                </div>
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-12 h-12 bg-purple-200 rounded-2xl flex items-center justify-center text-slate-900 border border-slate-100">
-                    <RefreshCcw size={22} />
-                  </div>
-                  <span className="text-xs text-center font-semibold text-gray-600">
-                    14 Gün İadə
-                  </span>
-                </div>
-              </div>
+              <ul className="space-y-4 border-t border-line pt-6">
+                {facts.map(({ Icon, title, text }) => (
+                  <li key={title} className="flex gap-3">
+                    <Icon size={22} className="shrink-0 text-muted" aria-hidden />
+                    <div>
+                      <p className="text-sm font-semibold text-ink">{title}</p>
+                      <p className="text-sm text-muted">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-        </div>
 
-        <div className="mt-6 p-5 sm:p-8 bg-white rounded-2xl border border-gray-200">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-1.5 h-8 bg-primary rounded-full"></div>
-            <h2 className="text-2xl font-bold text-slate-900 uppercase tracking-tight">
-              Texniki Xüsusiyyətlər
+          <div className="min-w-0 lg:col-span-6 xl:col-span-7 p-5 sm:p-8 bg-white rounded-2xl border border-line">
+            <h2 id="specs-title" className="text-xl font-bold text-ink mb-2">
+              Texniki xüsusiyyətlər
             </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-            {product?.brand && <SpecRow label="Brend" value={product.brand} />}
-            {product?.processor && (
-              <SpecRow label="Prosessor" value={product.processor} />
-            )}
-            {product?.ram && <SpecRow label="RAM" value={product.ram} />}
-            {product?.memory && (
-              <SpecRow label="Yaddaş" value={product.memory} />
-            )}
-            {product?.screen && (
-              <SpecRow label="Ekran" value={product.screen} />
-            )}
-            {product?.vram && (
-              <SpecRow label="Video Kart (VRAM)" value={product.vram} />
-            )}
-            {product?.weight && (
-              <SpecRow label="Çəki" value={`${product.weight} kq`} />
-            )}
-            {product?.category && (
-              <SpecRow label="Kateqoriya" value={categoryName} />
-            )}
+            <table
+              aria-labelledby="specs-title"
+              className="w-full text-left text-sm sm:text-base"
+            >
+              <tbody className="divide-y divide-line">
+                {specs.map(({ label, value }) => (
+                  <tr key={label}>
+                    <th scope="row" className="w-2/5 py-3 pr-4 font-normal text-muted">
+                      {label}
+                    </th>
+                    <td className="py-3 font-semibold text-ink wrap-break-word">
+                      {value}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -371,7 +365,7 @@ export const ProductDetails = () => {
         className="lg:hidden sticky bottom-0 z-50 mt-12 px-4 py-3 flex items-center gap-4 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
       >
         <p className="text-lg sm:text-xl font-bold text-slate-900 whitespace-nowrap">
-          {formatPrice(product.discountedPrice || product.price)} AZN
+          {formatPrice(price)} AZN
         </p>
         {cartButton}
       </section>

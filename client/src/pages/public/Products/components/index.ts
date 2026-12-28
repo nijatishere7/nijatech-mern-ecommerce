@@ -1,4 +1,4 @@
 export * from "./ActiveFilters";
-export * from "./ProductsPageBanner";
+export * from "./ProductsPageTitle";
 export * from "./ProductsPageFilters";
 export * from "./ProductsPageProducts";
