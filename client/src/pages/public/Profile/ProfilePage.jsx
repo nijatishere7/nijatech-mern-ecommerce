@@ -6,7 +6,6 @@ import {
   User,
   Lock,
   Mail,
-  Bell,
   Edit3,
   Phone,
   LogOut,
@@ -658,60 +657,6 @@ export const ProfilePage = () => {
                     Şifrəni Yenilə
                   </button>
                 </form>
-              </div>
-
-              <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="bg-blue-100 p-2.5 rounded-xl text-blue-600">
-                    <Bell size={22} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">
-                      Bildiriş Tənzimləmələri
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                      Hansı məlumatları almaq istədiyinizi seçin.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  {[
-                    {
-                      title: "Sifariş statusu",
-                      desc: "Sifarişiniz yola çıxdıqda və ya çatdırıldıqda bildiriş al",
-                      defaultChecked: true,
-                    },
-                    {
-                      title: "Kampaniyalar",
-                      desc: "Yeni endirimlər və özəl təkliflər barədə məlumat al",
-                      defaultChecked: false,
-                    },
-                    {
-                      title: "E-poçt bülleteni",
-                      desc: "Həftəlik ən çox satılan məhsullar barədə email al",
-                      defaultChecked: true,
-                    },
-                  ].map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between p-4 rounded-2xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
-                    >
-                      <div>
-                        <p className="font-bold text-slate-800">{item.title}</p>
-                        <p className="text-sm text-gray-500">{item.desc}</p>
-                      </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="sr-only peer"
-                          defaultChecked={item.defaultChecked}
-                        />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
-                      </label>
-                    </div>
-                  ))}
-                </div>
               </div>
 
               <div className="bg-red-50 rounded-3xl p-8 border border-red-100">

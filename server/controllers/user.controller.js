@@ -79,9 +79,14 @@ export const deleteUser = async (req, res) => {
 };
 
 export const updateUserRole = async (req, res) => {
+  // Whoever changes a role stays an admin, so there is always at least one.
+  if (req.user._id.equals(req.params.id)) {
+    return res.status(400).json({ message: "Öz rolunuzu dəyişmək olmaz" });
+  }
+
   const user = await User.findById(req.params.id);
   if (user) {
-    user.role = user.role === "admin" ? "user" : "admin";
+    user.role = req.body.role;
     const updatedUser = await user.save();
     res.json(updatedUser);
   } else {

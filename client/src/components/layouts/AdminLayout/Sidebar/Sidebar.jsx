@@ -14,13 +14,16 @@ import {
 import { NavLink } from "react-router";
 
 // Redux
-import { useGetProductsQuery } from "@/redux/services/productApi";
+import { useGetCategoryCountsQuery } from "@/redux/services/productApi";
 
 export const Sidebar = ({ isOpen, onClose }) => {
-  const { data: products = [] } = useGetProductsQuery();
+  const { data: categoryCounts = {} } = useGetCategoryCountsQuery();
 
   const limit = 200;
-  const currentCount = products.length;
+  const currentCount = Object.values(categoryCounts).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
   const percentage = Math.min((currentCount / limit) * 100, 100);
 
   const barColor = percentage > 80 ? "bg-rose-500" : "bg-blue-600";

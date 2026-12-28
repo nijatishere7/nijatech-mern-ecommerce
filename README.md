@@ -57,7 +57,7 @@ This project was designed and developed end-to-end, including the frontend archi
 - Revenue, order and user stats with charts
 - Product create, edit and delete (specs, prices, discounts, image URLs)
 - Order list, details and status updates
-- User list, admin/user role toggle, delete users (admins are protected)
+- User list, admin/user role change (never your own), delete users (admins are protected)
 
 ## Main Pages
 

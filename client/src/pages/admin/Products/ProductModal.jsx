@@ -10,6 +10,9 @@ import {
   useUpdateProductMutation,
 } from "@/redux/services/productApi";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 // Toast
 import toast from "react-hot-toast";
 
@@ -64,6 +67,10 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (Number(formData.discountedPrice) >= Number(formData.price)) {
+      return toast.error("Endirimli qiymət adi qiymətdən az olmalıdır");
+    }
 
     const dataToSubmit = {
       ...formData,
@@ -138,16 +145,27 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-500 ml-1">
+                  <label
+                    htmlFor="product-category"
+                    className="text-xs font-bold text-slate-500 ml-1"
+                  >
                     Kateqoriya
                   </label>
-                  <input
+                  <select
+                    id="product-category"
                     required
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
-                  />
+                  >
+                    <option value="">Seçin</option>
+                    {Object.entries(CATEGORY_LABELS).map(([category, label]) => (
+                      <option key={category} value={category}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -172,7 +190,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                 <input
                   type="number"
                   name="discountedPrice"
-                  value={formData.discountedPrice}
+                  value={formData.discountedPrice ?? ""}
                   onChange={handleChange}
                   className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
                 />
@@ -239,7 +257,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                     </label>
                     <input
                       name={spec}
-                      value={formData[spec]}
+                      value={formData[spec] ?? ""}
                       onChange={handleChange}
                       className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-xs outline-none focus:border-[#135bec]"
                     />

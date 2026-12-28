@@ -12,13 +12,13 @@ import {
 import {
   Package,
   Truck,
-  Clock,
   Search,
   Eye,
   CheckCircle2,
   Calendar,
   Loader2,
   Trash2,
+  XCircle,
 } from "lucide-react";
 
 // Swal
@@ -34,14 +34,39 @@ import { ORDER_STATUS_LABELS, canCancelOrder } from "@/utils";
 import { OrderStatusBadge, Pagination } from "@/components/shared";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
+const STATUS_CARDS = [
+  {
+    status: "processing",
+    icon: <Package size={22} />,
+    color: "text-amber-600",
+    bg: "bg-amber-50",
+  },
+  {
+    status: "shipped",
+    icon: <Truck size={22} />,
+    color: "text-purple-600",
+    bg: "bg-purple-50",
+  },
+  {
+    status: "delivered",
+    icon: <CheckCircle2 size={22} />,
+    color: "text-emerald-600",
+    bg: "bg-emerald-50",
+  },
+  {
+    status: "cancelled",
+    icon: <XCircle size={22} />,
+    color: "text-rose-600",
+    bg: "bg-rose-50",
+  },
+];
+
 export const OrdersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  const { filters, setFilter, setSearch, setPage } = useListFilters({
-    days: "30",
-  });
+  const { filters, setFilter, setSearch, setPage } = useListFilters();
 
   const { data, isLoading } = useSearchOrdersQuery(filters);
 
@@ -92,34 +117,14 @@ export const OrdersPage = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <OrderStatCard
-          title="Yeni Sifariş"
-          value={counts.processing ?? 0}
-          icon={<Clock size={22} />}
-          color="text-blue-600"
-          bg="bg-blue-50"
-        />
-        <OrderStatCard
-          title="Hazırlanır"
-          value={counts.processing ?? 0}
-          icon={<Package size={22} />}
-          color="text-amber-600"
-          bg="bg-amber-50"
-        />
-        <OrderStatCard
-          title="Yoldadır"
-          value={counts.shipped ?? 0}
-          icon={<Truck size={22} />}
-          color="text-purple-600"
-          bg="bg-purple-50"
-        />
-        <OrderStatCard
-          title="Çatdırıldı"
-          value={counts.delivered ?? 0}
-          icon={<CheckCircle2 size={22} />}
-          color="text-emerald-600"
-          bg="bg-emerald-50"
-        />
+        {STATUS_CARDS.map(({ status, ...card }) => (
+          <OrderStatCard
+            key={status}
+            title={ORDER_STATUS_LABELS[status]}
+            value={counts[status] ?? 0}
+            {...card}
+          />
+        ))}
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-xs space-y-4">
@@ -153,9 +158,10 @@ export const OrdersPage = () => {
               <Calendar size={14} className="text-slate-400 ml-2" />
               <select
                 className="bg-transparent text-xs font-bold px-2 py-2 outline-none text-slate-600 cursor-pointer"
-                value={filters.days}
+                value={filters.days ?? ""}
                 onChange={(e) => setFilter("days", e.target.value)}
               >
+                <option value="">Bütün tarixlər</option>
                 <option value="7">Son 7 gün</option>
                 <option value="30">Son 30 gün</option>
                 <option value="90">Son 3 ay</option>

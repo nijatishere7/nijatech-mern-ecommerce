@@ -1,6 +1,8 @@
+// Hooks
+import { useState } from "react";
+
 // Redux
-import { useGetUsersQuery } from "@/redux/services/userApi";
-import { useGetOrdersQuery } from "@/redux/services/orderApi";
+import { useGetNotificationsQuery } from "@/redux/services/adminApi";
 
 // Icons
 import {
@@ -14,32 +16,25 @@ import {
 // React Router
 import { useNavigate } from "react-router";
 
+// Components
+import { Pagination } from "@/components/shared";
+
+// Utils
+import { describeNotification } from "@/utils";
+
 export const NotificationsPage = () => {
   const navigate = useNavigate();
 
-  const { data: orders = [] } = useGetOrdersQuery();
-  const { data: users = [] } = useGetUsersQuery();
+  const [page, setPage] = useState(1);
 
-  const allNotifications = [
-    ...orders.map((o) => ({
-      id: o._id,
-      title: "Yeni Sifariş daxil oldu",
-      desc: `${o.user?.name || "Müştəri"} tərəfindən #${o._id.slice(-6).toUpperCase()} nömrəli sifariş`,
-      time: "Bu gün",
-      type: "order",
-      link: "/admin/orders",
-      color: "bg-orange-100 text-orange-600",
-    })),
-    ...users.map((u) => ({
-      id: u._id,
-      title: "Yeni İstifadəçi qeydiyyatı",
-      desc: `${u.name} (${u.email}) platformaya qoşuldu.`,
-      time: "Yeni",
-      type: "user",
-      link: "/admin/users",
-      color: "bg-purple-100 text-purple-600",
-    })),
-  ].sort((a, b) => b.id.localeCompare(a.id));
+  const { data, isLoading } = useGetNotificationsQuery(page);
+
+  const notifications = (data?.notifications ?? []).map((notification) => ({
+    ...notification,
+    ...describeNotification(notification),
+  }));
+
+  if (isLoading) return <p className="p-8 text-center">Yüklənir...</p>;
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -53,21 +48,25 @@ export const NotificationsPage = () => {
           </p>
         </div>
         <span className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1.5 rounded-full">
-          Cəmi {allNotifications.length} bildiriş
+          Cəmi {data?.total ?? 0} bildiriş
         </span>
       </div>
 
       <div className="space-y-4">
-        {allNotifications.length > 0 ? (
-          allNotifications.map((n) => (
+        {notifications.length > 0 ? (
+          notifications.map((n) => (
             <div
-              key={n.id}
+              key={n._id}
               onClick={() => navigate(n.link)}
               className="group bg-white border border-gray-100 p-4 rounded-xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-4">
                 <div
-                  className={`size-12 rounded-full shrink-0 flex items-center justify-center ${n.color}`}
+                  className={`size-12 rounded-full shrink-0 flex items-center justify-center ${
+                    n.type === "order"
+                      ? "bg-orange-100 text-orange-600"
+                      : "bg-purple-100 text-purple-600"
+                  }`}
                 >
                   {n.type === "order" ? (
                     <ShoppingCart size={20} />
@@ -81,7 +80,7 @@ export const NotificationsPage = () => {
                   </h3>
                   <p className="text-sm text-slate-500 mt-0.5">{n.desc}</p>
                   <div className="flex items-center gap-4 mt-2">
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                    <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 tracking-wider">
                       <Clock size={12} /> {n.time}
                     </span>
                   </div>
@@ -103,6 +102,7 @@ export const NotificationsPage = () => {
           </div>
         )}
       </div>
+      <Pagination page={data?.page} pages={data?.pages} onChange={setPage} />
     </div>
   );
 };

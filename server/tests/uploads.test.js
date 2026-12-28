@@ -92,6 +92,29 @@ describe("avatar uploads", () => {
   });
 });
 
+describe("a picture sent with the profile", () => {
+  const save = (user) =>
+    api()
+      .put("/api/auth/profile")
+      .set(sessionOf(user))
+      .field("name", "New name")
+      .attach("avatar", Buffer.alloc(10), { filename: "me.png", contentType: "image/png" });
+
+  it("is saved and replaces the old one", async () => {
+    const user = await createUser({ avatar: `${FOLDER_URL}/avatar-old.jpg` });
+
+    const res = await save(user);
+
+    expect(res.status).toBe(200);
+    expect(res.body.avatar).toContain(uploaded[0]);
+    expect(await User.findById(user._id)).toMatchObject({
+      name: "New name",
+      avatar: res.body.avatar,
+    });
+    expect(destroy.mock.calls.map(([id]) => id)).toEqual(["nijatech_uploads/avatar-old"]);
+  });
+});
+
 describe("replaced avatars", () => {
   it("deletes the previous picture from Cloudinary", async () => {
     const user = await createUser({ avatar: `${FOLDER_URL}/avatar-old.jpg` });

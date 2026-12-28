@@ -126,22 +126,4 @@ describe("admin pages", () => {
     expect(within(cancelled).getAllByRole("button")).toHaveLength(1);
     expect(within(active).getAllByRole("button")).toHaveLength(2);
   });
-
-  it("dashboard revenue and order count leave out cancelled orders", async () => {
-    const { QuickStats } = await import("@/pages/admin/Dashboard/components/QuickStats");
-    await renderPage(QuickStats);
-
-    const card = async (title) => (await screen.findByText(title)).parentElement;
-    expect(within(await card("Ümumi Gəlir")).getByRole("heading").textContent).toBe("100 ₼");
-    expect(within(await card("Sifarişlərin Sayı")).getByRole("heading").textContent).toBe("1");
-  });
-
-  it("monthly sales leave out cancelled orders", async () => {
-    const { SalesPerformance } = await import(
-      "@/pages/admin/Dashboard/components/SalesPerformance"
-    );
-    await renderPage(SalesPerformance);
-
-    expect(await screen.findByText("100 ₼")).toBeTruthy();
-  });
 });

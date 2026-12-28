@@ -29,7 +29,6 @@ export const SettingsPage = () => {
 
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     phone: "",
   });
 
@@ -41,7 +40,6 @@ export const SettingsPage = () => {
     if (user) {
       setFormData({
         name: user.name || "",
-        email: user.email || "",
         phone: user.phone || "",
       });
       setPreview(user.avatar || null);
@@ -66,9 +64,10 @@ export const SettingsPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!formData.name.trim()) return toast.error("Adınızı daxil edin");
+
     const data = new FormData();
     data.append("name", formData.name);
-    data.append("email", formData.email);
     data.append("phone", formData.phone);
     if (avatar) data.append("avatar", avatar);
 
@@ -76,6 +75,7 @@ export const SettingsPage = () => {
       const response = await updateProfile(data).unwrap();
 
       dispatch(setUser(response));
+      setAvatar(null);
 
       toast.success("Profil uğurla yeniləndi!");
     } catch (err) {
@@ -163,10 +163,10 @@ export const SettingsPage = () => {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
                 />
                 <input
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-[#135bec]/10 transition-all"
+                  type="email"
+                  value={user?.email || ""}
+                  disabled
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-sm font-semibold text-slate-400 cursor-not-allowed"
                 />
               </div>
             </div>

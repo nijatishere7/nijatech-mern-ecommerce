@@ -12,6 +12,8 @@ const search = z
   .catch("")
   .transform((text) => text.trim().slice(0, 100));
 
+export const pageSchema = z.object({ page });
+
 export const productListSchema = z.object({
   page,
   search,

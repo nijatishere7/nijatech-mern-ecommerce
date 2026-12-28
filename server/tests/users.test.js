@@ -27,7 +27,8 @@ describe("admin user management", () => {
 
     const res = await api()
       .put(`/api/users/${user.id}`)
-      .set(sessionOf(await createAdmin()));
+      .set(sessionOf(await createAdmin()))
+      .send({ role: "admin" });
 
     expect(res.body).toMatchObject({ _id: user.id, role: "admin" });
     for (const field of SECRETS) expect(res.body).not.toHaveProperty(field);
