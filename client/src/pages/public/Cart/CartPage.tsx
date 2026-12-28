@@ -125,14 +125,14 @@ export const CartPage = () => {
                 {cartItems.map((item) => (
                   <div
                     key={item._id}
-                    className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6"
+                    className="bg-white p-4 sm:p-6 rounded-2xl border border-line grid grid-cols-[4rem_1fr_auto] sm:grid-cols-[6rem_1fr_9rem_auto] items-center gap-x-4 gap-y-3"
                   >
                     {/* The title is the same link, so keyboards skip this one. */}
                     <Link
                       to={`/product/${item._id}`}
                       tabIndex={-1}
                       aria-hidden
-                      className="size-16 sm:size-24 bg-gray-50 rounded-xl overflow-hidden shrink-0"
+                      className="size-16 sm:size-24 overflow-hidden sm:row-span-2"
                     >
                       <ProductImage
                         src={item.image}
@@ -141,8 +141,8 @@ export const CartPage = () => {
                       />
                     </Link>
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-slate-900 text-lg">
+                    <div className="min-w-0 sm:self-end">
+                      <h3 className="font-semibold text-ink sm:text-lg wrap-break-word">
                         <Link
                           to={`/product/${item._id}`}
                           className="hover:text-primary transition-colors"
@@ -150,44 +150,12 @@ export const CartPage = () => {
                           {item.title}
                         </Link>
                       </h3>
-                      <div className="mt-4 flex items-center justify-between">
-                        <div className="flex items-center border border-gray-200 rounded-lg">
-                          <button
-                            onClick={() => dispatch(decreaseQuantity(item._id))}
-                            aria-label={`${item.title}: sayı azalt`}
-                            className="size-11 flex items-center justify-center hover:text-primary"
-                          >
-                            <Minus size={16} />
-                          </button>
-                          <span
-                            aria-live="polite"
-                            className="w-8 sm:w-10 text-center font-bold"
-                          >
-                            {item.quantity}
-                          </span>
-                          <button
-                            onClick={() => dispatch(increaseQuantity(item._id))}
-                            disabled={item.quantity >= getItemLimit(item)}
-                            aria-label={`${item.title}: sayı artır`}
-                            className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed"
-                          >
-                            <Plus size={16} />
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => handleRemove(item)}
-                          aria-label={`${item.title}: səbətdən sil`}
-                          className="size-11 flex items-center justify-center text-gray-500 hover:text-red-600 transition-colors"
-                        >
-                          <Trash2 size={20} />
-                        </button>
-                      </div>
                       {item.quantity >= getItemLimit(item) && (
                         <p
-                          className={`mt-2 text-sm font-semibold ${
+                          className={`mt-1 text-sm font-semibold ${
                             item.quantity > getItemLimit(item)
                               ? "text-red-600"
-                              : "text-gray-500"
+                              : "text-muted"
                           }`}
                         >
                           {getLimitText(getItemLimit(item))}
@@ -195,17 +163,49 @@ export const CartPage = () => {
                       )}
                     </div>
 
-                    <div className="text-right max-sm:w-full">
-                      <p className="font-bold text-slate-900 text-xl">
+                    {/* One row on phones; on wider screens two cells of the grid. */}
+                    <div className="max-sm:col-span-full max-sm:flex items-center justify-between sm:contents">
+                      <div className="flex w-fit items-center border border-line rounded-lg sm:col-start-2 sm:row-start-2 sm:self-start">
+                        <button
+                          onClick={() => dispatch(decreaseQuantity(item._id))}
+                          aria-label={`${item.title}: sayı azalt`}
+                          className="size-11 flex items-center justify-center hover:text-primary"
+                        >
+                          <Minus size={16} />
+                        </button>
+                        <span
+                          aria-live="polite"
+                          className="w-8 sm:w-10 text-center font-bold"
+                        >
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() => dispatch(increaseQuantity(item._id))}
+                          disabled={item.quantity >= getItemLimit(item)}
+                          aria-label={`${item.title}: sayı artır`}
+                          className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed"
+                        >
+                          <Plus size={16} />
+                        </button>
+                      </div>
+                      <p className="text-right font-bold text-ink text-xl whitespace-nowrap sm:col-start-3 sm:row-start-1 sm:row-span-2">
                         {formatPrice(item.price * item.quantity)} AZN
                       </p>
                     </div>
+
+                    <button
+                      onClick={() => handleRemove(item)}
+                      aria-label={`${item.title}: səbətdən sil`}
+                      className="col-start-3 row-start-1 sm:col-start-4 sm:row-span-2 size-11 flex items-center justify-center text-muted hover:text-red-600 transition-colors"
+                    >
+                      <Trash2 size={20} />
+                    </button>
                   </div>
                 ))}
               </div>
 
               <div className="lg:col-span-1">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 sticky top-32">
+                <div className="bg-white p-6 rounded-2xl border border-line sticky top-32">
                   <h2 className="text-xl font-bold text-slate-900 mb-6">
                     Sifariş xülasəsi
                   </h2>
@@ -220,7 +220,7 @@ export const CartPage = () => {
                         {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
                       </span>
                     </div>
-                    <div className="border-t pt-4 flex justify-between text-2xl font-bold">
+                    <div className="border-t border-line pt-4 flex justify-between text-2xl font-bold">
                       <span>Toplam:</span>
                       <span>{formatPrice(total)} AZN</span>
                     </div>

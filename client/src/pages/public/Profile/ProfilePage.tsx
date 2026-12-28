@@ -70,9 +70,9 @@ export const ProfilePage = () => {
   if (!user) return <Navigate to="/auth" replace />;
 
   return (
-    <div className="py-4 md:py-12 lg:py-20">
+    <div className="py-4 md:py-12">
       <h1 className="sr-only">Profil</h1>
-      <div className="max-w-7xl mx-auto px-4 flex flex-col lg:flex-row gap-4 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-4 lg:gap-8">
         <ProfileSidebar
           user={user}
           activeTab={activeTab}

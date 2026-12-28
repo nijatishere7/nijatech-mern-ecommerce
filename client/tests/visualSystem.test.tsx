@@ -199,6 +199,11 @@ describe("the styles", () => {
     expect(using(loose).filter((found) => /[\\/]Products?[\\/]/.test(found) && !/admin/.test(found))).toEqual([]);
   });
 
+  it("have no dark blocks or loose colours in the cart and the profile", () => {
+    const loose = /\bbg-(slate|gray)-[89]00\b|\bbg-(blue|green|purple|yellow)-\d+\b|\btext-(green|red)-500\b/g;
+    expect(using(loose).filter((found) => /[\\/](Cart|Profile)[\\/]/.test(found))).toEqual([]);
+  });
+
   it("have flat colours", () => {
     expect(using(/bg-(linear|radial|gradient)-\S+/g)).toEqual([]);
   });

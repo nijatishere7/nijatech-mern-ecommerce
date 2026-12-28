@@ -93,6 +93,39 @@ describe("profile page", () => {
     const total = screen.getByText("Ümumi Məbləğ").parentElement!;
     expect(within(total).getByRole("heading").textContent).toBe("100 AZN");
   });
+
+  it.each(["orders", "profile"])("shows the same total in the tab %s", async (tab) => {
+    respond = () => [
+      order("o1", "processing", 100),
+      order("o2", "delivered", 50),
+      order("o3", "cancelled", 900),
+    ];
+    await openProfile(tab);
+
+    expect(await screen.findByText("150 AZN")).toBeTruthy();
+    expect(screen.getAllByText("Ümumi Məbləğ")).toHaveLength(1);
+  });
+
+  it("shows the total above the orders", async () => {
+    respond = () => [order("o1", "processing", 100)];
+    await openProfile("orders");
+
+    const first = await screen.findByText("Item o1");
+    expect(screen.getByText("Ümumi Məbləğ").compareDocumentPosition(first)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("shows the personal data as text, not as fields to fill in", async () => {
+    respond = () => [];
+    await openProfile("profile");
+
+    expect(screen.queryAllByRole("textbox")).toEqual([]);
+    const value = (label: string) => screen.getByText(label).nextElementSibling!.textContent;
+    expect(value("Ad və Soyad")).toBe("Aysel");
+    expect(value("Email")).toBe("a@example.com");
+    expect(value("Telefon")).toBe("Qeyd edilməyib");
+  });
 });
 
 describe("admin pages", () => {

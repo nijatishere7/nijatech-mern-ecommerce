@@ -33,7 +33,7 @@ export const EditProfileModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-black/40">
       <div
         {...dialog}
         aria-label="Məlumatları Redaktə Et"
@@ -45,7 +45,7 @@ export const EditProfileModal = ({
           <button
             onClick={onClose}
             aria-label="Bağla"
-            className="p-2 hover:bg-white rounded-full transition-colors text-gray-500 hover:text-red-500"
+            className="p-2 hover:bg-white rounded-full transition-colors text-gray-500 hover:text-red-600"
           >
             <X size={24} />
           </button>

@@ -75,7 +75,7 @@ export const ProfileSidebar = ({
 
   return (
     <aside className="w-full lg:w-72 shrink-0">
-      <div className="relative bg-white rounded-2xl shadow-sm p-4 lg:p-6 border border-gray-100">
+      <div className="relative bg-white rounded-2xl p-4 lg:p-6 border border-line">
         <div className="flex lg:flex-col items-center gap-4 mb-4 lg:mb-8 max-lg:pr-10 sm:max-lg:pr-24">
           <div className="relative group size-14 lg:size-24 shrink-0">
             <div className="w-full h-full bg-primary rounded-full flex items-center justify-center overflow-hidden border-4 border-white shadow-sm">
@@ -130,7 +130,7 @@ export const ProfileSidebar = ({
               aria-current={activeTab === link.id ? "page" : undefined}
               className={`w-full flex items-center justify-center lg:justify-start gap-3 px-1 py-2.5 lg:p-2.5 text-xs lg:text-sm rounded-xl font-medium transition-all ${
                 activeTab === link.id
-                  ? "bg-blue-50 text-primary"
+                  ? "bg-tint text-primary"
                   : "text-gray-500 hover:bg-gray-50"
               }`}
             >
