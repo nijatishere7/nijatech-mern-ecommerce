@@ -5,7 +5,7 @@ export const ORDER_STATUS_LABELS = {
   cancelled: "Ləğv edilib",
 };
 
-// Keep in sync with server/models/order.model.js.
+// Keep in sync with server/models/order.model.ts.
 const ORDER_TRANSITIONS = {
   processing: ["shipped", "delivered", "cancelled"],
   shipped: ["delivered", "cancelled"],

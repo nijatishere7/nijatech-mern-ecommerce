@@ -1,8 +1,8 @@
-// Keep in sync with server/controllers/order.controller.js.
+// Keep in sync with server/controllers/order.controller.ts.
 export const FREE_SHIPPING_OVER = 500;
 export const SHIPPING_FEE = 10;
 
-// Keep in sync with server/schemas/order.schema.js.
+// Keep in sync with server/schemas/order.schema.ts.
 export const MAX_QUANTITY = 10;
 
 export const DELIVERY_TIME = "Bakıda 24 saat, regionlara 2–3 iş günü";

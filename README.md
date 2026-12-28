@@ -19,7 +19,7 @@ This project was designed and developed end-to-end, including the frontend archi
 - Swiper
 
 ### Backend
-- Node.js
+- Node.js + TypeScript
 - Express 5
 - MongoDB
 - Mongoose
@@ -80,14 +80,14 @@ This project was designed and developed end-to-end, including the frontend archi
 
 ## Quick Start
 
-Requires **Node.js 20+**, a MongoDB database and a Cloudinary account.
+Requires **Node.js 22.18+**, a MongoDB database and a Cloudinary account.
 
 ```powershell
 # Backend
 cd server
 npm install
 copy .env.example .env   # fill in your values
-node seeder.js           # optional: load the sample catalog (replaces all products)
+node seeder.ts           # optional: load the sample catalog (replaces all products)
 npm run dev              # http://localhost:5000
 
 # Frontend
