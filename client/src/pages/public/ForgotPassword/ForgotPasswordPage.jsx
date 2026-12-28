@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 
 // React Router
@@ -14,6 +15,8 @@ import API from "@/api/axios";
 import toast from "react-hot-toast";
 
 export const ForgotPassword = () => {
+  usePageTitle("Şifrənin bərpası");
+
   const [email, setEmail] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -40,7 +43,7 @@ export const ForgotPassword = () => {
       <div className="max-w-md w-full bg-white p-10 rounded-[40px] border border-gray-100 shadow-2xl shadow-blue-50">
         <Link
           to="/auth"
-          className="inline-flex items-center text-sm font-bold text-gray-400 hover:text-blue-600 mb-8 transition-colors"
+          className="inline-flex items-center text-sm font-bold text-gray-500 hover:text-primary mb-8 transition-colors"
         >
           <ArrowLeft size={18} className="mr-2" /> Geri qayıt
         </Link>
@@ -59,17 +62,21 @@ export const ForgotPassword = () => {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="relative group">
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest ml-1 mb-2 block">
+                <label
+                  htmlFor="forgot-email"
+                  className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 mb-2 block"
+                >
                   Email Ünvanı
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 group-focus-within:text-blue-600 transition-colors">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
                     <Mail size={20} />
                   </div>
                   <input
+                    id="forgot-email"
                     type="email"
                     required
-                    className="block w-full pl-12 pr-4 py-4 text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
                     placeholder="example@mail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -80,7 +87,7 @@ export const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center py-3 px-6 rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-blue-600 transition-all shadow-lg disabled:opacity-70"
+                className="w-full flex items-center justify-center py-3 px-6 rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-primary transition-all shadow-lg disabled:opacity-70"
               >
                 {loading ? <Loader2 className="animate-spin" /> : "Link göndər"}
               </button>
@@ -88,7 +95,7 @@ export const ForgotPassword = () => {
           </>
         ) : (
           <div className="text-center py-4">
-            <div className="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-20 h-20 bg-green-50 text-green-700 rounded-full flex items-center justify-center mx-auto mb-6">
               <Send size={32} />
             </div>
             <h2 className="text-2xl font-bold text-slate-900">
@@ -100,7 +107,7 @@ export const ForgotPassword = () => {
             </p>
             <button
               onClick={() => setIsSent(false)}
-              className="mt-8 text-sm font-bold text-blue-600 hover:underline"
+              className="mt-8 text-sm font-bold text-primary hover:underline"
             >
               Yenidən cəhd et
             </button>

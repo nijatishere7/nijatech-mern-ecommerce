@@ -26,7 +26,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
   );
   const percentage = Math.min((currentCount / limit) * 100, 100);
 
-  const barColor = percentage > 80 ? "bg-rose-500" : "bg-blue-600";
+  const barColor = percentage > 80 ? "bg-rose-500" : "bg-primary";
   const bgColor = percentage > 80 ? "bg-rose-50" : "bg-gray-50";
 
   return (
@@ -34,14 +34,14 @@ export const Sidebar = ({ isOpen, onClose }) => {
       <aside
         className={`
           bg-white w-60 h-full border-r border-[#e7ebf3] fixed z-60 flex-col flex
-          transition-transform duration-300 ease-in-out
-          ${isOpen ? "translate-x-0" : "-translate-x-full"} 
+          transition-[translate,visibility] duration-300 ease-in-out
+          ${isOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible"}
           lg:translate-x-0
         `}
       >
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="size-10 bg-blue-500 rounded-lg flex items-center justify-center text-white shrink-0">
+            <div className="size-10 bg-primary rounded-lg flex items-center justify-center text-white shrink-0">
               <Grid2X2Plus size={24} />
             </div>
             <div>
@@ -56,7 +56,8 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
           <button
             onClick={onClose}
-            className="lg:hidden p-1 text-slate-400 hover:text-slate-600 transition-colors"
+            aria-label="Menyunu bağla"
+            className="lg:hidden p-1 text-slate-500 hover:text-slate-600 transition-colors"
           >
             <X size={20} />
           </button>
@@ -70,7 +71,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -88,7 +89,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -106,7 +107,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -124,7 +125,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -146,7 +147,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -162,7 +163,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
                 isActive
-                  ? "bg-blue-500/10 text-blue-600"
+                  ? "bg-primary/10 text-primary"
                   : "text-slate-500 hover:bg-gray-100"
               }`
             }
@@ -183,7 +184,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                 Məhsul Portfeli
               </p>
               <span
-                className={`text-[10px] font-bold ${percentage > 80 ? "text-rose-600" : "text-blue-600"}`}
+                className={`text-[10px] font-bold ${percentage > 80 ? "text-rose-600" : "text-primary"}`}
               >
                 {Math.round(percentage)}%
               </span>

@@ -1,3 +1,6 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 // Components
 import {
   HomePageHero,
@@ -7,6 +10,8 @@ import {
 } from "./components";
 
 export const HomePage = () => {
+  usePageTitle();
+
   return (
     <>
       <HomePageHero />

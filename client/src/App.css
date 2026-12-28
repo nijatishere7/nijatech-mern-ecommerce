@@ -1,6 +1,12 @@
 /* Tailwind CSS */
 @import "tailwindcss";
 
+/* The one main colour of the site */
+@theme {
+  --color-primary: var(--color-blue-600);
+  --color-primary-dark: var(--color-blue-700);
+}
+
 /* Montserrat Font */
 @font-face {
   font-weight: 100;
@@ -59,7 +65,7 @@
 /* Body */
 body {
   font-family: "Montserrat";
-  user-select: none;
+  background-color: white;
 }
 
 

@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 
 // Components
@@ -37,6 +38,8 @@ const faqData = [
 ];
 
 export const FaqPage = () => {
+  usePageTitle("Tez-tez verilən suallar");
+
   const [openId, setOpenId] = useState(null);
 
   const toggleFaq = (id) => {
@@ -65,6 +68,7 @@ export const FaqPage = () => {
             >
               <button
                 onClick={() => toggleFaq(faq.id)}
+                aria-expanded={openId === faq.id}
                 className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
               >
                 <span className="font-semibold text-slate-900">
@@ -77,9 +81,10 @@ export const FaqPage = () => {
               </button>
 
               <div
+                inert={openId !== faq.id}
                 className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${
                   openId === faq.id
-                    ? "max-h-40 py-5 border-t border-gray-100"
+                    ? "max-h-96 py-5 border-t border-gray-100"
                     : "max-h-0"
                 }`}
               >

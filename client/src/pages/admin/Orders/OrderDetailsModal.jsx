@@ -1,3 +1,6 @@
+// Hooks
+import { useDialog } from "@/hooks/useDialog";
+
 // Icons
 import { X, Package, User, MapPin, Phone } from "lucide-react";
 
@@ -11,7 +14,7 @@ import toast from "react-hot-toast";
 import { useUpdateStatusMutation } from "@/redux/services/orderApi";
 
 // Utils
-import { ORDER_STATUS_LABELS, getNextStatuses } from "@/utils";
+import { ORDER_STATUS_LABELS, formatPrice, getNextStatuses } from "@/utils";
 
 // Components
 import { OrderStatusBadge } from "@/components/shared";
@@ -24,6 +27,8 @@ export const OrderDetailsModal = ({
 }) => {
   const [updateStatus, { isLoading: isUpdating }] = useUpdateStatusMutation();
 
+  const dialog = useDialog(Boolean(isOpen && order), onClose);
+
   if (!isOpen || !order) return null;
 
   const nextStatuses = getNextStatuses(order.status);
@@ -35,7 +40,7 @@ export const OrderDetailsModal = ({
         text: "Bu statusu sonra dəyişmək mümkün olmayacaq.",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#135bec",
+        confirmButtonColor: "#155dfc",
         confirmButtonText: "Bəli",
         cancelButtonText: "Xeyr",
       });
@@ -56,18 +61,23 @@ export const OrderDetailsModal = ({
 
   return (
     <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+      <div
+        {...dialog}
+        aria-label="Sifariş Detalları"
+        className="bg-white w-full max-w-2xl outline-none rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in duration-300"
+      >
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
           <div>
             <h2 className="text-lg font-bold text-slate-800">
               Sifariş Detalları
             </h2>
-            <p className="text-[10px] text-[#135bec] font-mono font-bold uppercase tracking-wider">
+            <p className="text-[10px] text-primary font-mono font-bold uppercase tracking-wider">
               ID: {order._id}
             </p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Bağla"
             className="p-2 hover:bg-slate-200 rounded-full transition-colors"
           >
             <X size={20} className="text-slate-500" />
@@ -77,7 +87,7 @@ export const OrderDetailsModal = ({
         <div className="p-6 overflow-y-auto max-h-[75vh] space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-              <div className="flex items-center gap-2 mb-3 text-[#135bec]">
+              <div className="flex items-center gap-2 mb-3 text-primary">
                 <User size={16} />{" "}
                 <span className="text-xs font-bold uppercase tracking-tight">
                   Müştəri Məlumatı
@@ -89,7 +99,7 @@ export const OrderDetailsModal = ({
               <p className="text-xs text-slate-500 mb-2">{order.user?.email}</p>
 
               <div className="flex items-center gap-2 text-slate-700 mt-2 pt-2 border-t border-blue-100/50">
-                <Phone size={14} className="text-[#135bec]" />
+                <Phone size={14} className="text-primary" />
                 <span className="text-xs font-bold">
                   {order.phone
                     ? order.phone
@@ -101,7 +111,7 @@ export const OrderDetailsModal = ({
             </div>
 
             <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
-              <div className="flex items-center gap-2 mb-3 text-emerald-600">
+              <div className="flex items-center gap-2 mb-3 text-emerald-700">
                 <MapPin size={16} />{" "}
                 <span className="text-xs font-bold uppercase tracking-tight">
                   Çatdırılma Ünvanı
@@ -119,7 +129,7 @@ export const OrderDetailsModal = ({
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-3 text-slate-400">
+            <div className="flex items-center gap-2 mb-3 text-slate-500">
               <Package size={16} />{" "}
               <span className="text-xs font-bold uppercase tracking-widest">
                 Sifariş Olunan Məhsullar
@@ -140,17 +150,17 @@ export const OrderDetailsModal = ({
                       />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-slate-800 group-hover:text-[#135bec] transition-colors">
+                      <p className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors">
                         {item.name}
                       </p>
                       <p className="text-[11px] text-slate-500 font-medium">
                         {item.qty} ədəd <span className="mx-1">×</span>{" "}
-                        {item.price.toFixed(2)} ₼
+                        {formatPrice(item.price)} ₼
                       </p>
                     </div>
                   </div>
                   <p className="text-sm font-bold text-slate-900">
-                    {(item.qty * item.price).toFixed(2)} ₼
+                    {formatPrice(item.qty * item.price)} ₼
                   </p>
                 </div>
               ))}
@@ -159,17 +169,18 @@ export const OrderDetailsModal = ({
 
           <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                 Sifariş Statusu
               </span>
               {nextStatuses.length === 0 ? (
                 <OrderStatusBadge status={order.status} />
               ) : (
                 <select
+                  aria-label="Sifariş Statusu"
                   value={order.status}
                   disabled={isUpdating}
                   onChange={(e) => handleStatusChange(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-xs font-bold border outline-none transition-all cursor-pointer bg-blue-50 text-blue-700 border-blue-200"
+                  className="px-3 py-2 rounded-lg text-base sm:text-xs font-bold border outline-none focus:ring-2 focus:ring-primary/40 transition-all cursor-pointer bg-blue-50 text-blue-700 border-blue-200"
                 >
                   {[order.status, ...nextStatuses].map((status) => (
                     <option key={status} value={status}>
@@ -180,11 +191,11 @@ export const OrderDetailsModal = ({
               )}
             </div>
             <div className="text-right">
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
                 Ümumi Məbləğ
               </p>
               <p className="text-3xl font-bold text-slate-900 tracking-tight">
-                {order.totalPrice.toFixed(2)} <span className="text-lg">₼</span>
+                {formatPrice(order.totalPrice)} <span className="text-lg">₼</span>
               </p>
             </div>
           </div>

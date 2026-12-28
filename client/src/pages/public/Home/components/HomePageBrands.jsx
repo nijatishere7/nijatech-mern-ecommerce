@@ -15,7 +15,7 @@ export const HomePageBrands = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-6">
             <Link
               to="/products?brand=acer"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -29,7 +29,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   ACER
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -47,7 +47,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=asus"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -61,7 +61,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   ASUS
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -79,7 +79,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=hp"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -93,7 +93,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   HP
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -111,7 +111,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=msi"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -125,7 +125,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   MSI
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -143,7 +143,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=dell"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -157,7 +157,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   DELL
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -175,7 +175,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=lenovo"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -189,7 +189,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   LENOVO
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -207,7 +207,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=logitech"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -221,7 +221,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   LOGİTECH
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -239,7 +239,7 @@ export const HomePageBrands = () => {
             </Link>
             <Link
               to="/products?brand=rampage"
-              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-blue-500
+              className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-8 border-2 border-gray-200 hover:border-primary
               hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden"
             >
               <div
@@ -253,7 +253,7 @@ export const HomePageBrands = () => {
                 ></div>
               </div>
               <div className="relative flex flex-col items-center justify-center text-center min-h-30">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors tracking-wider">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-primary transition-colors tracking-wider">
                   RAMPAGE
                 </h3>
                 <p className="text-xs text-gray-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -271,13 +271,11 @@ export const HomePageBrands = () => {
             </Link>
           </div>
           <div className="text-center mt-10">
-            <Link to="/brands">
-              <button
-                className="bg-linear-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-xl font-semibold
-              hover:shadow-xl transform hover:scale-105 transition-all"
-              >
-                Bütün Brendlər
-              </button>
+            <Link
+              to="/brands"
+              className="inline-block bg-primary text-white px-8 py-3 rounded-xl font-semibold hover:bg-primary-dark hover:shadow-xl transition-all"
+            >
+              Bütün Brendlər
             </Link>
           </div>
         </div>

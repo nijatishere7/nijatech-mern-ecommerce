@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 
 // Icons
-import { Funnel, ChevronDown } from "lucide-react";
+import { X, Funnel, ChevronDown } from "lucide-react";
 
 // RTK Query
 import { useGetBrandsQuery } from "@/redux/services/productApi";
@@ -12,7 +12,7 @@ export const ProductsPageFilters = ({
   setSelectedBrands,
   selectedCategory,
   setSelectedCategory,
-  isMobile = false,
+  onClose, // only in the phone window
 }) => {
   const [openCategory, setOpenCategory] = useState(null);
   const { data: brandsByCategory = {} } = useGetBrandsQuery();
@@ -61,16 +61,25 @@ export const ProductsPageFilters = ({
 
   return (
     <div
-      className={`${isMobile ? "block pt-32 w-full" : "hidden md:block w-64 shrink-0"}`}
+      className={`${onClose ? "" : "hidden lg:block w-64 shrink-0"}`}
     >
       <div
-        className={`bg-white rounded-2xl shadow-lg p-6 ${!isMobile && "sticky top-24"}`}
+        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl shadow-lg sticky top-32"}`}
       >
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-gray-900 flex items-center">
-            <Funnel className="h-5 w-5 mr-2 text-blue-600" />
+            <Funnel className="h-5 w-5 mr-2 text-primary" />
             Filtrlər
           </h2>
+          {onClose && (
+            <button
+              onClick={onClose}
+              aria-label="Filtrləri bağla"
+              className="p-2.5 hover:bg-gray-100 rounded-full"
+            >
+              <X size={24} />
+            </button>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -85,11 +94,12 @@ export const ProductsPageFilters = ({
                     setOpenCategory(isOpen ? null : category);
                     setSelectedCategory(category);
                   }}
+                  aria-expanded={isOpen}
                   className={`w-full flex items-center justify-between text-sm font-semibold transition ${
                     selectedCategory === category
-                      ? "text-blue-600"
+                      ? "text-primary"
                       : "text-gray-900"
-                  } hover:text-blue-600`}
+                  } hover:text-primary`}
                 >
                   {translate[category] || category}
                   <ChevronDown
@@ -108,9 +118,9 @@ export const ProductsPageFilters = ({
                           type="checkbox"
                           checked={selectedBrands.includes(brand.toLowerCase())}
                           onChange={() => handleBrandChange(brand)}
-                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
                         />
-                        <span className="ml-2 text-sm text-gray-700 group-hover:text-blue-600 transition">
+                        <span className="ml-2 text-sm text-gray-700 group-hover:text-primary transition">
                           {brand}
                         </span>
                       </label>

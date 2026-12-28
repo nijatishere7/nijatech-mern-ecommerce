@@ -2,16 +2,13 @@
 import { useGetStatsQuery } from "@/redux/services/adminApi";
 
 // Icons
-import {
-  Users,
-  Wallet,
-  ShoppingBag,
-  ShoppingCart,
-  Loader2,
-} from "lucide-react";
+import { Users, Wallet, ShoppingBag, ShoppingCart } from "lucide-react";
 
 // Utils
-import { formatNumber } from "@/utils";
+import { formatPrice } from "@/utils";
+
+// Components
+import { Loading } from "@/components/shared";
 
 const StatCard = ({
   title,
@@ -23,7 +20,7 @@ const StatCard = ({
 }) => (
   <div className="bg-white p-5 md:p-6 rounded-xl border border-slate-100 flex items-center justify-between shadow-xs transition-all hover:shadow-md">
     <div className="flex-1 min-w-0">
-      <p className="text-slate-400 text-sm font-medium tracking-wide truncate">
+      <p className="text-slate-500 text-sm font-medium tracking-wide truncate">
         {title}
       </p>
       <h3 className="text-xl md:text-2xl font-bold mt-1 tracking-wide">
@@ -42,18 +39,7 @@ const StatCard = ({
 export const QuickStats = () => {
   const { data: stats, isLoading } = useGetStatsQuery();
 
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 py-10">
-        <div className="flex items-center justify-center col-span-full">
-          <Loader2 className="animate-spin text-[#135bec]" size={32} />
-          <span className="ml-3 text-slate-500 font-medium">
-            Məlumatlar yüklənir...
-          </span>
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <Loading text="Məlumatlar yüklənir..." />;
 
   if (!stats) {
     return (
@@ -69,10 +55,10 @@ export const QuickStats = () => {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <StatCard
         title="Ümumi Gəlir"
-        value={`${formatNumber(stats.revenue)} ₼`}
-        note={`Bu ay: ${formatNumber(thisMonth.revenue)} ₼`}
+        value={`${formatPrice(stats.revenue)} ₼`}
+        note={`Bu ay: ${formatPrice(thisMonth.revenue)} ₼`}
         icon={Wallet}
-        colorClass="text-[#135bec]"
+        colorClass="text-primary"
         bgClass="bg-blue-50"
       />
 

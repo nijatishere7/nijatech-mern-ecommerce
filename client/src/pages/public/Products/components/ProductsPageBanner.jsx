@@ -1,3 +1,6 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 export const ProductsPageBanner = ({
   categoryName,
   count,
@@ -28,6 +31,8 @@ export const ProductsPageBanner = ({
   } else if (searchFromUrl) {
     title = searchFromUrl.toUpperCase();
   }
+
+  usePageTitle(title);
 
   return (
     <>

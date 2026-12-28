@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, useEffect } from "react";
 
 // React Router
@@ -29,6 +30,8 @@ import toast from "react-hot-toast";
 
 export const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
+
+  usePageTitle(isLogin ? "Giriş" : "Qeydiyyat");
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -103,13 +106,15 @@ export const AuthPage = () => {
         <div className="flex bg-gray-100 p-1.5 rounded-2xl mb-8">
           <button
             onClick={() => setIsLogin(true)}
-            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-blue-600 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+            aria-pressed={isLogin}
+            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
             Daxil Ol
           </button>
           <button
             onClick={() => setIsLogin(false)}
-            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-blue-600 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+            aria-pressed={!isLogin}
+            className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
             Qeydiyyat
           </button>
@@ -117,7 +122,7 @@ export const AuthPage = () => {
 
         <div className="text-center">
           {!isLogin && (
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-50 text-blue-600 rounded-xl mb-4">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-50 text-primary rounded-xl mb-4">
               <UserPlus size={24} />
             </div>
           )}
@@ -129,17 +134,21 @@ export const AuthPage = () => {
         <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
           {!isLogin && (
             <div className="relative group">
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest ml-1 mb-2 block">
+              <label
+                htmlFor="auth-name"
+                className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 mb-2 block"
+              >
                 Ad Soyad
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 group-focus-within:text-blue-600 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
                   <User size={18} />
                 </div>
                 <input
+                  id="auth-name"
                   type="text"
                   required
-                  className="block w-full pl-12 pr-4 py-4 text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
                   placeholder="Nicat Allahverdiyev"
                   value={formData.name}
                   onChange={(e) =>
@@ -151,17 +160,21 @@ export const AuthPage = () => {
           )}
 
           <div className="relative group">
-            <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest ml-1 mb-2 block">
+            <label
+              htmlFor="auth-email"
+              className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 mb-2 block"
+            >
               Email
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 group-focus-within:text-blue-600 transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
                 <Mail size={18} />
               </div>
               <input
+                id="auth-email"
                 type="email"
                 required
-                className="block w-full pl-12 pr-4 py-4 text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(e) =>
@@ -173,26 +186,30 @@ export const AuthPage = () => {
 
           <div className="relative group">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest ml-1 block">
+              <label
+                htmlFor="auth-password"
+                className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 block"
+              >
                 Şifrə
               </label>
               {isLogin && (
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-blue-600 hover:underline"
+                  className="text-xs font-semibold text-primary hover:underline"
                 >
                   Şifrəni unutmusan?
                 </Link>
               )}
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 group-focus-within:text-blue-600 transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
                 <Lock size={18} />
               </div>
               <input
+                id="auth-password"
                 type={showPassword ? "text" : "password"}
                 required
-                className="block w-full pl-12 pr-12 py-4 text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) =>
@@ -202,7 +219,8 @@ export const AuthPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400"
+                aria-label={showPassword ? "Şifrəni gizlət" : "Şifrəni göstər"}
+                className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -211,17 +229,21 @@ export const AuthPage = () => {
 
           {!isLogin && (
             <div className="relative group">
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest ml-1 mb-2 block">
+              <label
+                htmlFor="auth-confirm"
+                className="text-xs font-semibold text-gray-500 uppercase tracking-widest ml-1 mb-2 block"
+              >
                 Şifrə Təkrarı
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400 group-focus-within:text-blue-600 transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
                   <Lock size={18} />
                 </div>
                 <input
+                  id="auth-confirm"
                   type={showPassword ? "text" : "password"}
                   required
-                  className="block w-full pl-12 pr-4 py-4 text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={(e) =>
@@ -238,7 +260,7 @@ export const AuthPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center py-3 px-6 border border-transparent rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-blue-500 transition-all shadow-xl shadow-slate-100 active:scale-[0.98] disabled:opacity-70 group"
+            className="w-full flex items-center justify-center py-3 px-6 border border-transparent rounded-2xl text-base font-bold text-white bg-slate-900 hover:bg-primary transition-all shadow-xl shadow-slate-100 active:scale-[0.98] disabled:opacity-70 group"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />

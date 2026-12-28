@@ -1,5 +1,6 @@
 // Hooks
 import { useState } from "react";
+import { useDialog } from "@/hooks/useDialog";
 
 // React Router
 import { useSearchParams } from "react-router";
@@ -12,7 +13,7 @@ import {
 } from "./components";
 
 // Shared Components
-import { Breadcrumb } from "@/components/shared";
+import { Breadcrumb, ErrorMessage, Loading } from "@/components/shared";
 
 // RTK Query
 import { useSearchProductsQuery } from "@/redux/services/productApi";
@@ -30,6 +31,8 @@ export const ProductsPage = () => {
     .map((brand) => brand.toLowerCase());
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const closeMobileFilters = () => setMobileFiltersOpen(false);
+  const mobileFilters = useDialog(mobileFiltersOpen, closeMobileFilters);
 
   const { data, isLoading, isFetching, error, refetch } =
     useSearchProductsQuery(searchParams.toString());
@@ -57,18 +60,13 @@ export const ProductsPage = () => {
 
   const setSelectedBrands = (brand) => setFilters({ brand });
 
-  if (isLoading) return <p className="py-20 text-center">Yüklənir...</p>;
+  if (isLoading) return <Loading />;
   if (error)
     return (
-      <div className="py-20 text-center">
-        <p className="mb-4 text-gray-600">Məhsulları yükləmək mümkün olmadı.</p>
-        <button
-          onClick={refetch}
-          className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
-        >
-          Yenidən cəhd et
-        </button>
-      </div>
+      <ErrorMessage
+        text="Məhsulları yükləmək mümkün olmadı."
+        onRetry={refetch}
+      />
     );
 
   return (
@@ -93,35 +91,40 @@ export const ProductsPage = () => {
               setSelectedCategory={setSelectedCategory}
             />
             <div
-              className={`fixed inset-0 z-50 flex transition-opacity duration-300 ${
-                mobileFiltersOpen
-                  ? "opacity-100 pointer-events-auto"
-                  : "opacity-0 pointer-events-none"
+              inert={!mobileFiltersOpen}
+              className={`fixed inset-0 z-200 overflow-hidden transition-opacity duration-300 lg:hidden ${
+                mobileFiltersOpen ? "opacity-100" : "opacity-0"
               }`}
             >
               <div
-                onClick={() => setMobileFiltersOpen(false)}
+                onClick={closeMobileFilters}
                 className="absolute inset-0 bg-black/40"
               />
 
               <div
-                className={`relative bg-white w-full h-full shadow-xl transform transition-transform duration-300 ${
+                {...mobileFilters}
+                aria-label="Filtrlər"
+                className={`relative flex flex-col bg-white w-full sm:w-96 h-full shadow-xl outline-none transition-transform duration-300 ${
                   mobileFiltersOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
               >
-                <ProductsPageFilters
-                  selectedBrands={selectedBrands}
-                  setSelectedBrands={(brands) => {
-                    setSelectedBrands(brands);
-                    setMobileFiltersOpen(false);
-                  }}
-                  selectedCategory={selectedCategory}
-                  setSelectedCategory={(cat) => {
-                    setSelectedCategory(cat);
-                    setMobileFiltersOpen(false);
-                  }}
-                  isMobile
-                />
+                <div className="flex-1 overflow-y-auto">
+                  <ProductsPageFilters
+                    selectedBrands={selectedBrands}
+                    setSelectedBrands={setSelectedBrands}
+                    selectedCategory={selectedCategory}
+                    setSelectedCategory={setSelectedCategory}
+                    onClose={closeMobileFilters}
+                  />
+                </div>
+                <div className="p-4 border-t border-gray-200">
+                  <button
+                    onClick={closeMobileFilters}
+                    className="w-full py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                  >
+                    {data.total} məhsulu göstər
+                  </button>
+                </div>
               </div>
             </div>
             <ProductsPageProducts

@@ -1,10 +1,13 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 
 // Icons
 import { HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
 
 export const HelpCenterPage = () => {
+  usePageTitle("Yardım Mərkəzi");
+
   const [openFaq, setOpenFaq] = useState(null);
 
   const faqs = [
@@ -32,12 +35,12 @@ export const HelpCenterPage = () => {
           Sizə necə kömək edə bilərik?
         </h2>
 
-        <p className="text-slate-500 text-sm">Sistemlə bağlı suallar</p>
+        <p className="text-slate-600 text-sm">Sistemlə bağlı suallar</p>
       </div>
 
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4 text-slate-800 font-bold text-sm uppercase tracking-wider">
-          <HelpCircle size={18} className="text-[#135bec]" />
+          <HelpCircle size={18} className="text-primary" />
           Tez-tez Verilən Suallar
         </div>
 
@@ -49,6 +52,7 @@ export const HelpCenterPage = () => {
             >
               <button
                 onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                aria-expanded={openFaq === index}
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
               >
                 <span className="text-sm font-semibold text-slate-700">

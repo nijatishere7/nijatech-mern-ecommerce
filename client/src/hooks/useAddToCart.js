@@ -35,7 +35,7 @@ export const useAddToCart = () => {
     toast.success(message, {
       style: {
         borderRadius: "6px",
-        background: "#4caf50",
+        background: "#15803d",
         color: "#fff",
         padding: "12px",
       },

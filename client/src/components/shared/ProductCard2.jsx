@@ -12,7 +12,7 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 import { Star, ShoppingCart, Check, Heart } from "lucide-react";
 
 // Utils
-import { getMaxQuantity } from "@/utils";
+import { formatPrice, getMaxQuantity } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
 export const ProductCard2 = ({ product }) => {
@@ -43,20 +43,22 @@ export const ProductCard2 = ({ product }) => {
   };
 
   return (
-    <div className="group relative max-sm:w-90 max-sm:mx-auto bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-2">
+    <div className="group relative bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-2">
       <button
         onClick={handleWishlist}
+        aria-label={`${product.title}: istək siyahısına əlavə et`}
+        aria-pressed={Boolean(isWishlisted)}
         className={`absolute top-4 right-4 z-20 p-2.5 rounded-full transition-all duration-300 ${
           isWishlisted
             ? "bg-red-50 text-red-500 shadow-md"
-            : "bg-white/90 text-gray-400 hover:text-red-500 shadow-sm"
+            : "bg-white/90 text-gray-500 hover:text-red-500 shadow-sm"
         }`}
       >
         <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
       </button>
       <div className="aspect-square bg-linear-to-br from-gray-50 via-white to-gray-100 p-8 flex items-center justify-center relative overflow-hidden">
         {product?.discountPercentage && (
-          <div className="absolute top-4 left-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+          <div className="absolute top-4 left-4 bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
             -{product.discountPercentage}%
           </div>
         )}
@@ -70,40 +72,43 @@ export const ProductCard2 = ({ product }) => {
 
       <div className="p-5">
         <div className="mb-2">
-          <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">
+          <span className="text-xs font-semibold text-primary bg-blue-50 px-2 py-1 rounded">
             {product?.brand}
           </span>
         </div>
-        <h3 className="text-sm font-bold text-gray-900 line-clamp-2 h-10 group-hover:text-blue-600 transition-colors">
+        <h3 className="text-sm font-bold text-gray-900 line-clamp-2 h-10 group-hover:text-primary transition-colors">
           {product?.title}
         </h3>
 
         <div className="flex items-center mb-3">
-          <div className="flex gap-0.5">
-            {[...Array(5)].map((_, index) => {
-              const ratingValue = index + 1;
-              return ratingValue <= product?.rating ? (
-                <Star
-                  key={index}
-                  className="text-yellow-400 fill-yellow-400 size-3.5"
-                />
-              ) : (
-                <Star key={index} className="text-gray-300 size-3.5" />
-              );
-            })}
+          <div
+            role="img"
+            aria-label={`Reytinq: ${product?.rating} / 5`}
+            className="flex gap-0.5"
+          >
+            {[...Array(5)].map((_, index) => (
+              <Star
+                key={index}
+                className={`size-3.5 ${
+                  index < Math.round(product?.rating)
+                    ? "text-yellow-400 fill-yellow-400"
+                    : "text-gray-300"
+                }`}
+              />
+            ))}
           </div>
-          <span className="text-xs font-semibold text-gray-400 ml-2">
+          <span className="text-xs font-semibold text-gray-500 ml-2" aria-hidden>
             ({product?.rating})
           </span>
         </div>
 
         <div className="flex items-baseline space-x-2 mb-4">
           <span className="text-2xl font-bold text-slate-900">
-            {product?.discountedPrice || product?.price} AZN
+            {formatPrice(product?.discountedPrice || product?.price)} AZN
           </span>
           {product?.discountedPrice && (
-            <span className="text-sm text-gray-400 line-through">
-              {product.price} AZN
+            <span className="text-sm text-gray-500 line-through">
+              {formatPrice(product.price)} AZN
             </span>
           )}
         </div>
@@ -117,8 +122,8 @@ export const ProductCard2 = ({ product }) => {
                 isSoldOut
                   ? "bg-gray-200 text-gray-600 cursor-not-allowed"
                   : isAdded
-                    ? "bg-green-600 text-white"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
+                    ? "bg-green-700 text-white"
+                    : "bg-primary text-white hover:bg-primary-dark"
               }`}
           >
             {isSoldOut ? (
@@ -137,7 +142,7 @@ export const ProductCard2 = ({ product }) => {
           </button>
           <Link
             to={`/product/${product._id}`}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:bg-blue-50 transition-colors text-sm text-gray-700"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-primary hover:bg-blue-50 transition-colors text-sm text-gray-700"
           >
             Bax
           </Link>

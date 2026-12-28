@@ -23,11 +23,11 @@ export const Breadcrumb = ({ categoryName }) => {
           <div className="flex items-center space-x-2 text-sm">
             <Link
               to="/"
-              className="text-gray-600 hover:text-blue-600 transition-colors"
+              className="text-gray-600 hover:text-primary transition-colors"
             >
               Ana səhifə
             </Link>
-            <ChevronRight className="h-4 w-4 text-gray-400" />
+            <ChevronRight className="h-4 w-4 text-gray-500" />
             {categoryName
               ? translate[categoryName] || categoryName
               : "Bütün məhsullar"}

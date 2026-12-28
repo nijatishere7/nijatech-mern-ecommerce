@@ -34,7 +34,9 @@ export const AdminLayout = () => {
         <div className="lg:hidden fixed bottom-6 right-6 z-50">
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-4 bg-blue-600 text-white rounded-full shadow-2xl hover:bg-blue-700 transition-all active:scale-95"
+            aria-label={isSidebarOpen ? "Menyunu bağla" : "Menyunu aç"}
+            aria-expanded={isSidebarOpen}
+            className="p-4 bg-primary text-white rounded-full shadow-2xl hover:bg-primary-dark transition-all active:scale-95"
           >
             {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
           </button>

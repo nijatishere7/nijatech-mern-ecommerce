@@ -1,6 +1,9 @@
 // Hooks
 import { useState } from "react";
 
+// Utils
+import { formatPrice } from "@/utils";
+
 // Redux
 import { useGetStatsQuery } from "@/redux/services/adminApi";
 
@@ -45,14 +48,15 @@ export const SalesPerformance = () => {
           <h4 className="text-base md:text-lg font-bold text-slate-900 tracking-wide">
             Aylıq Satış Performansı
           </h4>
-          <p className="text-xs md:text-sm text-slate-400 tracking-wide">
+          <p className="text-xs md:text-sm text-slate-500 tracking-wide">
             Ləğv edilmiş sifarişlər daxil deyil
           </p>
         </div>
         <select
+          aria-label="İl"
           value={selectedYear}
           onChange={(e) => setSelectedYear(Number(e.target.value))}
-          className="bg-slate-50 border-none rounded-lg text-xs font-bold px-3 py-2 outline-none cursor-pointer"
+          className="bg-slate-50 border-none rounded-lg text-base sm:text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
         >
           {years.map((year) => (
             <option key={year} value={year}>
@@ -72,19 +76,21 @@ export const SalesPerformance = () => {
         {totals.map((total, idx) => (
           <div
             key={idx}
+            role="img"
+            aria-label={`${MONTHS[idx]}: ${formatPrice(total)} ₼`}
             className="flex flex-col items-center gap-2 group w-full z-10"
           >
             <div className="flex gap-0.5 md:gap-1 items-end h-48 w-full justify-center">
               <div
                 style={{ height: `${(total / highest) * 100}%` }}
-                className="w-2 md:w-4 bg-[#135bec] rounded-t-sm transition-all duration-1000 ease-out hover:brightness-110 relative group/tooltip"
+                className="w-2 md:w-4 bg-primary rounded-t-sm transition-all duration-1000 ease-out hover:brightness-110 relative group/tooltip"
               >
                 <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap">
-                  {total.toFixed(0)} ₼
+                  {formatPrice(total)} ₼
                 </span>
               </div>
             </div>
-            <span className="text-[10px] md:text-xs font-bold text-slate-400">
+            <span className="text-[10px] md:text-xs font-bold text-slate-500">
               {MONTHS[idx]}
             </span>
           </div>

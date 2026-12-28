@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useEffect } from "react";
 
 // React Router
@@ -21,6 +22,8 @@ import {
 import { DELIVERY_TIME } from "@/utils";
 
 export const OrderSuccessPage = () => {
+  usePageTitle("Sifariş qəbul edildi");
+
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -62,7 +65,7 @@ export const OrderSuccessPage = () => {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
       <div className="max-w-2xl w-full">
         <div className="bg-white rounded-[40px] shadow-2xl shadow-blue-100 overflow-hidden border border-gray-100 relative">
-          <div className="h-3 bg-blue-600 w-full"></div>
+          <div className="h-3 bg-primary w-full"></div>
 
           <div className="p-8 md:p-12 text-center">
             <div className="mb-8 flex justify-center">
@@ -84,7 +87,7 @@ export const OrderSuccessPage = () => {
 
             <div className="bg-slate-50 rounded-3xl p-6 mb-10 grid grid-cols-1 md:grid-cols-2 gap-4 border border-slate-100">
               <div className="text-left space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Sifariş Nömrəsi
                 </p>
                 <p className="text-lg font-bold text-slate-900">
@@ -95,7 +98,7 @@ export const OrderSuccessPage = () => {
                 </p>
               </div>
               <div className="text-left md:text-right space-y-1">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Təxmini Çatdırılma
                 </p>
                 <p className="text-lg font-bold text-slate-900">
@@ -111,7 +114,7 @@ export const OrderSuccessPage = () => {
                 }
                 className="flex-1 bg-white border-2 border-slate-200 text-slate-700 py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-all group"
               >
-                <ClipboardList size={20} className="text-blue-600" />
+                <ClipboardList size={20} className="text-primary" />
                 <span>Sifarişlərim</span>
               </button>
               <Link
@@ -130,17 +133,17 @@ export const OrderSuccessPage = () => {
 
           <div className="bg-slate-50 p-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-center gap-4 text-sm text-gray-500">
             <div className="flex items-center gap-2">
-              <Package size={16} className="text-blue-600" />
+              <Package size={16} className="text-primary" />
               <span>Sifariş statusunu profilinizdən izləyə bilərsiniz.</span>
             </div>
           </div>
         </div>
 
-        <p className="text-center mt-8 text-gray-400 text-sm">
+        <p className="text-center mt-8 text-gray-500 text-sm">
           Sualınız var?{" "}
           <a
             href="mailto:info@nijatech.az"
-            className="text-blue-600 font-bold hover:underline"
+            className="text-primary font-bold hover:underline"
           >
             Dəstək komandası
           </a>{" "}

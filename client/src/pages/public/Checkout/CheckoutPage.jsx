@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { Navigate, useNavigate } from "react-router";
 
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, useEffect, useRef } from "react";
 
 // Icons
@@ -27,9 +28,11 @@ import API from "@/api/axios";
 import Swal from "sweetalert2";
 
 // Utils
-import { getCartTotals } from "@/utils";
+import { formatPrice, getCartTotals } from "@/utils";
 
 export const CheckoutPage = () => {
+  usePageTitle("Sifarişin rəsmiləşdirilməsi");
+
   const auth = useSelector((state) => state.auth);
 
   const userInfo =
@@ -81,10 +84,10 @@ export const CheckoutPage = () => {
 
     Swal.fire({
       title: "Sifariş rəsmiləşdirilsin?",
-      text: `Toplam ödəniş: ${total} AZN`,
+      text: `Toplam ödəniş: ${formatPrice(total)} AZN`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#3b82f6",
+      confirmButtonColor: "#155dfc",
       confirmButtonText: "Bəli, sifariş et",
       cancelButtonText: "Geri",
     }).then(async (result) => {
@@ -136,7 +139,7 @@ export const CheckoutPage = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => navigate("/cart")}
-          className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors mb-4 group"
+          className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors mb-4 group"
         >
           <ChevronLeft
             size={20}
@@ -149,7 +152,7 @@ export const CheckoutPage = () => {
           <div className="lg:col-span-8 space-y-8">
             <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
               <div className="flex items-center gap-3 mb-8">
-                <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                <div className="bg-blue-100 p-2 rounded-lg text-primary">
                   <MapPin size={24} />
                 </div>
                 <h2 className="text-2xl font-bold text-slate-900">
@@ -163,45 +166,57 @@ export const CheckoutPage = () => {
                 className="grid grid-cols-1 md:grid-cols-2 gap-6"
               >
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-700">
+                  <label
+                    htmlFor="checkout-name"
+                    className="text-sm font-semibold text-gray-700"
+                  >
                     Ad və Soyad
                   </label>
                   <input
+                    id="checkout-name"
                     type="text"
                     value={formData.fullName}
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-700">
+                  <label
+                    htmlFor="checkout-phone"
+                    className="text-sm font-semibold text-gray-700"
+                  >
                     Mobil nömrə
                   </label>
                   <input
+                    id="checkout-phone"
                     type="tel"
                     value={formData.phone}
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                     required
                   />
                 </div>
                 <div className="md:col-span-2 space-y-2">
-                  <label className="text-sm font-semibold text-gray-700">
+                  <label
+                    htmlFor="checkout-address"
+                    className="text-sm font-semibold text-gray-700"
+                  >
                     Tam ünvan
                   </label>
                   <textarea
+                    id="checkout-address"
                     rows="3"
                     placeholder="Məs: Bakı ş., Nəsimi ray., 28 May küç. bina 14, mənzil 5"
                     value={formData.address}
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-none"
+                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-none"
                     required
                   ></textarea>
                 </div>
@@ -210,7 +225,7 @@ export const CheckoutPage = () => {
 
             <section className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
               <div className="flex items-center gap-3 mb-8">
-                <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                <div className="bg-blue-100 p-2 rounded-lg text-primary">
                   <CreditCard size={24} />
                 </div>
                 <h2 className="text-2xl font-bold text-slate-900">
@@ -223,7 +238,7 @@ export const CheckoutPage = () => {
                   <input
                     type="radio"
                     name="payment"
-                    className="w-5 h-5 accent-blue-600"
+                    className="w-5 h-5 accent-primary"
                     defaultChecked
                   />
                   <div className="ml-4">
@@ -281,11 +296,11 @@ export const CheckoutPage = () => {
                         {item.title}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {item.quantity} x {item.price} AZN
+                        {item.quantity} x {formatPrice(item.price)} AZN
                       </p>
                     </div>
                     <p className="font-bold text-slate-900 text-sm whitespace-nowrap">
-                      {item.price * item.quantity} AZN
+                      {formatPrice(item.price * item.quantity)} AZN
                     </p>
                   </div>
                 ))}
@@ -294,17 +309,17 @@ export const CheckoutPage = () => {
               <div className="space-y-3 pt-6 border-t border-gray-100">
                 <div className="flex justify-between text-gray-600">
                   <span>Məhsullar:</span>
-                  <span className="font-semibold">{subtotal} AZN</span>
+                  <span className="font-semibold">{formatPrice(subtotal)} AZN</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Çatdırılma:</span>
-                  <span className="font-semibold text-green-600">
+                  <span className="font-semibold text-green-700">
                     {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
                   </span>
                 </div>
                 <div className="flex justify-between text-2xl font-bold text-slate-900 pt-3">
                   <span>Toplam:</span>
-                  <span>{total} AZN</span>
+                  <span>{formatPrice(total)} AZN</span>
                 </div>
               </div>
 
@@ -312,12 +327,12 @@ export const CheckoutPage = () => {
                 type="submit"
                 form="checkout-form"
                 disabled={submitting}
-                className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-lg mt-8 hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full bg-primary text-white py-3 rounded-2xl font-bold text-lg mt-8 hover:bg-primary-dark transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {submitting ? "Göndərilir..." : "Sifarişi Təsdiqlə"}
               </button>
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-gray-400">
+              <div className="mt-6 flex items-center justify-center gap-2 text-gray-500">
                 <ShieldCheck size={18} className="text-green-500" />
                 <span className="text-[11px]">256-bit SSL ilə qorunur</span>
               </div>

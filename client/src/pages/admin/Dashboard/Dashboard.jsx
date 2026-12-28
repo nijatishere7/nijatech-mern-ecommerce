@@ -1,7 +1,12 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 // Components
 import { QuickStats, SalesPerformance, Transactions } from "./components";
 
 export const Dashboard = () => {
+  usePageTitle("Dashboard");
+
   return (
     <>
       <div className="flex flex-col gap-4">

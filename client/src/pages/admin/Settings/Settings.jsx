@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import React, { useState, useEffect } from "react";
 
 // Redux
@@ -21,6 +22,8 @@ import {
 } from "lucide-react";
 
 export const SettingsPage = () => {
+  usePageTitle("Ayarlar");
+
   const dispatch = useDispatch();
 
   const { user } = useSelector((state) => state.auth);
@@ -89,13 +92,13 @@ export const SettingsPage = () => {
         <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-wide">
           Hesab Ayarları
         </h2>
-        <p className="text-sm text-slate-500 font-medium tracking-wide">
+        <p className="text-sm text-slate-600 font-medium tracking-wide">
           Profilinizi idarə edin
         </p>
       </div>
 
       <section className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
-        <div className="p-5 border-b border-slate-50 flex items-center gap-2 text-[#135bec]">
+        <div className="p-5 border-b border-slate-50 flex items-center gap-2 text-primary">
           <User size={18} />
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
             Profil Məlumatları
@@ -113,14 +116,15 @@ export const SettingsPage = () => {
                     alt="Profile"
                   />
                 ) : (
-                  <User size={36} className="text-slate-400" />
+                  <User size={36} className="text-slate-500" />
                 )}
               </div>
-              <label className="absolute -bottom-2 -right-2 p-2 bg-[#135bec] text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white">
+              <label className="absolute -bottom-2 -right-2 p-2 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
                 <Camera size={16} />
+                <span className="sr-only">Profil şəklini dəyiş</span>
                 <input
                   type="file"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleImageChange}
                   accept="image/*"
                 />
@@ -128,7 +132,7 @@ export const SettingsPage = () => {
             </div>
             <div>
               <p className="text-sm font-bold text-slate-700">Profil Şəkli</p>
-              <p className="text-xs text-slate-400 font-medium mt-1">
+              <p className="text-xs text-slate-500 font-medium mt-1">
                 PNG, JPG və ya WebP, max 2MB.
               </p>
             </div>
@@ -136,7 +140,10 @@ export const SettingsPage = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase ml-1">
+              <label
+                htmlFor="settings-name"
+                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+              >
                 Tam Adınız
               </label>
               <div className="relative">
@@ -145,16 +152,20 @@ export const SettingsPage = () => {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
                 />
                 <input
+                  id="settings-name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-[#135bec]/10 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-base sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase ml-1">
+              <label
+                htmlFor="settings-email"
+                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+              >
                 E-poçt
               </label>
               <div className="relative">
@@ -163,16 +174,20 @@ export const SettingsPage = () => {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
                 />
                 <input
+                  id="settings-email"
                   type="email"
                   value={user?.email || ""}
                   disabled
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-sm font-semibold text-slate-400 cursor-not-allowed"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-base sm:text-sm font-semibold text-slate-500 cursor-not-allowed"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase ml-1">
+              <label
+                htmlFor="settings-phone"
+                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+              >
                 Telefon
               </label>
               <div className="relative">
@@ -181,16 +196,20 @@ export const SettingsPage = () => {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
                 />
                 <input
+                  id="settings-phone"
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-[#135bec]/10 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-100 rounded-xl text-base sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase ml-1">
+              <label
+                htmlFor="settings-role"
+                className="text-[11px] font-bold text-slate-500 uppercase ml-1"
+              >
                 Vəzifə
               </label>
               <div className="relative">
@@ -199,10 +218,11 @@ export const SettingsPage = () => {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
                 />
                 <input
+                  id="settings-role"
                   type="text"
                   value={user?.role || "Admin"}
                   disabled
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-sm font-semibold text-slate-400 cursor-not-allowed"
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-100 rounded-xl text-base sm:text-sm font-semibold text-slate-500 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -214,7 +234,7 @@ export const SettingsPage = () => {
         <button
           onClick={handleSubmit}
           disabled={isLoading}
-          className="flex items-center gap-2 px-8 py-3 bg-[#135bec] text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-all shadow-md shadow-blue-100 active:scale-95 disabled:opacity-50"
+          className="flex items-center gap-2 px-8 py-3 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-md shadow-blue-100 active:scale-95 disabled:opacity-50"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={18} />

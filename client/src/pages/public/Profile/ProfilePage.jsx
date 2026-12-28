@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState, useEffect, useMemo } from "react";
 
 // Icons
@@ -37,13 +38,15 @@ import Swal from "sweetalert2";
 import { Navigate, useNavigate, useLocation } from "react-router";
 
 // Utils
-import { canCancelOrder } from "@/utils";
+import { canCancelOrder, formatPrice } from "@/utils";
 
 // Components
 import { EditProfileModal } from ".";
-import { OrderStatusBadge } from "@/components/shared";
+import { Loading, OrderStatusBadge } from "@/components/shared";
 
 export const ProfilePage = () => {
+  usePageTitle("Profil");
+
   const [activeTab, setActiveTab] = useState("profile");
 
   const [orders, setOrders] = useState([]);
@@ -98,7 +101,7 @@ export const ProfilePage = () => {
       text: "Bu əməliyyat geri qaytarıla bilməz!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "#dc2626",
       cancelButtonColor: "#6b7280",
       confirmButtonText: "Bəli, silinsin",
       cancelButtonText: "Xeyr",
@@ -132,7 +135,7 @@ export const ProfilePage = () => {
       text: "Sifariş ləğv edilmiş kimi qeyd olunacaq.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "#dc2626",
       cancelButtonColor: "#64748b",
       confirmButtonText: "Bəli, ləğv et",
       cancelButtonText: "Vazkeç",
@@ -253,7 +256,7 @@ export const ProfilePage = () => {
           <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
             <div className="flex flex-col items-center mb-8">
               <div className="relative group w-24 h-24 mb-4">
-                <div className="w-full h-full bg-purple-600 rounded-full flex items-center justify-center overflow-hidden border-4 border-white shadow-sm">
+                <div className="w-full h-full bg-primary rounded-full flex items-center justify-center overflow-hidden border-4 border-white shadow-sm">
                   {user?.avatar ? (
                     <img
                       src={user.avatar}
@@ -269,27 +272,28 @@ export const ProfilePage = () => {
 
                 <label
                   htmlFor="avatar-upload"
-                  className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                  className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all cursor-pointer"
                 >
                   <Edit3 className="text-white" size={24} />
+                  <span className="sr-only">Profil şəklini dəyiş</span>
                 </label>
 
                 <input
                   id="avatar-upload"
                   type="file"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleAvatarChange}
                   accept="image/*"
                 />
 
                 {uploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/60 rounded-full">
-                    <div className="w-6 h-6 border-2 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
                   </div>
                 )}
               </div>
               <h2 className="text-xl font-bold text-slate-900">{user?.name}</h2>
-              <p className="text-sm text-gray-400">{user?.email}</p>
+              <p className="text-sm text-gray-500">{user?.email}</p>
             </div>
 
             <nav className="space-y-2">
@@ -297,9 +301,10 @@ export const ProfilePage = () => {
                 <button
                   key={link.id}
                   onClick={() => setActiveTab(link.id)}
+                  aria-current={activeTab === link.id ? "page" : undefined}
                   className={`w-full flex items-center gap-3 p-2.5 text-sm rounded-xl font-medium transition-all ${
                     activeTab === link.id
-                      ? "bg-purple-50 text-purple-600"
+                      ? "bg-blue-50 text-primary"
                       : "text-gray-500 hover:bg-gray-50"
                   }`}
                 >
@@ -320,7 +325,7 @@ export const ProfilePage = () => {
 
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-3 text-sm p-2 rounded-xl font-medium text-red-500 hover:bg-red-50 transition-all"
+                className="w-full flex items-center gap-3 text-sm p-2 rounded-xl font-medium text-red-600 hover:bg-red-50 transition-all"
               >
                 <LogOut size={20} /> Çıxış
               </button>
@@ -328,12 +333,13 @@ export const ProfilePage = () => {
           </div>
         </aside>
 
-        <main className="flex-1 space-y-6">
+        <div className="flex-1 min-w-0 space-y-6">
           {activeTab === "profile" && (
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 relative">
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="absolute top-8 right-8 flex items-center gap-2 px-3 py-1.5 border border-blue-400 text-purple-600 rounded-lg text-sm font-bold hover:bg-blue-50 transition-all"
+                aria-label="Redaktə et"
+                className="absolute top-8 right-8 flex items-center gap-2 px-3 py-1.5 border border-blue-400 text-primary rounded-lg text-sm font-bold hover:bg-blue-50 transition-all"
               >
                 <Edit3 size={16} />{" "}
                 <span className="hidden sm:block">Redaktə et</span>
@@ -345,15 +351,19 @@ export const ProfilePage = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase">
+                  <label
+                    htmlFor="profile-name"
+                    className="text-xs font-bold text-gray-500 uppercase"
+                  >
                     Ad və Soyad
                   </label>
                   <div className="relative">
                     <User
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-primary"
                       size={18}
                     />
                     <input
+                      id="profile-name"
                       readOnly
                       value={user.name}
                       className="w-full pl-12 pr-4 py-3.5 font-medium bg-gray-50/50 border border-gray-200 rounded-xl outline-none"
@@ -362,15 +372,19 @@ export const ProfilePage = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase">
+                  <label
+                    htmlFor="profile-email"
+                    className="text-xs font-bold text-gray-500 uppercase"
+                  >
                     Email
                   </label>
                   <div className="relative">
                     <Mail
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-500"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-primary"
                       size={18}
                     />
                     <input
+                      id="profile-email"
                       readOnly
                       value={user.email}
                       className="w-full pl-12 pr-4 py-3.5 font-medium bg-gray-50/50 border border-gray-200 rounded-xl outline-none"
@@ -379,7 +393,10 @@ export const ProfilePage = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase">
+                  <label
+                    htmlFor="profile-phone"
+                    className="text-xs font-bold text-gray-500 uppercase"
+                  >
                     Telefon
                   </label>
                   <div className="relative">
@@ -388,6 +405,7 @@ export const ProfilePage = () => {
                       size={18}
                     />
                     <input
+                      id="profile-phone"
                       readOnly
                       value={user.phone || "Qeyd edilməyib"}
                       className="w-full pl-12 pr-4 py-3.5 font-medium bg-gray-50/50 border border-gray-200 rounded-xl outline-none"
@@ -396,7 +414,10 @@ export const ProfilePage = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase">
+                  <label
+                    htmlFor="profile-address"
+                    className="text-xs font-bold text-gray-500 uppercase"
+                  >
                     Ünvan
                   </label>
                   <div className="relative">
@@ -405,6 +426,7 @@ export const ProfilePage = () => {
                       size={18}
                     />
                     <input
+                      id="profile-address"
                       readOnly
                       value={user.address || "Qeyd edilməyib"}
                       className="w-full pl-12 pr-4 py-3.5 font-medium bg-gray-50/50 border border-gray-200 rounded-xl outline-none"
@@ -425,29 +447,29 @@ export const ProfilePage = () => {
                   Statistika
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="bg-purple-200 p-6 rounded-2xl border border-purple-100">
-                    <p className="text-2xl font-bold text-purple-600 mb-2">
+                  <div className="bg-blue-100 p-6 rounded-2xl border border-blue-100">
+                    <p className="text-2xl font-bold text-primary mb-2">
                       {stats.totalOrders}
                     </p>
-                    <p className="text-sm font-semibold text-gray-500">
+                    <p className="text-sm font-semibold text-gray-700">
                       Ümumi sifariş
                     </p>
                   </div>
 
                   <div className="bg-blue-200 p-6 rounded-2xl border border-blue-100">
-                    <p className="text-2xl font-bold text-blue-600 mb-2">
+                    <p className="text-2xl font-bold text-primary mb-2">
                       {stats.cartCount}
                     </p>
-                    <p className="text-sm font-semibold text-gray-500">
+                    <p className="text-sm font-semibold text-gray-700">
                       Səbətdə məhsul
                     </p>
                   </div>
 
                   <div className="bg-green-200 p-6 rounded-2xl border border-green-100">
-                    <p className="text-2xl font-bold text-green-600 mb-2">
-                      {stats.totalSpent} AZN
+                    <p className="text-2xl font-bold text-green-800 mb-2">
+                      {formatPrice(stats.totalSpent)} AZN
                     </p>
-                    <p className="text-sm font-semibold text-gray-500">
+                    <p className="text-sm font-semibold text-gray-700">
                       Ümumi xərc
                     </p>
                   </div>
@@ -459,7 +481,7 @@ export const ProfilePage = () => {
           {activeTab === "orders" && (
             <div className="space-y-6">
               {loadingOrders ? (
-                <p>Sifarişlər yüklənir...</p>
+                <Loading text="Sifarişlər yüklənir..." />
               ) : orders.length === 0 ? (
                 <div className="bg-white p-10 rounded-3xl text-center border border-dashed border-gray-200">
                   <Package className="mx-auto text-gray-300 mb-4" size={48} />
@@ -489,7 +511,7 @@ export const ProfilePage = () => {
                           )}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">
+                          <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
                             Sifariş kodu
                           </p>
                           <p className="font-bold text-slate-900">
@@ -497,9 +519,9 @@ export const ProfilePage = () => {
                           </p>
                         </div>
                       </div>
-                      <div className="flex gap-18">
+                      <div className="flex gap-8 sm:gap-18">
                         <div className="flex flex-col items-center gap-2">
-                          <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">
+                          <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
                             Tarix
                           </p>
                           <p className="font-semibold text-slate-700">
@@ -509,11 +531,11 @@ export const ProfilePage = () => {
                           </p>
                         </div>
                         <div className="flex flex-col items-center gap-2">
-                          <p className="text-xs font-bold text-gray-400 uppercase tracking-tighter">
+                          <p className="text-xs font-bold text-gray-500 uppercase tracking-tighter">
                             Məbləğ
                           </p>
-                          <p className="font-bold text-blue-600">
-                            {order.totalPrice} AZN
+                          <p className="font-bold text-primary">
+                            {formatPrice(order.totalPrice)} AZN
                           </p>
                         </div>
                       </div>
@@ -542,20 +564,22 @@ export const ProfilePage = () => {
               )}
 
               <div className="flex justify-end">
-                <div className="w-full md:w-100 min-h-22 h-auto md:h-22 bg-blue-600 rounded-4xl px-6 py-6 md:py-0 text-white flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl shadow-slate-200">
+                <div className="w-full md:w-100 min-h-22 h-auto md:h-22 bg-primary rounded-4xl px-6 py-6 md:py-0 text-white flex flex-col md:flex-row justify-between items-center gap-6 shadow-xl shadow-slate-200">
                   <div className="flex items-center gap-5 w-full md:w-auto">
                     <div className="bg-green-600 p-4 rounded-2xl shadow-lg shadow-green-500/20">
                       <ShoppingBag size={16} />
                     </div>
                     <div>
-                      <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
+                      <p className="text-blue-100 text-[10px] font-bold uppercase tracking-[0.2em] mb-1">
                         Ümumi Məbləğ
                       </p>
                       <h3 className="text-lg tracking-wider font-bold">
-                        {orders
-                          .filter((order) => order.status !== "cancelled")
-                          .reduce((acc, curr) => acc + curr.totalPrice, 0)}{" "}
-                        <span className="text-xs font-medium text-slate-400">
+                        {formatPrice(
+                          orders
+                            .filter((order) => order.status !== "cancelled")
+                            .reduce((acc, curr) => acc + curr.totalPrice, 0),
+                        )}{" "}
+                        <span className="text-xs font-medium text-blue-100">
                           AZN
                         </span>
                       </h3>
@@ -563,7 +587,7 @@ export const ProfilePage = () => {
                   </div>
 
                   <div className="text-center md:text-right w-full md:w-auto border-t border-white/10 md:border-none pt-4 md:pt-0">
-                    <p className="text-slate-400 text-xs font-medium mb-1">
+                    <p className="text-blue-100 text-xs font-medium mb-1">
                       Cəmi Sifariş Sayı
                     </p>
                     <p className="text-sm font-bold">{orders.length} Ədəd</p>
@@ -596,10 +620,14 @@ export const ProfilePage = () => {
                   className="max-w-md space-y-5"
                 >
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+                    <label
+                      htmlFor="profile-current-password"
+                      className="text-xs font-bold text-gray-500 uppercase ml-1"
+                    >
                       Cari Şifrə
                     </label>
                     <input
+                      id="profile-current-password"
                       type="password"
                       placeholder="••••••••"
                       value={passwordData.currentPassword}
@@ -609,16 +637,20 @@ export const ProfilePage = () => {
                           currentPassword: e.target.value,
                         })
                       }
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-400 outline-none transition-all"
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+                      <label
+                        htmlFor="profile-new-password"
+                        className="text-xs font-bold text-gray-500 uppercase ml-1"
+                      >
                         Yeni Şifrə
                       </label>
                       <input
+                        id="profile-new-password"
                         value={passwordData.newPassword}
                         onChange={(e) =>
                           setPasswordData({
@@ -628,14 +660,18 @@ export const ProfilePage = () => {
                         }
                         type="password"
                         placeholder="••••••••"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-400 outline-none transition-all"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+                      <label
+                        htmlFor="profile-confirm-password"
+                        className="text-xs font-bold text-gray-500 uppercase ml-1"
+                      >
                         Təkrar Yeni Şifrə
                       </label>
                       <input
+                        id="profile-confirm-password"
                         value={passwordData.confirmPassword}
                         onChange={(e) =>
                           setPasswordData({
@@ -645,7 +681,7 @@ export const ProfilePage = () => {
                         }
                         type="password"
                         placeholder="••••••••"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-100 focus:border-purple-400 outline-none transition-all"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-primary outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -666,7 +702,7 @@ export const ProfilePage = () => {
                     Təhlükəli Zona
                   </h3>
                 </div>
-                <p className="text-red-600/70 text-sm font-medium mb-6 max-w-xl">
+                <p className="text-red-700 text-sm font-medium mb-6 max-w-xl">
                   Hesabınızı sildikdə fərdi məlumatlarınız həmişəlik silinir. Bitmiş
                   sifarişlər yalnız satış uçotu üçün, şəxsi məlumatlar olmadan
                   saxlanılır. Tamamlanmamış sifarişiniz varsa, hesab silinmir. Bu
@@ -681,7 +717,7 @@ export const ProfilePage = () => {
               </div>
             </div>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 import { useListFilters } from "@/hooks/useListFilters";
 
@@ -9,6 +10,9 @@ import {
   useDeleteProductMutation,
   useGetCategoryCountsQuery,
 } from "@/redux/services/productApi";
+
+// Utils
+import { CATEGORY_LABELS, formatPrice } from "@/utils";
 
 // Swal
 import Swal from "sweetalert2";
@@ -24,16 +28,17 @@ import {
   Edit2,
   Search,
   Trash2,
-  Loader2,
   LayoutGrid,
   Image as ImageIcon,
 } from "lucide-react";
 
 // Components
 import { ProductModal } from "./ProductModal";
-import { Pagination } from "@/components/shared";
+import { Loading, Pagination } from "@/components/shared";
 
 export const ProductsPage = () => {
+  usePageTitle("Məhsullar");
+
   const { filters, setFilter, setSearch, setPage } = useListFilters();
 
   const { data, isLoading } = useSearchProductsQuery(filters, {
@@ -56,8 +61,8 @@ export const ProductsPage = () => {
       text: "Bu məhsul tamamilə silinəcək!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#135bec",
-      cancelButtonColor: "#f43f5e",
+      confirmButtonColor: "#155dfc",
+      cancelButtonColor: "#dc2626",
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Xeyr",
       background: "#fff",
@@ -88,7 +93,7 @@ export const ProductsPage = () => {
     <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center gap-4">
       <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
       <div>
-        <p className="text-slate-400 text-[10px] font-bold uppercase">
+        <p className="text-slate-500 text-[10px] font-bold uppercase">
           {title}
         </p>
         <h3 className="text-xl font-bold text-slate-800">{value}</h3>
@@ -96,12 +101,7 @@ export const ProductsPage = () => {
     </div>
   );
 
-  if (isLoading)
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="animate-spin text-blue-600" />
-      </div>
-    );
+  if (isLoading) return <Loading />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -110,13 +110,13 @@ export const ProductsPage = () => {
           title="Toplam Məhsul"
           value={Object.values(counts).reduce((sum, count) => sum + count, 0)}
           icon={<Box />}
-          color="bg-blue-50 text-blue-600"
+          color="bg-blue-50 text-primary"
         />
         <StatCard
           title="Kateqoriyalar"
           value={Object.keys(counts).length}
           icon={<LayoutGrid />}
-          color="bg-emerald-50 text-emerald-600"
+          color="bg-emerald-50 text-emerald-700"
         />
         <StatCard
           title="Brendlər"
@@ -129,33 +129,36 @@ export const ProductsPage = () => {
       <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-4">
         <div className="relative flex-1 w-full">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
             size={18}
           />
           <input
             type="text"
             placeholder="Məhsul adı, brend və ya ID ilə axtar..."
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600/10 transition-all"
+            aria-label="Məhsul axtar"
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
-            className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none font-bold text-slate-600 text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            aria-label="Kateqoriyaya görə"
+            className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             onChange={(e) => setFilter("category", e.target.value)}
           >
             <option value="">Bütün Kateqoriyalar</option>
             {Object.keys(counts).map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {CATEGORY_LABELS[cat] ?? cat}
               </option>
             ))}
           </select>
           <div className="w-px h-8 bg-slate-100 hidden lg:block" />{" "}
           <button
             onClick={handleAddNew}
-            className="flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-600 hover:shadow-lg hover:shadow-blue-200 transition-all shrink-0"
+            aria-label="Yeni Məhsul"
+            className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark hover:shadow-lg hover:shadow-blue-200 transition-all shrink-0"
           >
             <Plus size={18} />
             <span className="hidden sm:inline">Yeni Məhsul</span>
@@ -197,35 +200,35 @@ export const ProductsPage = () => {
                           }}
                         />
                       ) : (
-                        <ImageIcon size={20} className="text-slate-400" />
+                        <ImageIcon size={20} className="text-slate-500" />
                       )}
                     </div>
                     <div>
                       <p className="font-bold text-slate-800">
                         {product.title}
                       </p>
-                      <p className="text-[10px] text-slate-400 uppercase font-mono">
+                      <p className="text-[10px] text-slate-500 uppercase font-mono">
                         {product.brand}
                       </p>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4 text-slate-600 font-medium">
-                  {product.category}
+                  {CATEGORY_LABELS[product.category] ?? product.category}
                 </td>
                 <td className="px-6 py-4">
                   {product.discountedPrice ? (
                     <>
                       <div className="font-bold text-slate-900">
-                        {product.discountedPrice} ₼
+                        {formatPrice(product.discountedPrice)} ₼
                       </div>
-                      <div className="text-[10px] text-slate-400 line-through">
-                        {product.price} ₼
+                      <div className="text-[10px] text-slate-500 line-through">
+                        {formatPrice(product.price)} ₼
                       </div>
                     </>
                   ) : (
                     <div className="font-bold text-slate-900">
-                      {product.price} ₼
+                      {formatPrice(product.price)} ₼
                     </div>
                   )}
                 </td>
@@ -236,19 +239,21 @@ export const ProductsPage = () => {
                     (product.stock ?? "Limitsiz")
                   )}
                 </td>
-                <td className="px-6 py-4 text-amber-500 font-bold">
+                <td className="px-6 py-4 text-amber-700 font-bold">
                   ★ {product.rating}
                 </td>
                 <td className="px-6 py-4 text-right space-x-2">
                   <button
                     onClick={() => handleEdit(product)}
-                    className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-lg transition-all"
+                    aria-label="Redaktə et"
+                    className="p-2 hover:bg-blue-50 text-slate-500 hover:text-primary rounded-lg transition-all"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(product._id)}
-                    className="p-2 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-all"
+                    aria-label="Sil"
+                    className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                   >
                     <Trash2 size={16} />
                   </button>

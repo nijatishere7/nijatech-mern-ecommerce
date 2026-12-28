@@ -15,7 +15,7 @@ import { ShoppingCart, Check, Heart } from "lucide-react";
 import toast from "react-hot-toast";
 
 // Utils
-import { getMaxQuantity } from "@/utils";
+import { formatPrice, getMaxQuantity } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
 export const ProductCard = ({ product }) => {
@@ -40,7 +40,7 @@ export const ProductCard = ({ product }) => {
       toast.success("İstək siyahısına əlavə edildi", {
         style: {
           borderRadius: "6px",
-          background: "#4caf50",
+          background: "#15803d",
           color: "#fff",
           padding: "12px",
         },
@@ -63,16 +63,18 @@ export const ProductCard = ({ product }) => {
     <div className="group relative bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 overflow-hidden cursor-pointer transform hover:-translate-y-1">
       <button
         onClick={handleWishlist}
+        aria-label={`${product.title}: istək siyahısına əlavə et`}
+        aria-pressed={Boolean(isWishlisted)}
         className="absolute top-4 right-4 z-30 p-2 rounded-full bg-white/80 backdrop-blur-sm border border-gray-100 shadow-sm hover:scale-110 transition-all group/wish"
       >
         <Heart
           size={18}
-          className={`${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400 group-hover/wish:text-red-500"} transition-colors`}
+          className={`${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-500 group-hover/wish:text-red-500"} transition-colors`}
         />
       </button>
       <div className="aspect-square bg-linear-to-br from-gray-50 via-white to-gray-100 p-8 flex items-center justify-center relative overflow-hidden">
         {product?.discountPercentage && (
-          <div className="absolute top-4 left-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full z-20">
+          <div className="absolute top-4 left-4 bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full z-20">
             -{product.discountPercentage}%
           </div>
         )}
@@ -87,7 +89,7 @@ export const ProductCard = ({ product }) => {
       </div>
 
       <div className="p-5">
-        <h3 className="text-sm font-bold text-gray-900 mb-3 line-clamp-2 h-10 group-hover:text-blue-600 transition-colors">
+        <h3 className="text-sm font-bold text-gray-900 mb-3 line-clamp-2 h-10 group-hover:text-primary transition-colors">
           {product?.title}
         </h3>
 
@@ -99,7 +101,7 @@ export const ProductCard = ({ product }) => {
 
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
           <p className="text-xl font-bold text-slate-900">
-            {product?.discountedPrice || product?.price} AZN
+            {formatPrice(product?.discountedPrice || product?.price)} AZN
           </p>
         </div>
 
@@ -112,8 +114,8 @@ export const ProductCard = ({ product }) => {
                 isSoldOut
                   ? "bg-gray-200 text-gray-600 cursor-not-allowed"
                   : isAdded
-                    ? "bg-green-600 text-white"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
+                    ? "bg-green-700 text-white"
+                    : "bg-primary text-white hover:bg-primary-dark"
               }`}
           >
             {isSoldOut ? (
@@ -133,7 +135,7 @@ export const ProductCard = ({ product }) => {
 
           <Link
             to={`/product/${product._id}`}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-blue-500 hover:bg-blue-50 transition-colors text-sm text-gray-700"
+            className="px-4 py-2.5 border border-gray-300 rounded-lg font-medium hover:border-primary hover:bg-blue-50 transition-colors text-sm text-gray-700"
           >
             Ətraflı
           </Link>
