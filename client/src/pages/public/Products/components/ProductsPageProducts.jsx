@@ -2,7 +2,7 @@
 import { PackageSearch, SlidersHorizontal } from "lucide-react";
 
 // Components
-import { Pagination, ProductCard2 } from "@/components/shared";
+import { EmptyState, Pagination, ProductCard2 } from "@/components/shared";
 
 export const ProductsPageProducts = ({
   products,
@@ -16,22 +16,23 @@ export const ProductsPageProducts = ({
   openMobileFilters,
 }) => {
   return (
-    <div className="flex-1">
-      <div className="bg-white max-sm:w-90 max-sm:mx-auto rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between">
+    <div className="flex-1 min-w-0">
+      <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between gap-4">
         <button
           onClick={openMobileFilters}
-          className="lg:hidden flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition-colors"
+          className="lg:hidden flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors"
         >
           <SlidersHorizontal className="w-5 h-5" />
           <span className="font-medium">Filtrlər</span>
         </button>
-        <div className="flex items-center space-x-4">
+        <div className="flex min-w-0 items-center space-x-4">
           <span className="text-sm text-gray-600 hidden sm:block">Sırala:</span>
           <select
+            aria-label="Sırala"
             value={sortBy}
             onChange={(e) => onSort(e.target.value)}
-            className="px-3 py-2 border border-gray-200 rounded-lg outline-none 
-            text-sm font-medium text-gray-700"
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/40
+            text-base sm:text-sm font-medium text-gray-700"
           >
             <option value="newest">Ən yenilər</option>
             <option value="price-low">Qiymət: Aşağıdan yuxarıya</option>
@@ -41,20 +42,19 @@ export const ProductsPageProducts = ({
         </div>
       </div>
       {products.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-lg py-16 px-6 text-center">
-          <PackageSearch size={56} className="mx-auto mb-4 text-gray-300" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">
-            Heç bir məhsul tapılmadı
-          </h2>
-          <p className="text-gray-600 mb-6">
-            Başqa söz yoxlayın və ya filtrləri təmizləyin.
-          </p>
-          <button
-            onClick={onClear}
-            className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
+        <div className="bg-white rounded-2xl shadow-lg">
+          <EmptyState
+            icon={<PackageSearch size={56} />}
+            title="Heç bir məhsul tapılmadı"
+            text="Başqa söz yoxlayın və ya filtrləri təmizləyin."
           >
-            Filtrləri təmizlə
-          </button>
+            <button
+              onClick={onClear}
+              className="px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+            >
+              Filtrləri təmizlə
+            </button>
+          </EmptyState>
         </div>
       ) : (
         <div

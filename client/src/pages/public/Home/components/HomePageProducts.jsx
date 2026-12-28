@@ -1,5 +1,5 @@
 // Components
-import { ProductCard } from "@/components/shared";
+import { Loading, ProductCard } from "@/components/shared";
 
 // RTK Query
 import { useGetProductsQuery } from "@/redux/services/productApi";
@@ -30,7 +30,7 @@ export const HomePageProducts = () => {
     }
   }, [products, activeTab]);
 
-  if (isLoading) return <div className="py-20 text-center">Yüklənir...</div>;
+  if (isLoading) return <Loading />;
   if (error) return null;
 
   const tabs = [
@@ -48,10 +48,11 @@ export const HomePageProducts = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-2 rounded-xl font-bold text-sm transition-all duration-300 ${
+                aria-pressed={activeTab === tab.id}
+                className={`px-3 sm:px-6 py-2 rounded-xl font-bold text-sm transition-all duration-300 ${
                   activeTab === tab.id
-                    ? "bg-white text-blue-600 shadow-sm"
-                    : "text-gray-500 hover:text-gray-700"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-gray-600 hover:text-gray-800"
                 }`}
               >
                 {tab.label}
@@ -69,7 +70,7 @@ export const HomePageProducts = () => {
               <ProductCard key={product._id} product={product} />
             ))
           ) : (
-            <div className="col-span-full py-20 text-center text-gray-400 italic">
+            <div className="col-span-full py-20 text-center text-gray-500 italic">
               Hazırda bu bölmədə məhsul tapılmadı.
             </div>
           )}
@@ -78,7 +79,7 @@ export const HomePageProducts = () => {
         <div className="mt-12 text-center">
           <Link
             to="/products"
-            className="inline-block px-8 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-600 hover:border-blue-600 hover:text-blue-600 transition-all duration-300"
+            className="inline-block px-8 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-600 hover:border-primary hover:text-primary transition-all duration-300"
           >
             Bütün məhsullara bax
           </Link>

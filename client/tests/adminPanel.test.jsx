@@ -111,7 +111,7 @@ describe("dashboard", () => {
   it("shows the server's figures and nothing invented", async () => {
     await openDashboard();
 
-    expect(await card("Ümumi Gəlir")).toMatch(/1.500,5 ₼.*Bu ay: 300 ₼/);
+    expect(await card("Ümumi Gəlir")).toMatch(/1.500,50 ₼.*Bu ay: 300 ₼/);
     expect(await card("Ümumi İstifadəçilər")).toMatch(/7.*Bu ay: 1/);
     expect(await card("Sifarişlərin Sayı")).toMatch(/12.*Bu ay: 3/);
     expect(await card("Məhsulların Sayı")).toMatch(/27.*Stokda olmayan: 2/);

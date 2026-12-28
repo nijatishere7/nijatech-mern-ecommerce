@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 
 // Redux
@@ -14,16 +15,16 @@ import {
 } from "lucide-react";
 
 // React Router
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 // Components
-import { Pagination } from "@/components/shared";
+import { Loading, Pagination } from "@/components/shared";
 
 // Utils
 import { describeNotification } from "@/utils";
 
 export const NotificationsPage = () => {
-  const navigate = useNavigate();
+  usePageTitle("Bildirişlər");
 
   const [page, setPage] = useState(1);
 
@@ -34,20 +35,20 @@ export const NotificationsPage = () => {
     ...describeNotification(notification),
   }));
 
-  if (isLoading) return <p className="p-8 text-center">Yüklənir...</p>;
+  if (isLoading) return <Loading />;
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            <Bell className="text-blue-500" /> Bildirişlər
+            <Bell className="text-primary" /> Bildirişlər
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Sistemdə baş verən ən son yeniliklər və fəaliyyətlər.
           </p>
         </div>
-        <span className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1.5 rounded-full">
+        <span className="text-xs font-bold bg-blue-50 text-primary px-3 py-1.5 rounded-full">
           Cəmi {data?.total ?? 0} bildiriş
         </span>
       </div>
@@ -55,9 +56,9 @@ export const NotificationsPage = () => {
       <div className="space-y-4">
         {notifications.length > 0 ? (
           notifications.map((n) => (
-            <div
+            <Link
               key={n._id}
-              onClick={() => navigate(n.link)}
+              to={n.link}
               className="group bg-white border border-gray-100 p-4 rounded-xl shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer flex items-center justify-between"
             >
               <div className="flex items-center gap-4">
@@ -75,21 +76,21 @@ export const NotificationsPage = () => {
                   )}
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-700 group-hover:text-blue-600 transition-colors">
+                  <h3 className="font-bold text-slate-700 group-hover:text-primary transition-colors">
                     {n.title}
                   </h3>
                   <p className="text-sm text-slate-500 mt-0.5">{n.desc}</p>
                   <div className="flex items-center gap-4 mt-2">
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-slate-400 tracking-wider">
+                    <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 tracking-wider">
                       <Clock size={12} /> {n.time}
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="text-slate-300 group-hover:text-blue-500 transition-colors">
+              <div className="text-slate-300 group-hover:text-primary transition-colors">
                 <ArrowRight size={20} />
               </div>
-            </div>
+            </Link>
           ))
         ) : (
           <div className="text-center py-20 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">

@@ -1,5 +1,6 @@
 // Hooks
 import { useState, useEffect } from "react";
+import { useDialog } from "@/hooks/useDialog";
 
 // Icons
 import { X, Save } from "lucide-react";
@@ -49,7 +50,11 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
 
   const [updateProduct] = useUpdateProductMutation();
 
+  const dialog = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
+
+  const title = editData ? "Məhsulu Redaktə Et" : "Yeni Məhsul Əlavə Et";
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -100,13 +105,18 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
 
   return (
     <div className="fixed inset-0 z-70 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl animate-in zoom-in duration-200">
+      <div
+        {...dialog}
+        aria-label={title}
+        className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto outline-none rounded-2xl shadow-2xl animate-in zoom-in duration-200"
+      >
         <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center z-10">
           <h2 className="text-xl font-bold text-slate-800 tracking-wide">
-            {editData ? "Məhsulu Redaktə Et" : "Yeni Məhsul Əlavə Et"}
+            {title}
           </h2>
           <button
             onClick={onClose}
+            aria-label="Bağla"
             className="p-2 hover:bg-slate-100 rounded-full transition-colors"
           >
             <X size={20} />
@@ -115,33 +125,41 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-8">
           <section className="space-y-4">
-            <h3 className="text-xs font-bold text-[#135bec] uppercase tracking-widest">
+            <h3 className="text-xs font-bold text-primary uppercase tracking-widest">
               Ümumi Məlumatlar
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 ml-1">
+                <label
+                  htmlFor="product-title"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
                   Məhsulun Adı
                 </label>
                 <input
+                  id="product-title"
                   required
                   name="title"
                   value={formData.title}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-500 ml-1">
+                  <label
+                    htmlFor="product-brand"
+                    className="text-xs font-bold text-slate-500 ml-1"
+                  >
                     Brend
                   </label>
                   <input
+                    id="product-brand"
                     required
                     name="brand"
                     value={formData.brand}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -157,7 +175,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                   >
                     <option value="">Seçin</option>
                     {Object.entries(CATEGORY_LABELS).map(([category, label]) => (
@@ -171,28 +189,36 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 ml-1">
+                <label
+                  htmlFor="product-price"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
                   Qiymət (₼)
                 </label>
                 <input
+                  id="product-price"
                   required
                   type="number"
                   name="price"
                   value={formData.price}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 ml-1">
+                <label
+                  htmlFor="product-discountedPrice"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
                   Endirimli Qiymət
                 </label>
                 <input
+                  id="product-discountedPrice"
                   type="number"
                   name="discountedPrice"
                   value={formData.discountedPrice ?? ""}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                 />
               </div>
               <div className="space-y-1">
@@ -211,34 +237,42 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                   placeholder="Limitsiz"
                   value={formData.stock ?? ""}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 ml-1">
+                <label
+                  htmlFor="product-rating"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
                   Reytinq (0-5)
                 </label>
                 <input
+                  id="product-rating"
                   type="number"
                   step="0.1"
                   name="rating"
                   value={formData.rating}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none"
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-500 ml-1">
+              <label
+                htmlFor="product-description"
+                className="text-xs font-bold text-slate-500 ml-1"
+              >
                 Təsvir
               </label>
               <textarea
+                id="product-description"
                 required
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 rows="3"
-                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#135bec]/10 outline-none resize-none"
+                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none resize-none"
                 placeholder="Məhsul haqqında ətraflı məlumat..."
               ></textarea>
             </div>
@@ -252,14 +286,18 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
               {["ram", "processor", "screen", "memory", "vram", "weight"].map(
                 (spec) => (
                   <div key={spec} className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">
+                    <label
+                      htmlFor={`product-${spec}`}
+                      className="text-[10px] font-bold text-slate-500 uppercase ml-1"
+                    >
                       {spec}
                     </label>
                     <input
+                      id={`product-${spec}`}
                       name={spec}
                       value={formData[spec] ?? ""}
                       onChange={handleChange}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-xs outline-none focus:border-[#135bec]"
+                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
                     />
                   </div>
                 ),
@@ -269,13 +307,13 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
 
           <section className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-xs font-bold text-emerald-600 uppercase tracking-widest">
+              <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-widest">
                 Məhsul Şəkilləri (URL)
               </h3>
               <button
                 type="button"
                 onClick={addImageField}
-                className="text-[10px] font-bold bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full hover:bg-emerald-100"
+                className="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full hover:bg-emerald-100"
               >
                 + Yeni URL
               </button>
@@ -287,7 +325,8 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
                   value={url}
                   onChange={(e) => handleImageUrlChange(idx, e.target.value)}
                   placeholder={`Şəkil URL ${idx + 1}`}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:ring-1 focus:ring-emerald-200"
+                  aria-label={`Şəkil URL ${idx + 1}`}
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs outline-none focus:ring-1 focus:ring-emerald-200"
                 />
               ))}
             </div>
@@ -304,7 +343,7 @@ export const ProductModal = ({ isOpen, onClose, editData }) => {
             <button
               disabled={isLoading}
               type="submit"
-              className="flex items-center gap-2 px-10 py-2.5 bg-[#135bec] text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
+              className="flex items-center gap-2 px-10 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary-dark transition-all shadow-lg shadow-blue-100 disabled:opacity-50"
             >
               {isLoading ? (
                 "Yadda saxlanılır..."

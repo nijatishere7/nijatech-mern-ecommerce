@@ -1,3 +1,6 @@
+// Components
+import { ErrorMessage } from "@/components/shared";
+
 // React Router
 import { Link } from "react-router";
 
@@ -22,7 +25,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 
 export const HomePageCategories = () => {
-  const { data: products = [], isLoading, error } = useGetProductsQuery();
+  const { data: products = [], isLoading, error, refetch } =
+    useGetProductsQuery();
   const { data: categoryCounts } = useGetCategoryCountsQuery();
 
   const getCount = (name) => categoryCounts?.[name] || 0;
@@ -92,15 +96,23 @@ export const HomePageCategories = () => {
     },
   ];
 
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>Error loading products</p>;
+  // The slider above shows that the products are loading.
+  if (isLoading) return null;
+  if (error)
+    return (
+      <ErrorMessage
+        text="Məhsulları yükləmək mümkün olmadı."
+        onRetry={refetch}
+      />
+    );
+
   return (
     <>
       <div className="bg-linear-to-b from-white to-gray-50 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-10">
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
+              <h2 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">
                 Kateqoriyalar
               </h2>
               <p className="text-gray-600">Axtardığınızı tez tapın</p>
@@ -108,15 +120,17 @@ export const HomePageCategories = () => {
             <div className="flex space-x-2">
               <button
                 ref={prevRef}
-                className="p-3 rounded-xl bg-white border border-gray-200 hover:bg-blue-600 hover:text-white
-                hover:border-blue-600 transition-all shadow-md duration-300"
+                aria-label="Əvvəlki kateqoriyalar"
+                className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
+                hover:border-primary transition-all shadow-md duration-300"
               >
                 <ChevronLeft />
               </button>
               <button
                 ref={nextRef}
-                className="p-3 rounded-xl bg-white border border-gray-200 hover:bg-blue-600 hover:text-white
-                hover:border-blue-600 transition-all shadow-md duration-300"
+                aria-label="Növbəti kateqoriyalar"
+                className="p-2.5 sm:p-3 rounded-xl bg-white border border-gray-200 hover:bg-primary hover:text-white
+                hover:border-primary transition-all shadow-md duration-300"
               >
                 <ChevronRight />
               </button>

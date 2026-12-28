@@ -46,13 +46,15 @@ export const Footer = () => {
               <a
                 target="_blank"
                 href="https://instagram.com"
-                className="p-2 bg-white/5 rounded-lg hover:bg-blue-600 hover:text-white transition-all"
+                aria-label="Instagram"
+                className="p-2 bg-white/5 rounded-lg hover:bg-primary hover:text-white transition-all"
               >
                 <Instagram size={20} />
               </a>
               <a
                 target="_blank"
                 href="https://youtube.com"
+                aria-label="Youtube"
                 className="p-2 bg-white/5 rounded-lg hover:bg-red-600 hover:text-white transition-all"
               >
                 <Youtube size={20} />
@@ -60,7 +62,8 @@ export const Footer = () => {
               <a
                 target="_blank"
                 href="https://facebook.com"
-                className="p-2 bg-white/5 rounded-lg hover:bg-blue-700 hover:text-white transition-all"
+                aria-label="Facebook"
+                className="p-2 bg-white/5 rounded-lg hover:bg-primary-dark hover:text-white transition-all"
               >
                 <Facebook size={20} />
               </a>
@@ -161,9 +164,9 @@ export const Footer = () => {
         </div>
 
         <div className="pt-4 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             © 2026 Nijatech. Bütün hüquqlar qorunur. Hazırladı:{" "}
-            <span className="text-gray-400">Nicat Allahverdiyev</span>
+            <span className="text-gray-300">Nicat Allahverdiyev</span>
           </p>
           <div className="flex items-center gap-4">
             <img

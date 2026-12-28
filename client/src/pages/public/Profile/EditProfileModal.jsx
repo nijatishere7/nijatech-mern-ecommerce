@@ -1,7 +1,12 @@
+// Hooks
+import { useDialog } from "@/hooks/useDialog";
+
 // Icons
 import { X, Save } from "lucide-react";
 
 export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
+  const dialog = useDialog(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e) => {
@@ -12,15 +17,19 @@ export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px] animate-in fade-in duration-300">
-      <div className="bg-white w-full max-w-lg rounded-4xl overflow-hidden shadow-2xl animate-in zoom-in duration-300">
+    <div className="fixed inset-0 z-200 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px] animate-in fade-in duration-300">
+      <div
+        {...dialog}
+        aria-label="Məlumatları Redaktə Et"
+        className="bg-white w-full max-w-lg max-h-full rounded-4xl overflow-y-auto outline-none shadow-2xl animate-in zoom-in duration-300">
         <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
           <h3 className="text-xl font-bold text-slate-900">
             Məlumatları Redaktə Et
           </h3>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-white rounded-full transition-colors text-gray-400 hover:text-red-500"
+            aria-label="Bağla"
+            className="p-2 hover:bg-white rounded-full transition-colors text-gray-500 hover:text-red-500"
           >
             <X size={24} />
           </button>
@@ -28,35 +37,47 @@ export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
 
         <form onSubmit={handleSubmit} className="p-8 space-y-5">
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+            <label
+              htmlFor="edit-name"
+              className="text-xs font-bold text-gray-500 uppercase ml-1"
+            >
               Ad və Soyad
             </label>
             <input
+              id="edit-name"
               name="name"
               defaultValue={user.name}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-purple-400 focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+            <label
+              htmlFor="edit-phone"
+              className="text-xs font-bold text-gray-500 uppercase ml-1"
+            >
               Telefon
             </label>
             <input
+              id="edit-phone"
               name="phone"
               defaultValue={user.phone}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-purple-400 focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">
+            <label
+              htmlFor="edit-address"
+              className="text-xs font-bold text-gray-500 uppercase ml-1"
+            >
               Ünvan
             </label>
             <input
+              id="edit-address"
               name="address"
               defaultValue={user.address}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-purple-400 focus:bg-white transition-all"
+              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:border-primary focus:bg-white transition-all"
             />
           </div>
 
@@ -70,7 +91,7 @@ export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 px-6 rounded-2xl font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-100 transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-6 rounded-2xl font-bold text-white bg-primary hover:bg-primary-dark shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2"
             >
               <Save size={20} />
               Yadda saxla

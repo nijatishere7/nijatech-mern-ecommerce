@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
@@ -22,16 +23,17 @@ import {
   User as UserIcon,
   Trash2,
   Search,
-  Loader2,
   Mail,
   UserPlus,
   ShieldAlert,
 } from "lucide-react";
 
 // Components
-import { Pagination } from "@/components/shared";
+import { Loading, Pagination } from "@/components/shared";
 
 export const UsersPage = () => {
+  usePageTitle("İstifadəçilər");
+
   const { filters, setFilter, setSearch, setPage } = useListFilters();
 
   const { data, isLoading } = useSearchUsersQuery(filters);
@@ -50,8 +52,8 @@ export const UsersPage = () => {
       text: "Bu istifadəçi tamamilə silinəcək!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#135bec",
-      cancelButtonColor: "#f43f5e",
+      confirmButtonColor: "#155dfc",
+      cancelButtonColor: "#dc2626",
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Xeyr",
       background: "#fff",
@@ -81,7 +83,7 @@ export const UsersPage = () => {
     <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center gap-4">
       <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
       <div>
-        <p className="text-slate-400 text-[10px] font-bold uppercase">
+        <p className="text-slate-500 text-[10px] font-bold uppercase">
           {title}
         </p>
         <h3 className="text-xl font-bold text-slate-800">{value}</h3>
@@ -89,12 +91,7 @@ export const UsersPage = () => {
     </div>
   );
 
-  if (isLoading)
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="animate-spin text-blue-600" />
-      </div>
-    );
+  if (isLoading) return <Loading />;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -103,13 +100,13 @@ export const UsersPage = () => {
           title="Toplam İstifadəçi"
           value={counts.user + counts.admin}
           icon={<Users />}
-          color="bg-blue-50 text-blue-600"
+          color="bg-blue-50 text-primary"
         />
         <StatCard
           title="Adminlər"
           value={counts.admin}
           icon={<ShieldCheck />}
-          color="bg-emerald-50 text-emerald-600"
+          color="bg-emerald-50 text-emerald-700"
         />
         <StatCard
           title="Adi İstifadəçilər"
@@ -122,20 +119,22 @@ export const UsersPage = () => {
       <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-4">
         <div className="relative flex-1 w-full">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
             size={18}
           />
           <input
             type="text"
             placeholder="Ad və ya email ilə axtar..."
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-600/10 transition-all"
+            aria-label="İstifadəçi axtar"
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
-            className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none font-bold text-slate-600 text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            aria-label="Rol"
+            className="flex-1 lg:flex-none px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             onChange={(e) => setFilter("role", e.target.value)}
           >
             <option value="">Bütün Rollar</option>
@@ -171,12 +170,12 @@ export const UsersPage = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <UserIcon className="text-slate-400" size={20} />
+                        <UserIcon className="text-slate-500" size={20} />
                       )}
                     </div>
                     <div>
                       <p className="font-bold text-slate-800">{user.name}</p>
-                      <p className="text-[10px] text-slate-400 flex items-center gap-1">
+                      <p className="text-[10px] text-slate-500 flex items-center gap-1">
                         <Mail size={10} /> {user.email}
                       </p>
                     </div>
@@ -186,8 +185,8 @@ export const UsersPage = () => {
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wide ${
                       user.role === "admin"
-                        ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
-                        : "bg-blue-50 text-blue-600 border border-blue-100"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                        : "bg-blue-50 text-primary border border-blue-100"
                     }`}
                   >
                     {user.role === "admin" ? (
@@ -213,14 +212,15 @@ export const UsersPage = () => {
                       title={
                         user.role === "admin" ? "Adi istifadəçi et" : "Admin et"
                       }
-                      className="p-2 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-lg transition-all"
+                      className="p-2 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg transition-all"
                     >
                       <ShieldAlert size={16} />
                     </button>
                   )}
                   <button
                     onClick={() => handleDelete(user._id)}
-                    className="p-2 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-all"
+                    aria-label="Sil"
+                    className="p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                   >
                     <Trash2 size={16} />
                   </button>

@@ -13,7 +13,9 @@ export const MainLayout = () => {
     <>
       <Toaster position="top-center" reverseOrder={false} />
       <Navbar />
-      <Outlet />
+      <main>
+        <Outlet />
+      </main>
       <Footer />
     </>
   );

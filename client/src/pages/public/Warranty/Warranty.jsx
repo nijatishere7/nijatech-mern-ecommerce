@@ -1,3 +1,6 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 // Icons
 import {
   ShieldCheck,
@@ -8,21 +11,23 @@ import {
 } from "lucide-react";
 
 export const Warranty = () => {
+  usePageTitle("Zəmanət şərtləri");
+
   const warrantySteps = [
     {
-      icon: <Clock className="text-blue-600" size={28} />,
+      icon: <Clock className="text-primary" size={28} />,
       title: "Zəmanət Müddəti",
       description:
         "Bütün texnoloji məhsullarımıza istehsalçı tərəfindən 12 aydan 24 aya qədər rəsmi zəmanət verilir.",
     },
     {
-      icon: <FileText className="text-blue-600" size={28} />,
+      icon: <FileText className="text-primary" size={28} />,
       title: "Zəmanət Talonu",
       description:
         "Məhsul çatdırılan zaman sizə rəsmi zəmanət talonu və elektron qaimə təqdim olunur. Bu sənədləri qoruyub saxlamalısınız.",
     },
     {
-      icon: <ShieldCheck className="text-blue-600" size={28} />,
+      icon: <ShieldCheck className="text-primary" size={28} />,
       title: "Rəsmi Servis",
       description:
         "Təmir və texniki baxış yalnız rəsmi servis mərkəzlərində, orijinal ehtiyat hissələri ilə həyata keçirilir.",
@@ -33,13 +38,13 @@ export const Warranty = () => {
     <div className="bg-white min-h-screen">
       <div className="bg-slate-50 border-b border-slate-100 py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 text-blue-600 rounded-3xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 text-primary rounded-3xl mb-6">
             <ShieldCheck size={40} />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
             Zəmanət Şərtləri
           </h1>
-          <p className="text-slate-500 text-lg leading-relaxed">
+          <p className="text-slate-600 text-lg leading-relaxed">
             Biz satdığımız hər bir məhsulun keyfiyyətinə cavabdehik.
             Alış-verişinizdən sonra da yanınızdayıq.
           </p>
@@ -57,7 +62,7 @@ export const Warranty = () => {
               <h3 className="text-xl font-bold text-slate-900 mb-4">
                 {step.title}
               </h3>
-              <p className="text-slate-500 leading-relaxed">
+              <p className="text-slate-600 leading-relaxed">
                 {step.description}
               </p>
             </div>
@@ -106,12 +111,12 @@ export const Warranty = () => {
           </div>
         </div>
 
-        <div className="mt-20 p-10 bg-blue-500 rounded-4xl">
+        <div className="mt-20 p-10 bg-primary rounded-4xl">
           <div className="text-white">
             <h2 className="text-3xl font-bold mb-2 text-center">
               14 Gün İçində İadə
             </h2>
-            <p className="text-blue-100 text-center">
+            <p className="text-white text-center">
               Məhsulun qablaşdırması pozulmadığı halda, fikrinizi dəyişsəniz 14
               gün ərzində qaytara bilərsiniz.
             </p>

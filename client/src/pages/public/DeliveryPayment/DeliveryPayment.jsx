@@ -1,3 +1,6 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 // Icons
 import {
   Truck,
@@ -12,20 +15,22 @@ import {
 import { DELIVERY_TIME, FREE_SHIPPING_OVER, SHIPPING_FEE } from "@/utils";
 
 export const DeliveryPayment = () => {
+  usePageTitle("Çatdırılma və ödəniş");
+
   const deliveryOptions = [
     {
-      icon: <Clock className="text-blue-600" size={32} />,
+      icon: <Clock className="text-primary" size={32} />,
       title: "Sürətli Çatdırılma",
       description: `Çatdırılma müddəti: ${DELIVERY_TIME}.`,
     },
     {
-      icon: <Truck className="text-blue-600" size={32} />,
+      icon: <Truck className="text-primary" size={32} />,
       title: "Çatdırılma Qiyməti",
       description:
         `${FREE_SHIPPING_OVER} AZN-dən yuxarı sifarişlər pulsuz çatdırılır. Digər sifarişlər üçün çatdırılma ${SHIPPING_FEE} AZN təşkil edir.`,
     },
     {
-      icon: <MapPin className="text-blue-600" size={32} />,
+      icon: <MapPin className="text-primary" size={32} />,
       title: "Təhvil Məntəqələri",
       description:
         "Sifarişinizi sizə yaxın olan mağazalarımızdan və ya təhvil məntəqələrindən özünüz də götürə bilərsiniz.",
@@ -34,7 +39,7 @@ export const DeliveryPayment = () => {
 
   const paymentMethods = [
     {
-      icon: <CreditCard className="text-gray-400" size={32} />,
+      icon: <CreditCard className="text-gray-500" size={32} />,
       title: "Onlayn Ödəniş",
       badge: "Tezliklə",
       description:
@@ -71,7 +76,7 @@ export const DeliveryPayment = () => {
       <div className="max-w-7xl mx-auto px-4 py-16 space-y-20">
         <section>
           <div className="flex items-center gap-4 mb-10">
-            <div className="w-12 h-1 bg-blue-600 rounded-full"></div>
+            <div className="w-12 h-1 bg-primary rounded-full"></div>
             <h2 className="text-3xl font-bold text-slate-900">
               Çatdırılma Şərtləri
             </h2>

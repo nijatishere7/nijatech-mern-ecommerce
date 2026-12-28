@@ -1,3 +1,6 @@
+// Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
+
 // React Rourter
 import { Link, useNavigate } from "react-router";
 
@@ -17,7 +20,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 
 // Components
-import { ProductCard2 } from "@/components/shared";
+import { EmptyState, Loading, ProductCard2 } from "@/components/shared";
 
 // RTX Query
 import { useGetProductsQuery } from "@/redux/services/productApi";
@@ -26,9 +29,16 @@ import { useGetProductsQuery } from "@/redux/services/productApi";
 import toast from "react-hot-toast";
 
 // Utils
-import { MAX_QUANTITY, getCartTotals, getMaxQuantity } from "@/utils";
+import {
+  MAX_QUANTITY,
+  formatPrice,
+  getCartTotals,
+  getMaxQuantity,
+} from "@/utils";
 
 export const CartPage = () => {
+  usePageTitle("Səbət");
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -55,8 +65,8 @@ export const CartPage = () => {
       text: `${title} səbətdən silinəcək!`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3b82f6",
-      cancelButtonColor: "#ef4444",
+      confirmButtonColor: "#155dfc",
+      cancelButtonColor: "#dc2626",
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Ləğv et",
       background: "#ffffff",
@@ -89,7 +99,7 @@ export const CartPage = () => {
     .filter((p) => !cartItems.find((item) => item._id === p._id))
     .slice(0, 4);
 
-  if (isLoading) return <div className="py-20 text-center">Yüklənir...</div>;
+  if (isLoading) return <Loading />;
 
   return (
     <div className="bg-gray-50 min-h-screen py-12">
@@ -98,7 +108,7 @@ export const CartPage = () => {
           <>
             <h1 className="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-3">
               Səbətim{" "}
-              <span className="text-gray-400 text-lg font-normal">
+              <span className="text-gray-500 text-lg font-normal">
                 ({cartItems.length})
               </span>
             </h1>
@@ -108,9 +118,9 @@ export const CartPage = () => {
                 {cartItems.map((item) => (
                   <div
                     key={item._id}
-                    className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-6"
+                    className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6"
                   >
-                    <div className="w-24 h-24 bg-gray-50 rounded-xl overflow-hidden shrink-0">
+                    <div className="size-16 sm:size-24 bg-gray-50 rounded-xl overflow-hidden shrink-0">
                       <img
                         src={item.image}
                         alt={item.title}
@@ -118,7 +128,7 @@ export const CartPage = () => {
                       />
                     </div>
 
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-slate-900 text-lg">
                         {item.title}
                       </h3>
@@ -126,24 +136,30 @@ export const CartPage = () => {
                         <div className="flex items-center border border-gray-200 rounded-lg">
                           <button
                             onClick={() => dispatch(decreaseQuantity(item._id))}
-                            className="p-2 max-sm:p-1 hover:text-blue-600"
+                            aria-label={`${item.title}: sayı azalt`}
+                            className="size-11 flex items-center justify-center hover:text-primary"
                           >
                             <Minus size={16} />
                           </button>
-                          <span className="w-10 text-center font-bold">
+                          <span
+                            aria-live="polite"
+                            className="w-8 sm:w-10 text-center font-bold"
+                          >
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => dispatch(increaseQuantity(item._id))}
                             disabled={item.quantity >= getItemLimit(item)}
-                            className="p-2 max-sm:p-1 enabled:hover:text-blue-600 disabled:text-gray-300 disabled:cursor-not-allowed"
+                            aria-label={`${item.title}: sayı artır`}
+                            className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed"
                           >
                             <Plus size={16} />
                           </button>
                         </div>
                         <button
                           onClick={() => handleRemove(item._id, item.title)}
-                          className="text-gray-400 max-sm:pl-5 hover:text-red-500 transition-colors"
+                          aria-label={`${item.title}: səbətdən sil`}
+                          className="size-11 flex items-center justify-center text-gray-500 hover:text-red-600 transition-colors"
                         >
                           <Trash2 size={20} />
                         </button>
@@ -161,9 +177,9 @@ export const CartPage = () => {
                       )}
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right max-sm:w-full">
                       <p className="font-bold text-slate-900 text-xl">
-                        {item.price * item.quantity} AZN
+                        {formatPrice(item.price * item.quantity)} AZN
                       </p>
                     </div>
                   </div>
@@ -171,29 +187,29 @@ export const CartPage = () => {
               </div>
 
               <div className="lg:col-span-1">
-                <div className="bg-white p-6 rounded-3xl shadow-lg sticky top-24">
+                <div className="bg-white p-6 rounded-3xl shadow-lg sticky top-32">
                   <h2 className="text-xl font-bold text-slate-900 mb-6">
                     Sifariş xülasəsi
                   </h2>
                   <div className="space-y-4">
                     <div className="flex justify-between">
                       <span>Cəmi:</span>
-                      <span className="font-bold">{subtotal} AZN</span>
+                      <span className="font-bold">{formatPrice(subtotal)} AZN</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Çatdırılma:</span>
-                      <span className="text-green-600 font-bold">
+                      <span className="text-green-700 font-bold">
                         {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
                       </span>
                     </div>
                     <div className="border-t pt-4 flex justify-between text-2xl font-bold">
                       <span>Toplam:</span>
-                      <span>{total} AZN</span>
+                      <span>{formatPrice(total)} AZN</span>
                     </div>
                     <button
                       onClick={handleCheckout}
                       disabled={isOverLimit}
-                      className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold mt-4 enabled:hover:bg-blue-700 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full bg-primary text-white py-3 rounded-2xl font-bold mt-4 enabled:hover:bg-primary-dark transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       Sifarişi Tamamla
                     </button>
@@ -203,18 +219,17 @@ export const CartPage = () => {
             </div>
           </>
         ) : (
-          <div className="text-center py-12">
-            <ShoppingBag size={64} className="mx-auto text-gray-300 mb-6" />
-            <h2 className="text-2xl font-bold mb-12">
-              Səbətiniz hazırda boşdur
-            </h2>
+          <EmptyState
+            icon={<ShoppingBag size={64} />}
+            title="Səbətiniz hazırda boşdur"
+          >
             <Link
               to="/products"
-              className="bg-blue-600 text-white px-8 py-3 rounded-xl"
+              className="inline-block bg-primary text-white px-8 py-3 rounded-xl hover:bg-primary-dark transition-colors"
             >
               Alış-verişə başla
             </Link>
-          </div>
+          </EmptyState>
         )}
 
         <div className="mt-24">
@@ -224,7 +239,7 @@ export const CartPage = () => {
             </h2>
             <Link
               to="/products"
-              className="text-blue-600 font-semibold hover:underline"
+              className="text-primary font-semibold hover:underline"
             >
               Hamısına bax
             </Link>

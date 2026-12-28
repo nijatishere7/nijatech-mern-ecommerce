@@ -1,4 +1,5 @@
 // Hooks
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useState } from "react";
 import { useListFilters } from "@/hooks/useListFilters";
 
@@ -16,7 +17,6 @@ import {
   Eye,
   CheckCircle2,
   Calendar,
-  Loader2,
   Trash2,
   XCircle,
 } from "lucide-react";
@@ -28,10 +28,10 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 
 // Utils
-import { ORDER_STATUS_LABELS, canCancelOrder } from "@/utils";
+import { ORDER_STATUS_LABELS, canCancelOrder, formatPrice } from "@/utils";
 
 // Components
-import { OrderStatusBadge, Pagination } from "@/components/shared";
+import { Loading, OrderStatusBadge, Pagination } from "@/components/shared";
 import { OrderDetailsModal } from "./OrderDetailsModal";
 
 const STATUS_CARDS = [
@@ -62,6 +62,8 @@ const STATUS_CARDS = [
 ];
 
 export const OrdersPage = () => {
+  usePageTitle("Sifarişlər");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -81,7 +83,7 @@ export const OrdersPage = () => {
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#135bec",
+      confirmButtonColor: "#155dfc",
       confirmButtonText: "Bəli",
       cancelButtonText: "Xeyr",
     });
@@ -95,17 +97,12 @@ export const OrdersPage = () => {
     }
   };
 
-  if (isLoading)
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="animate-spin text-[#135bec]" />
-      </div>
-    );
+  if (isLoading) return <Loading />;
 
   const OrderStatCard = ({ title, value, icon, color, bg }) => (
     <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between transition-all hover:shadow-md">
       <div>
-        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+        <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
           {title}
         </p>
         <h3 className="text-2xl font-bold text-slate-800 mt-1">{value}</h3>
@@ -132,18 +129,20 @@ export const OrdersPage = () => {
           <div className="relative flex-1">
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
             />
             <input
               type="text"
               placeholder="Sifariş ID və ya Müştəri adı..."
-              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-100 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#135bec]/10 transition-all"
+              aria-label="Sifariş axtar"
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <select
-              className="bg-slate-50 border border-slate-100 rounded-lg text-xs font-bold px-3 py-2 outline-none text-slate-600 cursor-pointer"
+              aria-label="Status"
+              className="bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs font-bold px-3 py-2 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
               onChange={(e) => setFilter("status", e.target.value)}
             >
               <option value="">Bütün Statuslar</option>
@@ -155,9 +154,10 @@ export const OrdersPage = () => {
             </select>
 
             <div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2">
-              <Calendar size={14} className="text-slate-400 ml-2" />
+              <Calendar size={14} className="text-slate-500 ml-2" />
               <select
-                className="bg-transparent text-xs font-bold px-2 py-2 outline-none text-slate-600 cursor-pointer"
+                aria-label="Tarix"
+                className="bg-transparent text-base sm:text-xs font-bold px-2 py-2 outline-none focus:ring-2 focus:ring-primary/40 text-slate-600 cursor-pointer"
                 value={filters.days ?? ""}
                 onChange={(e) => setFilter("days", e.target.value)}
               >
@@ -200,7 +200,7 @@ export const OrdersPage = () => {
                   className="hover:bg-slate-50/50 transition-colors group"
                 >
                   <td className="px-6 py-4">
-                    <span className="text-xs font-bold text-[#135bec]">
+                    <span className="text-xs font-bold text-primary">
                       #ORD-{order._id.slice(-4).toUpperCase()}
                     </span>
                   </td>
@@ -213,7 +213,7 @@ export const OrdersPage = () => {
                     {new Date(order.createdAt).toLocaleDateString("az-AZ")}
                   </td>
                   <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
-                    {order.totalPrice} ₼
+                    {formatPrice(order.totalPrice)} ₼
                   </td>
                   <td className="px-6 py-4 text-center">
                     <OrderStatusBadge status={order.status} />
@@ -225,14 +225,16 @@ export const OrdersPage = () => {
                           setSelectedOrder(order);
                           setIsModalOpen(true);
                         }}
-                        className="p-2 text-slate-400 hover:text-[#135bec] hover:bg-blue-50 rounded-lg transition-all"
+                        aria-label="Sifarişə bax"
+                        className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
                       >
                         <Eye size={18} />
                       </button>
                       {canCancelOrder(order) && (
                         <button
                           onClick={() => handleDelete(order._id)}
-                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                          aria-label="Sifarişi ləğv et"
+                          className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                         >
                           <Trash2 size={18} />
                         </button>

@@ -8,7 +8,7 @@ import {
 } from "@/redux/services/orderApi";
 
 // Icons
-import { ExternalLink, Eye, Trash2, Loader2, Package } from "lucide-react";
+import { ExternalLink, Eye, Trash2, Package } from "lucide-react";
 
 // Swal
 import Swal from "sweetalert2";
@@ -17,10 +17,10 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 
 // Utils
-import { canCancelOrder } from "@/utils";
+import { canCancelOrder, formatPrice } from "@/utils";
 
 // Components
-import { OrderStatusBadge } from "@/components/shared";
+import { Loading, OrderStatusBadge } from "@/components/shared";
 import { OrderDetailsModal } from "../../Orders/OrderDetailsModal";
 
 // React Router
@@ -43,7 +43,7 @@ export const Transactions = () => {
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#135bec",
+      confirmButtonColor: "#155dfc",
       confirmButtonText: "Bəli",
       cancelButtonText: "Xeyr",
     });
@@ -58,12 +58,7 @@ export const Transactions = () => {
     }
   };
 
-  if (isLoading)
-    return (
-      <div className="bg-white p-10 rounded-xl border border-slate-100 flex justify-center">
-        <Loader2 className="animate-spin text-[#135bec]" />
-      </div>
-    );
+  if (isLoading) return <Loading />;
 
   return (
     <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden col-span-12">
@@ -72,13 +67,13 @@ export const Transactions = () => {
           <h4 className="text-base md:text-lg font-bold text-slate-900 tracking-wide">
             Son Əməliyyatlar
           </h4>
-          <p className="text-xs md:text-sm text-slate-400 tracking-wide">
+          <p className="text-xs md:text-sm text-slate-500 tracking-wide">
             Sifarişlərin icra vəziyyəti
           </p>
         </div>
         <button
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
+          className="flex items-center gap-2 text-primary hover:bg-blue-50 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
         >
           Bütün siyahı <ExternalLink size={14} />
         </button>
@@ -110,7 +105,7 @@ export const Transactions = () => {
                 key={order._id}
                 className="hover:bg-slate-50/50 transition-colors group"
               >
-                <td className="px-6 py-4 text-xs font-bold text-[#135bec]">
+                <td className="px-6 py-4 text-xs font-bold text-primary">
                   #ORD-{order._id.slice(-4).toUpperCase()}
                 </td>
                 <td className="px-6 py-4">
@@ -122,7 +117,7 @@ export const Transactions = () => {
                   {new Date(order.createdAt).toLocaleDateString("az-AZ")}
                 </td>
                 <td className="px-6 py-4 text-center font-bold text-sm text-slate-900">
-                  {order.totalPrice} ₼
+                  {formatPrice(order.totalPrice)} ₼
                 </td>
                 <td className="px-6 py-4 text-center">
                   <OrderStatusBadge status={order.status} />
@@ -134,14 +129,16 @@ export const Transactions = () => {
                         setSelectedOrderId(order._id);
                         setIsModalOpen(true);
                       }}
-                      className="p-2 text-slate-400 hover:text-[#135bec] hover:bg-blue-50 rounded-lg transition-all"
+                      aria-label="Sifarişə bax"
+                      className="p-2 text-slate-500 hover:text-primary hover:bg-blue-50 rounded-lg transition-all"
                     >
                       <Eye size={18} />
                     </button>
                     {canCancelOrder(order) && (
                       <button
                         onClick={() => handleDelete(order._id)}
-                        className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                        aria-label="Sifarişi ləğv et"
+                        className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                       >
                         <Trash2 size={18} />
                       </button>

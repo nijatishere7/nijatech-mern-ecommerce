@@ -29,6 +29,7 @@ export const Header = () => {
             <Link
               target="_blank"
               to="https://www.instagram.com"
+              aria-label="Instagram"
               className="text-gray-300 hover:text-pink-500 transition-all"
             >
               <Instagram size={16} />
@@ -36,6 +37,7 @@ export const Header = () => {
             <Link
               target="_blank"
               to="https://www.facebook.com"
+              aria-label="Facebook"
               className="text-gray-300 hover:text-blue-500 transition-all"
             >
               <Facebook size={16} />
@@ -43,6 +45,7 @@ export const Header = () => {
             <Link
               target="_blank"
               to="https://www.youtube.com"
+              aria-label="Youtube"
               className="text-gray-300 hover:text-red-500 transition-all"
             >
               <Youtube size={16} />
