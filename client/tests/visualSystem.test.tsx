@@ -194,6 +194,11 @@ describe("the styles", () => {
     expect(onHome(/\bbg-(slate|gray)-[89]00\b|\btext-white\/\d+/g)).toEqual([]);
   });
 
+  it("have no dark blocks or loose colours in the catalog and on the product page", () => {
+    const loose = /\bbg-(slate|gray)-[89]00\b|\bbg-(blue|green|purple|yellow)-\d+\b|\btext-yellow-\d+/g;
+    expect(using(loose).filter((found) => /[\\/]Products?[\\/]/.test(found) && !/admin/.test(found))).toEqual([]);
+  });
+
   it("have flat colours", () => {
     expect(using(/bg-(linear|radial|gradient)-\S+/g)).toEqual([]);
   });

@@ -64,7 +64,7 @@ const lastRequest = () => requests.at(-1)!.searchParams;
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 // The filters are drawn twice; the second copy is the phone menu.
 const sidebar = () =>
-  within(screen.getAllByText("Filtrlər")[0].closest<HTMLElement>("div.space-y-4, div.sticky")!);
+  within(screen.getAllByRole("heading", { name: "Filtrlər" })[0].closest<HTMLElement>("div.space-y-4, div.sticky")!);
 
 describe("catalog filters", () => {
   it("asks the server for what the address says", async () => {
@@ -207,6 +207,18 @@ describe("active filters", () => {
 
     await waitFor(() => expect(category().getAttribute("aria-expanded")).toBe("false"));
     expect(address().has("category")).toBe(false);
+  });
+});
+
+describe("catalog title", () => {
+  it("is in one row with the number of products and the sort order", async () => {
+    await open("/products?category=Laptops");
+
+    const row = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
+    expect(within(row).getByText("1 məhsul tapıldı")).toBeTruthy();
+    const options = within(row).getAllByRole("option").map((option) => option.textContent);
+    // No order by rating: the shop has no reviews.
+    expect(options).toEqual(["Ən yenilər", "Qiymət: Aşağıdan yuxarıya", "Qiymət: Yuxarıdan aşağıya"]);
   });
 });
 

@@ -8,9 +8,9 @@ import { useSearchParams } from "react-router";
 // Components
 import {
   ActiveFilters,
-  ProductsPageBanner,
   ProductsPageFilters,
   ProductsPageProducts,
+  ProductsPageTitle,
 } from "./components";
 
 // Shared Components
@@ -115,15 +115,18 @@ export const ProductsPage = () => {
       <Breadcrumb
         categoryName={isDiscountPage ? "Endirimlər" : selectedCategory}
       />
-      <ProductsPageBanner
-        categoryName={isDiscountPage ? "Möhtəşəm Endirimlər" : selectedCategory}
-        count={data?.total}
-        isDiscountPage={isDiscountPage}
-        brandName={selectedCategory ? null : selectedBrands.join(", ")}
-        searchFromUrl={search}
-      />
       <div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <ProductsPageTitle
+            categoryName={selectedCategory}
+            count={data?.total}
+            isDiscountPage={isDiscountPage}
+            brandName={selectedCategory ? null : selectedBrands.join(", ")}
+            searchFromUrl={search}
+            sortBy={searchParams.get("sort") ?? "newest"}
+            onSort={(sort) => setFilters({ sort })}
+            openMobileFilters={() => setMobileFiltersOpen(true)}
+          />
           <div className="flex gap-8">
             <ProductsPageFilters
               selectedBrands={selectedBrands}
@@ -179,11 +182,8 @@ export const ProductsPage = () => {
               page={data?.page ?? 1}
               pages={data?.pages ?? 1}
               isFetching={isFetching}
-              sortBy={searchParams.get("sort") ?? "newest"}
-              onSort={(sort) => setFilters({ sort })}
               onPage={setPage}
               onClear={clearFilters}
-              openMobileFilters={() => setMobileFiltersOpen(true)}
             >
               <ActiveFilters filters={activeFilters} onClear={clearFilters} />
             </ProductsPageProducts>
