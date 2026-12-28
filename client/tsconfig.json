@@ -12,7 +12,7 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
 
-    // The pages are still JavaScript. They are read, but not checked.
+    // The shop's pages are still JavaScript. They are read, but not checked.
     "allowJs": true,
 
     "paths": { "@/*": ["./src/*"] }

@@ -1,4 +1,13 @@
-export const StatCard = ({ title, value, icon, color }) => (
+import type { ReactNode } from "react";
+
+type StatCardProps = {
+  title: string;
+  value: number;
+  icon: ReactNode;
+  color: string;
+};
+
+export const StatCard = ({ title, value, icon, color }: StatCardProps) => (
   <div className="bg-white p-5 rounded-xl border border-slate-100 flex items-center gap-4">
     <div className={`p-3 rounded-xl ${color}`}>{icon}</div>
     <div>

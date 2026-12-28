@@ -2,12 +2,12 @@
 import { baseApi } from "./baseApi";
 
 // Types
-import type { ListFilters, Paging, Role, User } from "@/types";
+import type { AdminUser, ListFilters, Paging, Role, User } from "@/types";
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     searchUsers: builder.query<
-      Paging & { users: User[]; counts: Record<Role, number> },
+      Paging & { users: AdminUser[]; counts: Record<Role, number> },
       ListFilters | void
     >({
       query: (params) => ({ url: "/users/search", params: params ?? undefined }),

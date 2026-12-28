@@ -57,7 +57,7 @@ const answers = {
 // computer, so it happens here and not inside the first test.
 beforeAll(async () => {
   configure({ asyncUtilTimeout: 4000 });
-  const pages = import.meta.glob("/src/pages/**/*.jsx");
+  const pages = import.meta.glob("/src/pages/**/*.{jsx,tsx}");
   await Promise.all(Object.values(pages).map((load) => load()));
 }, 60_000);
 

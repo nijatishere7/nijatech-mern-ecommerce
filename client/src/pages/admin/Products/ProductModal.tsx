@@ -1,5 +1,5 @@
 // Hooks
-import { useState } from "react";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { useDialog } from "@/hooks/useDialog";
 
 // Icons
@@ -12,12 +12,15 @@ import {
 } from "@/redux/services/productApi";
 
 // Utils
-import { CATEGORY_LABELS } from "@/utils";
+import { CATEGORY_LABELS, getErrorMessage } from "@/utils";
 
 // Toast
 import toast from "react-hot-toast";
 
-const EMPTY_PRODUCT = {
+// Types
+import type { Product, ProductFields } from "@/types";
+
+const EMPTY_PRODUCT: ProductFields = {
   title: "",
   price: "",
   discountedPrice: "",
@@ -35,8 +38,19 @@ const EMPTY_PRODUCT = {
   weight: "",
 };
 
-export const ProductModal = ({ onClose, editData }) => {
-  const [formData, setFormData] = useState(editData ?? EMPTY_PRODUCT);
+const SPECS = [
+  "ram",
+  "processor",
+  "screen",
+  "memory",
+  "vram",
+  "weight",
+] as const;
+
+type ProductModalProps = { onClose: () => void; editData: Product | null };
+
+export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
+  const [formData, setFormData] = useState<ProductFields>(editData ?? EMPTY_PRODUCT);
 
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
@@ -46,12 +60,14 @@ export const ProductModal = ({ onClose, editData }) => {
 
   const title = editData ? "Məhsulu Redaktə Et" : "Yeni Məhsul Əlavə Et";
 
-  const handleChange = (e) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageUrlChange = (index, value) => {
+  const handleImageUrlChange = (index: number, value: string) => {
     const newImages = [...formData.images];
     newImages[index] = value;
     setFormData((prev) => ({ ...prev, images: newImages }));
@@ -60,14 +76,14 @@ export const ProductModal = ({ onClose, editData }) => {
   const addImageField = () =>
     setFormData((prev) => ({ ...prev, images: [...prev.images, ""] }));
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     if (Number(formData.discountedPrice) >= Number(formData.price)) {
       return toast.error("Endirimli qiymət adi qiymətdən az olmalıdır");
     }
 
-    const dataToSubmit = {
+    const dataToSubmit: ProductFields = {
       ...formData,
       price: Number(formData.price),
       images: formData.images.filter((img) => img.trim() !== ""),
@@ -89,7 +105,7 @@ export const ProductModal = ({ onClose, editData }) => {
       }
       onClose();
     } catch (err) {
-      toast.error(err.data?.message || "Xəta baş verdi!", { id: loadingToast });
+      toast.error(getErrorMessage(err) || "Xəta baş verdi!", { id: loadingToast });
     }
   };
 
@@ -261,7 +277,7 @@ export const ProductModal = ({ onClose, editData }) => {
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                rows="3"
+                rows={3}
                 className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none resize-none"
                 placeholder="Məhsul haqqında ətraflı məlumat..."
               ></textarea>
@@ -273,25 +289,23 @@ export const ProductModal = ({ onClose, editData }) => {
               Texniki Özəlliklər
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {["ram", "processor", "screen", "memory", "vram", "weight"].map(
-                (spec) => (
-                  <div key={spec} className="space-y-1">
-                    <label
-                      htmlFor={`product-${spec}`}
-                      className="text-[10px] font-bold text-slate-500 uppercase ml-1"
-                    >
-                      {spec}
-                    </label>
-                    <input
-                      id={`product-${spec}`}
-                      name={spec}
-                      value={formData[spec] ?? ""}
-                      onChange={handleChange}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
-                    />
-                  </div>
-                ),
-              )}
+              {SPECS.map((spec) => (
+                <div key={spec} className="space-y-1">
+                  <label
+                    htmlFor={`product-${spec}`}
+                    className="text-[10px] font-bold text-slate-500 uppercase ml-1"
+                  >
+                    {spec}
+                  </label>
+                  <input
+                    id={`product-${spec}`}
+                    name={spec}
+                    value={formData[spec] ?? ""}
+                    onChange={handleChange}
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
+                  />
+                </div>
+              ))}
             </div>
           </section>
 

@@ -37,7 +37,10 @@ import { StatCard } from "../StatCard";
 import { ProductModal } from "./ProductModal";
 import { Loading, Pagination } from "@/components/shared";
 
-const ProductPicture = ({ src, alt }) => {
+// Types
+import type { Product } from "@/types";
+
+const ProductPicture = ({ src, alt }: { src?: string; alt: string }) => {
   const [isMissing, setIsMissing] = useState(false);
 
   if (!src || isMissing)
@@ -70,9 +73,9 @@ export const ProductsPage = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     const result = await Swal.fire({
       title: "Əminsiniz?",
       text: "Bu məhsul tamamilə silinəcək!",
@@ -83,7 +86,6 @@ export const ProductsPage = () => {
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Xeyr",
       background: "#fff",
-      borderRadius: "16px",
     });
 
     if (result.isConfirmed) {
@@ -96,7 +98,7 @@ export const ProductsPage = () => {
     }
   };
 
-  const handleEdit = (product) => {
+  const handleEdit = (product: Product) => {
     setSelectedProduct(product);
     setIsModalOpen(true);
   };

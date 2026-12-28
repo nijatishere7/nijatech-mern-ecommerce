@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentType } from "react";
 import { Toaster } from "react-hot-toast";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
@@ -28,8 +29,13 @@ const order = {
 };
 const user = { _id: "u1", name: "Aysel", email: "aysel@example.com", role: "user", createdAt: order.createdAt };
 
-let answers; // by path
-let requests;
+let answers: Record<string, Record<string, unknown>>; // by path
+let requests: {
+  path: string;
+  method: string;
+  params: URLSearchParams;
+  body: unknown;
+}[];
 
 beforeEach(() => {
   localStorage.setItem("userInfo", JSON.stringify(admin));
@@ -89,9 +95,12 @@ beforeEach(() => {
   );
 });
 
-const open = async (load, name) => {
+const open = async <Name extends string>(
+  load: () => Promise<Record<Name, ComponentType>>,
+  name: Name,
+) => {
   const { store } = await import("@/redux/store");
-  const Page = (await load())[name];
+  const Page: ComponentType = (await load())[name];
   return render(
     <Provider store={store}>
       <Toaster />
@@ -102,11 +111,11 @@ const open = async (load, name) => {
   );
 };
 const paths = () => requests.map(({ path }) => path);
-const change = (element, value) => fireEvent.change(element, { target: { value } });
+const change = (element: Element, value: string) => fireEvent.change(element, { target: { value } });
 
 describe("dashboard", () => {
   const openDashboard = () => open(() => import("@/pages/admin/Dashboard/Dashboard"), "Dashboard");
-  const card = async (title) => (await screen.findByText(title)).parentElement.textContent;
+  const card = async (title: string) => (await screen.findByText(title)).parentElement!.textContent;
 
   it("shows the server's figures and nothing invented", async () => {
     await openDashboard();
@@ -125,7 +134,7 @@ describe("dashboard", () => {
     answers["/admin/stats"].sales = [{ year: 2023, month: 2, total: 700, orders: 5 }];
     await openDashboard();
     await screen.findByText("Aylıq Satış Performansı");
-    const select = await screen.findByRole("combobox");
+    const select = await screen.findByRole<HTMLSelectElement>("combobox");
 
     await waitFor(() => expect([...select.options].map(({ value }) => value)).toEqual([`${year}`, "2023"]));
     expect(select.value).toBe(`${year}`);
@@ -159,7 +168,7 @@ describe("header", () => {
   it("shows the three latest notifications with their date", async () => {
     await openHeader();
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
-    fireEvent.click(document.querySelector(".lucide-bell").closest("button"));
+    fireEvent.click(document.querySelector(".lucide-bell")!.closest("button")!);
 
     expect(await screen.findByText(/Aysel tərəfindən #0ABCDE/)).toBeTruthy();
     expect(screen.getByText(/Murad \(murad@example.com\) sistemə qoşuldu/)).toBeTruthy();
@@ -198,7 +207,9 @@ describe("header", () => {
 });
 
 it("the sidebar counts products without downloading them", async () => {
-  await open(() => import("@/components/layouts/AdminLayout/Sidebar/Sidebar"), "Sidebar");
+  const { Sidebar } = await import("@/components/layouts/AdminLayout/Sidebar/Sidebar");
+  const Page = () => <Sidebar isOpen onClose={() => {}} />;
+  await open(async () => ({ Page }), "Page");
 
   expect(await screen.findByText(/^27 /)).toBeTruthy();
   expect(paths()).toEqual(["/products/category-counts"]);
@@ -214,7 +225,7 @@ describe("notifications page", () => {
     expect(screen.getByText(/Silinmiş hesab tərəfindən #0FFFFF/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Növbəti" }));
-    await waitFor(() => expect(requests.at(-1).params.get("page")).toBe("2"));
+    await waitFor(() => expect(requests.at(-1)!.params.get("page")).toBe("2"));
   });
 });
 
@@ -228,11 +239,11 @@ describe("orders page", () => {
     await openOrders();
 
     expect(requests[0].params.has("days")).toBe(false);
-    const days = screen.getAllByRole("combobox")[1];
+    const days = screen.getAllByRole<HTMLSelectElement>("combobox")[1];
     expect(days.selectedOptions[0].textContent).toBe("Bütün tarixlər");
 
     change(days, "7");
-    await waitFor(() => expect(requests.at(-1).params.get("days")).toBe("7"));
+    await waitFor(() => expect(requests.at(-1)!.params.get("days")).toBe("7"));
     change(days, "");
     await waitFor(() => expect(days.value).toBe(""));
   });
@@ -242,7 +253,7 @@ describe("orders page", () => {
 
     const cards = screen
       .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.parentElement.textContent);
+      .map((heading) => heading.parentElement!.textContent);
     expect(cards).toEqual(["Hazırlanır5", "Yoldadır4", "Çatdırıldı3", "Ləğv edilib2"]);
   });
 });
@@ -250,7 +261,7 @@ describe("orders page", () => {
 describe("users page", () => {
   const openUsers = async () => {
     await open(() => import("@/pages/admin/Users/Users"), "UsersPage");
-    return within((await screen.findByText("Aysel")).closest("tr"));
+    return within((await screen.findByText("Aysel")).closest("tr")!);
   };
 
   it("sends the role it asks for", async () => {
@@ -266,7 +277,7 @@ describe("users page", () => {
   it("offers no role change for your own account", async () => {
     await openUsers();
 
-    const own = within(screen.getByText("admin@example.com").closest("tr"));
+    const own = within(screen.getByText("admin@example.com").closest("tr")!);
     expect(own.queryByTitle("Admin et")).toBeNull();
     expect(own.queryByTitle("Adi istifadəçi et")).toBeNull();
   });
@@ -276,13 +287,13 @@ describe("product window", () => {
   const openWindow = async () => {
     await open(() => import("@/pages/admin/Products/Products"), "ProductsPage");
     await screen.findByText("Laptop");
-    fireEvent.click(document.querySelector("tbody button"));
+    fireEvent.click(document.querySelector("tbody button")!);
   };
 
   it("offers the shop's categories instead of free text", async () => {
     await openWindow();
 
-    const select = screen.getByLabelText("Kateqoriya");
+    const select = screen.getByLabelText<HTMLSelectElement>("Kateqoriya");
     expect(select.tagName).toBe("SELECT");
     expect(select.value).toBe("Laptops");
     expect([...select.options].map(({ value }) => value)).toEqual([
@@ -302,8 +313,8 @@ describe("product window", () => {
   it("refuses a discount that is not below the price before sending", async () => {
     await openWindow();
 
-    change(document.querySelector("[name=discountedPrice]"), "1000");
-    fireEvent.submit(document.querySelector("form"));
+    change(document.querySelector("[name=discountedPrice]")!, "1000");
+    fireEvent.submit(document.querySelector("form")!);
 
     expect(await screen.findByText("Endirimli qiymət adi qiymətdən az olmalıdır")).toBeTruthy();
     expect(requests.some(({ method }) => method === "PUT")).toBe(false);
@@ -314,8 +325,8 @@ describe("settings", () => {
   it("shows the email but does not let it be edited", async () => {
     await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
 
-    expect(screen.getByDisplayValue("admin@example.com").disabled).toBe(true);
-    expect(screen.getByDisplayValue("Admin").disabled).toBe(false);
+    expect(screen.getByDisplayValue<HTMLInputElement>("admin@example.com").disabled).toBe(true);
+    expect(screen.getByDisplayValue<HTMLInputElement>("Admin").disabled).toBe(false);
   });
 
   it("refuses an empty name before sending anything", async () => {
@@ -336,7 +347,7 @@ describe("settings", () => {
     const saves = () => requests.filter(({ path }) => path === "/auth/profile").length;
     await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
     const save = () => fireEvent.click(screen.getByText("Dəyişiklikləri Saxla"));
-    fireEvent.change(document.querySelector("input[type=file]"), {
+    fireEvent.change(document.querySelector("input[type=file]")!, {
       target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
     });
 
@@ -382,7 +393,7 @@ describe("controls that did nothing", () => {
 describe("products page", () => {
   const openProducts = async () => {
     await open(() => import("@/pages/admin/Products/Products"), "ProductsPage");
-    return within((await screen.findByText("Laptop")).closest("tr"));
+    return within((await screen.findByText("Laptop")).closest("tr")!);
   };
 
   it("shows an icon in place of a picture that is missing", async () => {
@@ -396,7 +407,7 @@ describe("products page", () => {
 
   it("opens an empty form for a new product, also after editing one", async () => {
     const row = await openProducts();
-    const name = () => document.querySelector("[name=title]").value;
+    const name = () => document.querySelector<HTMLInputElement>("[name=title]")!.value;
 
     fireEvent.click(row.getByRole("button", { name: "Redaktə et" }));
     expect(name()).toBe("Laptop");
@@ -411,7 +422,7 @@ it("the settings show the saved name and picture", async () => {
   const saved = { ...admin, name: "Yeni ad", avatar: "/new.png" };
   answers["/auth/profile"] = saved;
   await open(() => import("@/pages/admin/Settings/Settings"), "SettingsPage");
-  const name = () => document.querySelector("[name=name]");
+  const name = () => document.querySelector<HTMLInputElement>("[name=name]")!;
   expect(name().value).toBe("Admin");
 
   change(name(), " Yeni ad ");

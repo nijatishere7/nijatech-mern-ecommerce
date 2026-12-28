@@ -4,6 +4,7 @@ import { useListFilters } from "@/hooks/useListFilters";
 
 // Redux
 import { useSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
 import {
   useSearchUsersQuery,
   useDeleteUserMutation,
@@ -24,13 +25,18 @@ import {
   Trash2,
   Search,
   Mail,
-  UserPlus,
   ShieldAlert,
 } from "lucide-react";
 
 // Components
 import { StatCard } from "../StatCard";
 import { Loading, Pagination } from "@/components/shared";
+
+// Utils
+import { getErrorMessage } from "@/utils";
+
+// Types
+import type { Role } from "@/types";
 
 export const UsersPage = () => {
   usePageTitle("İstifadəçilər");
@@ -45,9 +51,9 @@ export const UsersPage = () => {
 
   const [updateRole] = useUpdateUserRoleMutation();
 
-  const { user: currentUser } = useSelector((state) => state.auth);
+  const { user: currentUser } = useSelector((state: RootState) => state.auth);
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     const result = await Swal.fire({
       title: "Əminsiniz?",
       text: "Bu istifadəçi tamamilə silinəcək!",
@@ -58,7 +64,6 @@ export const UsersPage = () => {
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Xeyr",
       background: "#fff",
-      borderRadius: "16px",
     });
 
     if (result.isConfirmed) {
@@ -66,17 +71,17 @@ export const UsersPage = () => {
         await deleteUser(id).unwrap();
         toast.success("İstifadəçi uğurla silindi!");
       } catch (err) {
-        toast.error(err.data?.message || "Silinmə zamanı xəta baş verdi.");
+        toast.error(getErrorMessage(err) || "Silinmə zamanı xəta baş verdi.");
       }
     }
   };
 
-  const handleRoleChange = async (id, role) => {
+  const handleRoleChange = async (id: string, role: Role) => {
     try {
       await updateRole({ id, role }).unwrap();
       toast.success("İstifadəçi rolu yeniləndi!");
     } catch (err) {
-      toast.error(err.data?.message || "Rol dəyişdirilə bilmədi.");
+      toast.error(getErrorMessage(err) || "Rol dəyişdirilə bilmədi.");
     }
   };
 

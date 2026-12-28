@@ -2,13 +2,28 @@
 import { useGetStatsQuery } from "@/redux/services/adminApi";
 
 // Icons
-import { Users, Wallet, ShoppingBag, ShoppingCart } from "lucide-react";
+import {
+  Users,
+  Wallet,
+  ShoppingBag,
+  ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
 
 // Utils
 import { formatPrice } from "@/utils";
 
 // Components
 import { Loading } from "@/components/shared";
+
+type StatCardProps = {
+  title: string;
+  value: string | number;
+  note: string;
+  icon: LucideIcon;
+  colorClass: string;
+  bgClass: string;
+};
 
 const StatCard = ({
   title,
@@ -17,7 +32,7 @@ const StatCard = ({
   icon: Icon,
   colorClass,
   bgClass,
-}) => (
+}: StatCardProps) => (
   <div className="bg-white p-5 md:p-6 rounded-xl border border-slate-100 flex items-center justify-between shadow-xs transition-all hover:shadow-md">
     <div className="flex-1 min-w-0">
       <p className="text-slate-500 text-sm font-medium tracking-wide truncate">

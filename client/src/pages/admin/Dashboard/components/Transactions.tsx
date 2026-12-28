@@ -17,7 +17,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 
 // Utils
-import { canCancelOrder, formatPrice } from "@/utils";
+import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
 
 // Components
 import { Loading, OrderStatusBadge } from "@/components/shared";
@@ -30,7 +30,7 @@ export const Transactions = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const { data, isLoading } = useSearchOrdersQuery({ page: 1 });
 
@@ -38,7 +38,7 @@ export const Transactions = () => {
 
   const [deleteOrder] = useDeleteOrderMutation();
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     const result = await Swal.fire({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       icon: "warning",
@@ -53,7 +53,7 @@ export const Transactions = () => {
         await deleteOrder(id).unwrap();
         toast.success("Sifariş ləğv edildi");
       } catch (err) {
-        toast.error(err.data?.message || "Xəta baş verdi");
+        toast.error(getErrorMessage(err) || "Xəta baş verdi");
       }
     }
   };

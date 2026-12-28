@@ -8,7 +8,7 @@ import { HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
 export const HelpCenterPage = () => {
   usePageTitle("Yardım Mərkəzi");
 
-  const [openFaq, setOpenFaq] = useState(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const faqs = [
     {
