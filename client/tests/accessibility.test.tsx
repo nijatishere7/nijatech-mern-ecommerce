@@ -77,7 +77,7 @@ beforeEach(() => {
   );
 });
 
-const open = async (path: string, state?: { activeTab: string }) => {
+const open = async (path: string) => {
   const { default: API } = await import("@/api/axios");
   API.defaults.adapter = async (config: InternalAxiosRequestConfig) => ({
     data: [order],
@@ -91,7 +91,7 @@ const open = async (path: string, state?: { activeTab: string }) => {
   const { AdminRouter } = await import("@/routes/AdminRouter");
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[{ pathname: path, state }]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/*" element={<PublicRouter />} />
           <Route path="/admin/*" element={<AdminRouter />} />
@@ -173,9 +173,9 @@ describe("every page", () => {
     }
   });
 
-  it.each(["orders", "settings"])("the profile names the controls of %s", async (activeTab) => {
+  it.each(["orders", "settings"])("the profile names the controls of %s", async (tab) => {
     signIn();
-    await open("/profile", { activeTab });
+    await open(`/profile?tab=${tab}`);
 
     expect(unnamed()).toEqual([]);
   });

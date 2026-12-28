@@ -378,7 +378,7 @@ describe("controls that did nothing", () => {
     const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
     render(
       <Provider store={store}>
-        <MemoryRouter initialEntries={[{ pathname: "/", state: { activeTab: "settings" } }]}>
+        <MemoryRouter initialEntries={["/?tab=settings"]}>
           <ProfilePage />
         </MemoryRouter>
       </Provider>,

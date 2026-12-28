@@ -148,12 +148,23 @@ export const ProductDetails = () => {
   const maxQuantity = getMaxQuantity(product);
   const categoryName = CATEGORY_LABELS[product.category] ?? product.category;
 
+  const cartButton = (
+    <button
+      onClick={() => addToCart(product, { quantity })}
+      disabled={maxQuantity === 0}
+      className="flex-1 h-12 bg-primary text-white rounded-3xl font-bold text-lg flex items-center justify-center gap-3 enabled:hover:bg-primary-dark enabled:hover:-translate-y-1 transition-all shadow-2xl shadow-blue-200 disabled:bg-gray-200 disabled:text-gray-600 disabled:shadow-none disabled:cursor-not-allowed"
+    >
+      <ShoppingCart size={24} />
+      {maxQuantity === 0 ? "Stokda yoxdur" : "Səbətə əlavə et"}
+    </button>
+  );
+
   return (
-    <div className="bg-white min-h-screen pb-20">
+    <div className="bg-white min-h-screen lg:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors mb-8 group font-semibold"
+          className="flex items-center gap-2 text-gray-500 hover:text-primary transition-colors py-2.5 mb-5 group font-semibold"
         >
           <ChevronLeft
             size={20}
@@ -273,14 +284,7 @@ export const ProductDetails = () => {
               )}
 
               <div className="flex gap-4">
-                <button
-                  onClick={() => addToCart(product, { quantity })}
-                  disabled={maxQuantity === 0}
-                  className="flex-3 h-12 bg-primary text-white rounded-3xl font-bold text-lg flex items-center justify-center gap-3 enabled:hover:bg-primary-dark enabled:hover:-translate-y-1 transition-all shadow-2xl shadow-blue-200 disabled:bg-gray-200 disabled:text-gray-600 disabled:shadow-none disabled:cursor-not-allowed"
-                >
-                  <ShoppingCart size={24} />
-                  {maxQuantity === 0 ? "Stokda yoxdur" : "Səbətə əlavə et"}
-                </button>
+                <div className="flex-3 flex max-lg:hidden">{cartButton}</div>
                 <button
                   onClick={handleWishlist}
                   aria-label="İstək siyahısına əlavə et"
@@ -358,6 +362,17 @@ export const ProductDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* On phones the button would be far below the pictures. */}
+      <section
+        aria-label="Səbətə əlavə etmək"
+        className="lg:hidden sticky bottom-0 z-50 mt-12 px-4 py-3 flex items-center gap-4 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
+      >
+        <p className="text-xl font-bold text-slate-900 whitespace-nowrap">
+          {formatPrice(product.discountedPrice || product.price)} AZN
+        </p>
+        {cartButton}
+      </section>
     </div>
   );
 };

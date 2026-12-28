@@ -26,11 +26,11 @@ const order = (status: string, extra?: object) => ({
 
 const all = () => Object.keys(LABELS).map((status) => order(status));
 
-const renderPage = async (Page: ComponentType, state?: { activeTab: string }) => {
+const renderPage = async (Page: ComponentType, search = "") => {
   const { store } = await import("@/redux/store");
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[{ pathname: "/", state }]}>
+      <MemoryRouter initialEntries={[`/${search}`]}>
         <Page />
       </MemoryRouter>
     </Provider>,
@@ -38,7 +38,7 @@ const renderPage = async (Page: ComponentType, state?: { activeTab: string }) =>
 };
 
 describe("profile", () => {
-  const openProfile = async (activeTab: string) => {
+  const openProfile = async (tab: string) => {
     localStorage.setItem("userInfo", JSON.stringify({ _id: "u1", name: "Aysel" }));
     const { default: API } = await import("@/api/axios");
     API.defaults.adapter = async (config: InternalAxiosRequestConfig) => ({
@@ -49,7 +49,7 @@ describe("profile", () => {
       config,
     });
     const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
-    await renderPage(ProfilePage, { activeTab });
+    await renderPage(ProfilePage, `?tab=${tab}`);
   };
 
   it("labels every status and offers cancelling only for active orders", async () => {

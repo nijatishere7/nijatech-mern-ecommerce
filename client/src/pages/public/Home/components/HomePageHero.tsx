@@ -142,19 +142,23 @@ export const HomePageHero = () => {
           <ChevronRight size={30} />
         </button>
 
-        <div className="absolute left-1/2 bottom-10 -translate-x-1/2 flex space-x-3 z-30">
+        <div className="absolute left-1/2 bottom-6 -translate-x-1/2 flex z-30">
           {heroProducts.map((_, index) => (
             <button
               key={index}
               onClick={() => swiperInstance?.slideToLoop(index)}
               aria-label={`Slayd ${index + 1}`}
               aria-current={activeIndex === index}
-              className={`h-2.5 rounded-full transition-all duration-500 ${
-                activeIndex === index
-                  ? "bg-white w-7"
-                  : "bg-white/30 w-3 hover:bg-white/50"
-              }`}
-            />
+              className="group/dot size-10 flex items-center justify-center"
+            >
+              <span
+                className={`h-2.5 rounded-full transition-all duration-500 ${
+                  activeIndex === index
+                    ? "bg-white w-7"
+                    : "bg-white/30 w-3 group-hover/dot:bg-white/50"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </Swiper>

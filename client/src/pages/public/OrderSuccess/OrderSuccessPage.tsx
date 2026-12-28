@@ -108,9 +108,7 @@ export const OrderSuccessPage = () => {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <button
-                onClick={() =>
-                  navigate("/profile", { state: { activeTab: "orders" } })
-                }
+                onClick={() => navigate("/profile?tab=orders")}
                 className="flex-1 bg-white border-2 border-slate-200 text-slate-700 py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-all group"
               >
                 <ClipboardList size={20} className="text-primary" />

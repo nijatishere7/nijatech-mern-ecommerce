@@ -61,17 +61,17 @@ export const ProductsPageFilters = ({
           )}
         </div>
 
-        <div className="space-y-4">
+        <div>
           {Object.entries(CATEGORY_LABELS).map(([category, label]) => {
             const brands = brandsByCategory[category] ?? [];
             const isOpen = selectedCategory === category;
 
             return (
-              <div key={category} className="border-b border-gray-300 pb-4">
+              <div key={category} className="border-b border-gray-300">
                 <button
                   onClick={() => setSelectedCategory(isOpen ? null : category)}
                   aria-expanded={isOpen}
-                  className={`w-full flex items-center justify-between text-sm font-semibold transition ${
+                  className={`w-full py-3.5 flex items-center justify-between text-sm font-semibold transition ${
                     isOpen ? "text-primary" : "text-gray-900"
                   } hover:text-primary`}
                 >
@@ -82,11 +82,11 @@ export const ProductsPageFilters = ({
                 </button>
 
                 {isOpen && (
-                  <div className="mt-3 space-y-2">
+                  <div className="pb-4 lg:space-y-2">
                     {brands.map((brand) => (
                       <label
                         key={brand}
-                        className="flex items-center cursor-pointer group"
+                        className="max-lg:py-2.5 flex items-center cursor-pointer group"
                       >
                         <input
                           type="checkbox"

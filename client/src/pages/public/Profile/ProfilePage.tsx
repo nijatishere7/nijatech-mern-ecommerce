@@ -10,7 +10,7 @@ import type { RootState } from "@/redux/store";
 import API from "@/api/axios";
 
 // React Router
-import { Navigate, useLocation } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 
 // Components
 import { ProfileInfo } from "./ProfileInfo";
@@ -18,27 +18,28 @@ import { OrderHistory } from "./OrderHistory";
 import { ProfileSidebar } from "./ProfileSidebar";
 import { AccountSettings } from "./AccountSettings";
 
+// Utils
+import { PROFILE_TABS } from "./profileTabs";
+
 // Types
 import type { Order } from "@/types";
 
 export const ProfilePage = () => {
   usePageTitle("Profil");
 
-  const [activeTab, setActiveTab] = useState("profile");
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [orders, setOrders] = useState<Order[]>([]);
+  const activeTab =
+    PROFILE_TABS.find(({ id }) => id === searchParams.get("tab"))?.id ??
+    "profile";
 
-  const [loadingOrders, setLoadingOrders] = useState(true);
+  const [orders, setOrders] = useState<Order[]>(); // missing until they load
 
-  const location = useLocation();
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const [attempt, setAttempt] = useState(1);
 
   const { user } = useSelector((state: RootState) => state.auth);
-
-  useEffect(() => {
-    if (location.state?.activeTab) {
-      setActiveTab(location.state.activeTab);
-    }
-  }, [location]);
 
   useEffect(() => {
     const fetchMyOrders = async () => {
@@ -47,17 +48,21 @@ export const ProfilePage = () => {
         setOrders(data);
       } catch (error) {
         console.error("Sifarişlər yüklənərkən xəta:", (error as Error).message);
-      } finally {
-        setLoadingOrders(false);
+        setHasFailed(true);
       }
     };
 
     if (user) fetchMyOrders();
-  }, [user]);
+  }, [user, attempt]);
+
+  const retryOrders = () => {
+    setHasFailed(false);
+    setAttempt(attempt + 1);
+  };
 
   const markCancelled = (orderId: string) =>
     setOrders((current) =>
-      current.map((order): Order =>
+      current?.map((order): Order =>
         order._id === orderId ? { ...order, status: "cancelled" } : order,
       ),
     );
@@ -65,12 +70,14 @@ export const ProfilePage = () => {
   if (!user) return <Navigate to="/auth" replace />;
 
   return (
-    <div className="bg-[#f8faff] py-12 md:py-20">
-      <div className="max-w-7xl mx-auto px-4 flex flex-col lg:flex-row gap-8">
+    <div className="bg-[#f8faff] py-4 md:py-12 lg:py-20">
+      <div className="max-w-7xl mx-auto px-4 flex flex-col lg:flex-row gap-4 lg:gap-8">
         <ProfileSidebar
           user={user}
           activeTab={activeTab}
-          onSelect={setActiveTab}
+          onSelect={(tab) =>
+            setSearchParams({ tab }, { state: { keepScroll: true } })
+          }
         />
 
         <div className="flex-1 min-w-0 space-y-6">
@@ -80,7 +87,8 @@ export const ProfilePage = () => {
           {activeTab === "orders" && (
             <OrderHistory
               orders={orders}
-              isLoading={loadingOrders}
+              hasFailed={hasFailed}
+              onRetry={retryOrders}
               onCancelled={markCancelled}
             />
           )}

@@ -50,7 +50,10 @@ const Field = ({ id, label, value, children }: FieldProps) => (
   </div>
 );
 
-type ProfileInfoProps = { user: User; orders: Order[] };
+type ProfileInfoProps = {
+  user: User;
+  orders?: Order[]; // missing until they load
+};
 
 export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
   const dispatch = useDispatch();
@@ -75,25 +78,29 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
   };
 
   const stats = {
-    totalOrders: orders.length,
+    totalOrders: orders?.length ?? "—",
     cartCount: cartItems.length,
     totalSpent: orders
-      .filter((order) => order.status === "delivered")
-      .reduce((acc, item) => acc + item.totalPrice, 0),
+      ? `${formatPrice(
+          orders
+            .filter((order) => order.status === "delivered")
+            .reduce((acc, item) => acc + item.totalPrice, 0),
+        )} AZN`
+      : "—",
   };
 
   return (
-    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 relative">
+    <div className="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-gray-100 relative">
       <button
         onClick={() => setIsModalOpen(true)}
         aria-label="Redaktə et"
-        className="absolute top-8 right-8 flex items-center gap-2 px-3 py-1.5 border border-blue-400 text-primary rounded-lg text-sm font-bold hover:bg-blue-50 transition-all"
+        className="absolute top-4 right-4 sm:top-7 sm:right-8 min-h-10 flex items-center gap-2 px-3 py-1.5 border border-blue-400 text-primary rounded-lg text-sm font-bold hover:bg-blue-50 transition-all"
       >
         <Edit3 size={16} />{" "}
         <span className="hidden sm:block">Redaktə et</span>
       </button>
 
-      <h2 className="text-2xl font-bold text-slate-900 mb-8">
+      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-8">
         Şəxsi məlumatlar
       </h2>
 
@@ -144,7 +151,7 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
 
           <div className="bg-green-200 p-6 rounded-2xl border border-green-100">
             <p className="text-2xl font-bold text-green-800 mb-2">
-              {formatPrice(stats.totalSpent)} AZN
+              {stats.totalSpent}
             </p>
             <p className="text-sm font-semibold text-gray-700">
               Ümumi xərc
