@@ -18,6 +18,10 @@ const laptop = {
   images: ["/l.png"],
   brand: "Acer",
   category: "Laptops",
+  processor: "Intel Core i7",
+  ram: "16GB",
+  memory: "512GB SSD",
+  screen: "14 inch OLED",
   stock: 5,
 } as Partial<Product> as Product;
 
@@ -46,18 +50,60 @@ beforeEach(() => {
 describe("the one product card", () => {
   const showsEverything = () => {
     expect(screen.getByText("Acer")).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Reytinq: 4.2 / 5" })).toBeTruthy();
+    expect(screen.getByText("16GB · 512GB SSD · Intel Core i7")).toBeTruthy();
     expect(screen.getByText("-17%")).toBeTruthy();
     expect(screen.getByText("1.000 AZN")).toBeTruthy();
     expect(screen.getByText("1.200 AZN").className).toContain("line-through");
-    expect(screen.getByRole("link", { name: "Ətraflı" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Laptop" })).toBeTruthy();
   };
 
-  it("shows the brand, rating and old price", async () => {
+  it("shows the brand, specs and old price", async () => {
     const { ProductCard } = await import("@/components/shared");
     await open(() => <ProductCard product={laptop} />);
 
     showsEverything();
+  });
+
+  const openCard = async (changes: Partial<Product>) => {
+    const { ProductCard } = await import("@/components/shared");
+    await open(() => <ProductCard product={{ ...laptop, ...changes }} />);
+  };
+
+  it("has one link and two buttons: the heart and the cart", async () => {
+    await openCard({});
+
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("shows no rating, because the shop has no reviews", async () => {
+    await openCard({});
+
+    expect(screen.queryByRole("img", { name: /Reytinq/ })).toBeNull();
+    expect(screen.queryByText(/4\.2/)).toBeNull();
+  });
+
+  it.each([
+    [6.9, null],
+    [7, "-7%"],
+    [7.1, "-7%"],
+    [10.1, "-10%"],
+  ])("a discount of %s% has the badge %s", async (discountPercentage, badge) => {
+    await openCard({ discountPercentage });
+
+    expect(screen.queryByText(/^-.*%$/)?.textContent ?? null).toBe(badge);
+    expect(screen.getByText("1.200 AZN")).toBeTruthy();
+  });
+
+  it.each([
+    ["a monitor", { screen: "27 inch 165Hz QHD" }, "27 inch 165Hz QHD"],
+    ["a graphics card", { vram: "12GB GDDR6X" }, "12GB GDDR6X"],
+    ["a mouse, which has none", {}, ""],
+  ])("shows the specs of %s", async (_name, specs, line) => {
+    const none = { processor: null, ram: null, memory: null, screen: null, vram: null };
+    await openCard({ ...none, ...specs });
+
+    expect(document.body.textContent).toContain(`AcerLaptop${line}1.000 AZN`);
   });
 
   const openWishlist = async () => {

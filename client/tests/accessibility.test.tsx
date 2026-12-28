@@ -286,13 +286,6 @@ describe("states that were only visible as a colour or not at all", () => {
     expect(question.getAttribute("aria-expanded")).toBe("true");
     expect(answer.closest("[inert]")).toBeNull();
   });
-
-  it("4.8 shows as five stars", async () => {
-    await open("/products");
-
-    const rating = screen.getByRole("img", { name: "Reytinq: 4.8 / 5" });
-    expect(rating.querySelectorAll(".fill-yellow-400")).toHaveLength(5);
-  });
 });
 
 describe("prices", () => {
