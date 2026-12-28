@@ -72,6 +72,7 @@ export const WishlistPage = () => {
                 <img
                   src={item.image || item.images?.[0]}
                   alt={item.title}
+                  loading="lazy"
                   className="max-h-full object-contain group-hover:scale-110 transition-transform duration-500"
                 />
                 <button

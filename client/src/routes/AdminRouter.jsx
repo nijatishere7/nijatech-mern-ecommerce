@@ -7,15 +7,39 @@ import { useSelector } from "react-redux";
 // Layout
 import { AdminLayout } from "@/components/layouts/AdminLayout/AdminLayout";
 
+// Utils
+import { lazyPage } from "@/utils";
+
 // Pages
-import { NotFoundPage } from "@/pages/NotFound";
-import { Dashboard } from "@/pages/admin/Dashboard";
-import { UsersPage } from "@/pages/admin/Users/Users";
-import { OrdersPage } from "@/pages/admin/Orders/Orders";
-import { ProductsPage } from "@/pages/admin/Products/Products";
-import { SettingsPage } from "@/pages/admin/Settings/Settings";
-import { HelpCenterPage } from "@/pages/admin/HelpCenter/HelpCenter";
-import { NotificationsPage } from "@/pages/admin/Notifications/Notifications";
+const NotFoundPage = lazyPage(() => import("@/pages/NotFound"), "NotFoundPage");
+const Dashboard = lazyPage(
+  () => import("@/pages/admin/Dashboard"),
+  "Dashboard",
+);
+const UsersPage = lazyPage(
+  () => import("@/pages/admin/Users/Users"),
+  "UsersPage",
+);
+const OrdersPage = lazyPage(
+  () => import("@/pages/admin/Orders/Orders"),
+  "OrdersPage",
+);
+const ProductsPage = lazyPage(
+  () => import("@/pages/admin/Products/Products"),
+  "ProductsPage",
+);
+const SettingsPage = lazyPage(
+  () => import("@/pages/admin/Settings/Settings"),
+  "SettingsPage",
+);
+const HelpCenterPage = lazyPage(
+  () => import("@/pages/admin/HelpCenter/HelpCenter"),
+  "HelpCenterPage",
+);
+const NotificationsPage = lazyPage(
+  () => import("@/pages/admin/Notifications/Notifications"),
+  "NotificationsPage",
+);
 
 export const AdminRouter = () => {
   const { user, isAuthenticated } = useSelector((state) => state.auth);

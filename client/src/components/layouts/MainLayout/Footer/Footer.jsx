@@ -172,11 +172,13 @@ export const Footer = () => {
             <img
               src="/images/visa-logo-png-transparent.png"
               alt="Visa"
+              loading="lazy"
               className="h-6"
             />
             <img
               src="/images/Mastercard-logo.svg.png"
               alt="Mastercard"
+              loading="lazy"
               className="h-6"
             />
           </div>

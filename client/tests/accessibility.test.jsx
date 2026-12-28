@@ -57,8 +57,8 @@ const answers = {
 // computer, so it happens here and not inside the first test.
 beforeAll(async () => {
   configure({ asyncUtilTimeout: 4000 });
-  await import("@/routes/PublicRouter");
-  await import("@/routes/AdminRouter");
+  const pages = import.meta.glob("/src/pages/**/*.jsx");
+  await Promise.all(Object.values(pages).map((load) => load()));
 }, 60_000);
 
 const signIn = () => localStorage.setItem("userInfo", JSON.stringify(admin));

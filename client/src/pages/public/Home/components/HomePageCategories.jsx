@@ -181,6 +181,7 @@ export const HomePageCategories = () => {
                         <img
                           src={getCategoryImage(cat.name)}
                           alt={cat.title}
+                          loading="lazy"
                           className="w-32 h-24 object-contain"
                         />
                       </span>

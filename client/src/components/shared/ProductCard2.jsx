@@ -66,6 +66,7 @@ export const ProductCard2 = ({ product }) => {
         <img
           src={product?.images[0]}
           alt={product?.title}
+          loading="lazy"
           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300 relative z-10"
         />
       </div>
