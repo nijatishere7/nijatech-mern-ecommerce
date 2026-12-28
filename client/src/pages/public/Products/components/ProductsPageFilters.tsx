@@ -10,21 +10,29 @@ import { CATEGORY_LABELS } from "@/utils";
 // RTK Query
 import { useGetBrandsQuery } from "@/redux/services/productApi";
 
+type ProductsPageFiltersProps = {
+  selectedBrands: string[];
+  setSelectedBrands: (brands: string[]) => void;
+  selectedCategory: string | null;
+  setSelectedCategory: (category: string) => void;
+  onClose?: () => void; // only in the phone window
+};
+
 export const ProductsPageFilters = ({
   selectedBrands,
   setSelectedBrands,
   selectedCategory,
   setSelectedCategory,
-  onClose, // only in the phone window
-}) => {
-  const [openCategory, setOpenCategory] = useState(null);
+  onClose,
+}: ProductsPageFiltersProps) => {
+  const [openCategory, setOpenCategory] = useState<string | null>(null);
   const { data: brandsByCategory = {} } = useGetBrandsQuery();
 
   useEffect(() => {
     setOpenCategory(selectedCategory);
   }, [selectedCategory]);
 
-  const handleBrandChange = (brand) => {
+  const handleBrandChange = (brand: string) => {
     const normalized = brand.toLowerCase();
 
     let updated;

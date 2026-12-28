@@ -18,6 +18,7 @@ import {
 } from "@/redux/slices/cartSlice";
 
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/redux/store";
 
 // Components
 import { EmptyState, Loading, ProductCard2 } from "@/components/shared";
@@ -36,19 +37,22 @@ import {
   getMaxQuantity,
 } from "@/utils";
 
+// Types
+import type { CartItem } from "@/types";
+
 export const CartPage = () => {
   usePageTitle("Səbət");
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const cartItems = useSelector((state) => state.cart.items);
+  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const { data: products = [], isLoading } = useGetProductsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
 
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
   const handleCheckout = () => {
     if (isAuthenticated) {
@@ -59,7 +63,7 @@ export const CartPage = () => {
     }
   };
 
-  const handleRemove = (id, title) => {
+  const handleRemove = (id: string, title: string) => {
     Swal.fire({
       title: "Əminsiniz?",
       text: `${title} səbətdən silinəcək!`,
@@ -70,7 +74,6 @@ export const CartPage = () => {
       confirmButtonText: "Bəli, sil!",
       cancelButtonText: "Ləğv et",
       background: "#ffffff",
-      borderRadius: "20px",
     }).then((result) => {
       if (result.isConfirmed) {
         dispatch(removeFromCart(id));
@@ -82,10 +85,10 @@ export const CartPage = () => {
   const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   // The saved cart doesn't know today's stock, so it comes from the catalog.
-  const getItemLimit = (item) =>
+  const getItemLimit = (item: CartItem) =>
     getMaxQuantity({ stock: products.find((p) => p._id === item._id)?.stock });
 
-  const getLimitText = (max) => {
+  const getLimitText = (max: number) => {
     if (max === 0) return "Stokda yoxdur";
     if (max < MAX_QUANTITY) return `Anbarda ${max} ədəd qalıb`;
     return `Ən çoxu ${max} ədəd sifariş etmək olar`;

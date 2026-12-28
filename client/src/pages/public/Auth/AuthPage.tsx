@@ -1,24 +1,31 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type SubmitEvent } from "react";
 
 // React Router
 import { useLocation, useNavigate, Link } from "react-router";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
 import { loadUserCart } from "@/redux/slices/cartSlice";
 import { setCredentials } from "@/redux/slices/authSlice";
 
 // Axios
 import API from "@/api/axios";
 
+// Utils
+import { getErrorMessage } from "@/utils";
+
+// Types
+import type { User } from "@/types";
+
 // Icons
 import {
   Eye,
   Mail,
   Lock,
-  User,
+  User as UserIcon,
   EyeOff,
   Loader2,
   UserPlus,
@@ -44,13 +51,13 @@ export const AuthPage = () => {
     confirmPassword: "",
   });
 
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
   const navigate = useNavigate();
   const returnTo = useLocation().state?.from ?? "/";
   const dispatch = useDispatch();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     if (!isLogin) {
@@ -66,7 +73,7 @@ export const AuthPage = () => {
     const endpoint = isLogin ? "/auth/login" : "/auth/register";
 
     try {
-      const { data } = await API.post(
+      const { data } = await API.post<User>(
         endpoint,
         isLogin
           ? { email: formData.email, password: formData.password }
@@ -85,7 +92,7 @@ export const AuthPage = () => {
       navigate(returnTo);
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Əməliyyat zamanı xəta baş verdi",
+        getErrorMessage(error) || "Əməliyyat zamanı xəta baş verdi",
       );
     } finally {
       setLoading(false);
@@ -142,7 +149,7 @@ export const AuthPage = () => {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
-                  <User size={18} />
+                  <UserIcon size={18} />
                 </div>
                 <input
                   id="auth-name"

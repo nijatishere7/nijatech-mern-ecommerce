@@ -20,7 +20,7 @@ import {
 } from "@/redux/services/productApi";
 
 // Swiper React components
-import { Swiper, SwiperSlide } from "swiper/react";
+import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 
 // Swiper styles
 import "swiper/css";
@@ -30,12 +30,12 @@ export const HomePageCategories = () => {
     useGetProductsQuery();
   const { data: categoryCounts } = useGetCategoryCountsQuery();
 
-  const getCategoryImage = (categoryName) => {
+  const getCategoryImage = (categoryName: string) => {
     const product = products.find((p) => p.category === categoryName);
     return product?.images[0];
   };
 
-  const [swiper, setSwiper] = useState(null);
+  const [swiper, setSwiper] = useState<SwiperClass | null>(null);
 
   const categories = [
     {

@@ -4,6 +4,21 @@ import { PackageSearch, SlidersHorizontal } from "lucide-react";
 // Components
 import { EmptyState, Pagination, ProductCard2 } from "@/components/shared";
 
+// Types
+import type { Product } from "@/types";
+
+type ProductsPageProductsProps = {
+  products: Product[];
+  page: number;
+  pages: number;
+  isFetching: boolean;
+  sortBy: string;
+  onSort: (sort: string) => void;
+  onPage: (page: number) => void;
+  onClear: () => void;
+  openMobileFilters: () => void;
+};
+
 export const ProductsPageProducts = ({
   products,
   page,
@@ -14,7 +29,7 @@ export const ProductsPageProducts = ({
   onPage,
   onClear,
   openMobileFilters,
-}) => {
+}: ProductsPageProductsProps) => {
   return (
     <div className="flex-1 min-w-0">
       <div className="bg-white rounded-2xl shadow-lg p-4 mb-6 flex items-center justify-between gap-4">

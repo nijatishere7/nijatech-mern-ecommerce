@@ -2,6 +2,7 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/redux/store";
 import { removeFromWishlist } from "@/redux/slices/wishlistSlice";
 import { useGetProductsQuery } from "@/redux/services/productApi";
 import { formatPrice, getMaxQuantity } from "@/utils";
@@ -9,11 +10,12 @@ import { EmptyState } from "@/components/shared";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { Trash2, ShoppingCart, HeartOff, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import type { Product } from "@/types";
 
 export const WishlistPage = () => {
   usePageTitle("İstək siyahısı");
 
-  const savedItems = useSelector((state) => state.wishlist.items);
+  const savedItems = useSelector((state: RootState) => state.wishlist.items);
 
   const { data: products = [] } = useGetProductsQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -27,7 +29,7 @@ export const WishlistPage = () => {
   const addToCart = useAddToCart();
   const dispatch = useDispatch();
 
-  const handleMoveToCart = (product) => {
+  const handleMoveToCart = (product: Product) => {
     if (addToCart(product, { message: "Məhsul səbətə köçürüldü!" })) {
       dispatch(removeFromWishlist(product._id));
     }
@@ -70,7 +72,7 @@ export const WishlistPage = () => {
             >
               <div className="aspect-square bg-gray-50 p-8 flex items-center justify-center relative overflow-hidden">
                 <img
-                  src={item.image || item.images?.[0]}
+                  src={item.images?.[0]}
                   alt={item.title}
                   loading="lazy"
                   className="max-h-full object-contain group-hover:scale-110 transition-transform duration-500"

@@ -12,9 +12,6 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
 
-    // The shop's pages are still JavaScript. They are read, but not checked.
-    "allowJs": true,
-
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "tests", "*.config.ts"]

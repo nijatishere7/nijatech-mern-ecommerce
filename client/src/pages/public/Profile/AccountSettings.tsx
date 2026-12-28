@@ -1,5 +1,5 @@
 // Hooks
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 
 // Icons
 import { Lock, Trash2 } from "lucide-react";
@@ -21,7 +21,13 @@ import Swal from "sweetalert2";
 // React Router
 import { useNavigate } from "react-router";
 
-export const AccountSettings = ({ user }) => {
+// Utils
+import { getErrorMessage } from "@/utils";
+
+// Types
+import type { User } from "@/types";
+
+export const AccountSettings = ({ user }: { user: User }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -31,7 +37,7 @@ export const AccountSettings = ({ user }) => {
     confirmPassword: "",
   });
 
-  const handleChangePassword = async (e) => {
+  const handleChangePassword = async (e: SubmitEvent) => {
     e.preventDefault();
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
@@ -51,7 +57,7 @@ export const AccountSettings = ({ user }) => {
         confirmPassword: "",
       });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Xəta baş verdi");
+      toast.error(getErrorMessage(error) || "Xəta baş verdi");
     }
   };
 
@@ -80,9 +86,9 @@ export const AccountSettings = ({ user }) => {
           navigate("/auth");
         } catch (error) {
           // The full error object contains the login token.
-          console.error("Silmə xətası:", error.message);
+          console.error("Silmə xətası:", (error as Error).message);
           toast.error(
-            error.response?.data?.message || "Hesab silinərkən xəta baş verdi",
+            getErrorMessage(error) || "Hesab silinərkən xəta baş verdi",
           );
         }
       }

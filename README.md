@@ -11,7 +11,7 @@ This project was designed and developed end-to-end, including the frontend archi
 ## Tech Stack
 
 ### Frontend
-- React 19
+- React 19 + TypeScript
 - Vite
 - Tailwind CSS v4
 - Redux Toolkit + RTK Query

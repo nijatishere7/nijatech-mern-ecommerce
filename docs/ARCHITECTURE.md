@@ -14,7 +14,7 @@ flowchart LR
   V -->|serves static build| B
 ```
 
-- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.ts`); both call `/api` on the site's own address (`src/api/config.ts`). Cart, wishlist and session live in Redux slices backed by `localStorage`. The shared code and the admin panel are strict TypeScript and `src/types.ts` describes the API's answers; the shop's pages are still JavaScript, which TypeScript reads but doesn't check.
+- **Client** (`client/`): Vite SPA. Server data goes through RTK Query (`src/redux/services`) and one Axios instance (`src/api/axios.ts`); both call `/api` on the site's own address (`src/api/config.ts`). Cart, wishlist and session live in Redux slices backed by `localStorage`. It is written in strict TypeScript, and `src/types.ts` describes the API's answers.
 - **API** (`server/`): Express 5 in an MVC layout: `routes/` → `middlewares/` → `controllers/` → `models/`. `createApp.ts` builds the Express app; `app.ts` loads `.env`, connects to MongoDB and starts listening. It is written in strict TypeScript without a build step: Node removes the types itself, so only syntax that can simply be removed is allowed (no `enum`), and imports name the `.ts` file. `app.js` only starts `app.ts`. All routes sit under `/api`. CORS allows a single origin, `FRONTEND_URL`.
 - **Database**: MongoDB via Mongoose, with three collections: `users`, `products`, `orders`.
 

@@ -14,7 +14,6 @@ import {
   Package,
   ArrowRight,
   ShoppingBag,
-  Download,
   ClipboardList,
 } from "lucide-react";
 
@@ -34,7 +33,7 @@ export const OrderSuccessPage = () => {
     const animationEnd = Date.now() + duration;
     const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
 
-    const randomInRange = (min, max) => Math.random() * (max - min) + min;
+    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
     if (!realOrderId) navigate("/");
 

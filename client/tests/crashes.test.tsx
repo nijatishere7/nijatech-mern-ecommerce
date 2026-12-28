@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { InternalAxiosRequestConfig } from "axios";
+import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { AdminOrder, Product } from "@/types";
 
 const product = {
   _id: "p1",
@@ -12,18 +16,18 @@ const product = {
   images: ["/l.png"],
   brand: "Acer",
   category: "Laptops",
-};
+} as Product;
 
-const json = (data) =>
+const json = (data: unknown) =>
   new Response(JSON.stringify(data), {
     headers: { "Content-Type": "application/json" },
   });
 
-const signIn = (user) => {
+const signIn = (user: object) => {
   localStorage.setItem("userInfo", JSON.stringify(user));
 };
 
-const renderAt = async (path, element) => {
+const renderAt = async (path: string, element: ReactNode) => {
   const { store } = await import("@/redux/store");
   const { Toaster } = await import("react-hot-toast");
   render(
@@ -55,20 +59,20 @@ describe("wishlist hearts", () => {
     );
 
     const cartButton = await screen.findByRole("button", { name: "Səbətə əlavə et" });
-    fireEvent.click(cartButton.nextElementSibling);
+    fireEvent.click(cartButton.nextElementSibling!);
 
     expect(await screen.findByText("İstək siyahısına əlavə edildi")).toBeTruthy();
     expect(store.getState().wishlist.items).toEqual([product]);
   });
 
   // Without `relative` on the card, every heart lands at the top of the page.
-  it.each(["ProductCard", "ProductCard2"])("%s holds its own heart", async (name) => {
+  it.each(["ProductCard", "ProductCard2"] as const)("%s holds its own heart", async (name) => {
     const cards = await import("@/components/shared");
     const Card = cards[name];
     await renderAt("/", <Card product={product} />);
 
-    const heart = document.querySelector(".lucide-heart").closest("button");
-    expect(heart.parentElement.classList.contains("relative")).toBe(true);
+    const heart = document.querySelector(".lucide-heart")!.closest("button")!;
+    expect(heart.parentElement!.classList.contains("relative")).toBe(true);
   });
 });
 
@@ -82,7 +86,7 @@ describe("admin order window", () => {
     address: "Baku",
     phone: "+994500000000",
     createdAt: new Date().toISOString(),
-  };
+  } as unknown as AdminOrder;
 
   it.each([
     ["confirms a new status", 200, {}, "Status yeniləndi!"],
@@ -145,7 +149,7 @@ describe("profile page", () => {
     const admin = { _id: "u2", name: "Admin", email: "admin@example.com" };
     signIn({ ...admin, role: "admin" });
     const { default: API } = await import("@/api/axios");
-    API.defaults.adapter = async (config) => ({
+    API.defaults.adapter = async (config: InternalAxiosRequestConfig) => ({
       data: config.method === "put" ? { ...admin, name: "New Name" } : [],
       status: 200,
       statusText: "OK",

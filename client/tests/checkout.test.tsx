@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { InternalAxiosRequestConfig } from "axios";
+import type { ComponentType, ReactNode } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { AdminOrder } from "@/types";
 
 const user = { _id: "u1", name: "Aysel", role: "user", phone: "+994501112233" };
 const product = {
@@ -20,12 +24,12 @@ const cartItem = { _id: "p1", title: "Test Laptop", price: 100, image: "/l.png",
 const signIn = () => {
   localStorage.setItem("userInfo", JSON.stringify(user));
 };
-const fillCart = (key) => localStorage.setItem(key, JSON.stringify([cartItem]));
+const fillCart = (key: string) => localStorage.setItem(key, JSON.stringify([cartItem]));
 
 const Address = () => <p data-testid="address">{useLocation().pathname}</p>;
 const address = () => screen.getByTestId("address").textContent;
 
-const renderAt = async (path, routes) => {
+const renderAt = async (path: string, routes: ReactNode) => {
   const { store } = await import("@/redux/store");
   render(
     <Provider store={store}>
@@ -41,14 +45,16 @@ const renderAt = async (path, routes) => {
   return store;
 };
 
-// Replaces only the network. `respond` returns [status, body].
-const stubApi = async (respond) => {
+type Answer = [status: number, body: unknown];
+
+// Replaces only the network.
+const stubApi = async (respond: () => Answer | Promise<Answer>) => {
   const { default: API } = await import("@/api/axios");
   const { AxiosError } = await import("axios");
-  const sent = [];
-  API.defaults.adapter = async (config) => {
+  const sent: Record<string, unknown>[] = [];
+  API.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     sent.push(JSON.parse(config.data));
-    const [status, data] = await respond(config);
+    const [status, data] = await respond();
     const response = { data, status, statusText: "", headers: {}, config };
     if (status < 400) return response;
     throw new AxiosError("Request failed", "ERR", config, null, response);
@@ -91,7 +97,7 @@ describe("adding to the cart", () => {
     );
 
     const addButton = await screen.findByRole("button", { name: "Səbətə əlavə et" });
-    const plus = document.querySelector(".lucide-plus").closest("button");
+    const plus = document.querySelector(".lucide-plus")!.closest("button")!;
     fireEvent.click(plus);
     fireEvent.click(plus);
     fireEvent.click(addButton);
@@ -115,7 +121,7 @@ describe("who can open the checkout", () => {
     );
     expect(address()).toBe("/auth");
 
-    fireEvent.submit(document.querySelector("form"));
+    fireEvent.submit(document.querySelector("form")!);
 
     await waitFor(() => expect(address()).toBe("/checkout"));
     expect(screen.getByText("Test Laptop")).toBeTruthy();
@@ -142,7 +148,7 @@ describe("who can open the checkout", () => {
     );
 
     fireEvent.click(await screen.findByText("Sifarişi Tamamla"));
-    fireEvent.submit(document.querySelector("form"));
+    fireEvent.submit(document.querySelector("form")!);
 
     await waitFor(() => expect(address()).toBe("/checkout"));
   });
@@ -161,8 +167,8 @@ describe("payment options", () => {
     fillCart("cart_u1");
     await openCheckout();
 
-    const card = screen.getByRole("radio", { name: /Onlayn Kart ilə/ });
-    const onDelivery = screen.getByRole("radio", { name: /Qapıda Ödəniş/ });
+    const card = screen.getByRole<HTMLInputElement>("radio", { name: /Onlayn Kart ilə/ });
+    const onDelivery = screen.getByRole<HTMLInputElement>("radio", { name: /Qapıda Ödəniş/ });
     expect(card.disabled).toBe(true);
     expect(card.checked).toBe(false);
     expect(onDelivery.checked).toBe(true);
@@ -177,16 +183,17 @@ describe("placing an order", () => {
     fillCart("cart_u1");
   });
 
-  const submitButton = () => document.querySelector('button[form="checkout-form"]');
-  const typeAddress = (value) =>
-    fireEvent.change(document.querySelector("textarea"), { target: { value } });
+  const submitButton = () =>
+    document.querySelector<HTMLButtonElement>('button[form="checkout-form"]')!;
+  const typeAddress = (value: string) =>
+    fireEvent.change(document.querySelector("textarea")!, { target: { value } });
   const confirm = async () => {
-    fireEvent.submit(document.querySelector("#checkout-form"));
+    fireEvent.submit(document.querySelector("#checkout-form")!);
     fireEvent.click(await screen.findByText("Bəli, sifariş et"));
   };
 
   it("sends the recipient, blocks a second click and opens the success page", async () => {
-    let finish;
+    let finish = () => {};
     const sent = await stubApi(
       () => new Promise((resolve) => (finish = () => resolve([201, { _id: "o1" }]))),
     );
@@ -211,7 +218,7 @@ describe("placing an order", () => {
   it("reuses the key when the same order is retried, not when it was changed", async () => {
     const sent = await stubApi(() => [500, { message: "Server xətası" }]);
     await openCheckout();
-    const attempt = async (count) => {
+    const attempt = async (count: number) => {
       await confirm();
       await waitFor(() => expect(sent).toHaveLength(count));
       await waitFor(() => expect(submitButton().disabled).toBe(false));
@@ -246,14 +253,17 @@ describe("delivery page", () => {
 });
 
 describe("delivery times and credit", () => {
-  const openAll = async (load, name) => {
+  const openAll = async <Name extends string>(
+    load: () => Promise<Record<Name, ComponentType>>,
+    name: Name,
+  ) => {
     vi.doMock("canvas-confetti", () => ({ default: () => {} }));
-    const Page = (await load())[name];
+    const Page: ComponentType = (await load())[name];
     await renderAt("/", <Route path="/" element={<Page />} />);
     return document.body.textContent;
   };
 
-  it.each([
+  it.each<[string, () => Promise<Record<string, ComponentType>>, string]>([
     ["delivery page", () => import("@/pages/public/DeliveryPayment"), "DeliveryPayment"],
     ["FAQ", () => import("@/pages/public/Faq"), "FaqPage"],
     ["order success page", () => import("@/pages/public/OrderSuccess"), "OrderSuccessPage"],
@@ -284,10 +294,10 @@ describe("admin order window", () => {
       status: "processing",
       address: "Baku",
       createdAt: new Date().toISOString(),
-    };
+    } as unknown as AdminOrder;
     await renderAt(
       "/",
-      <Route path="/" element={<OrderDetailsModal isOpen order={order} />} />,
+      <Route path="/" element={<OrderDetailsModal isOpen onClose={() => {}} order={order} />} />,
     );
 
     expect(screen.getByText("Murad Aliyev")).toBeTruthy();
@@ -298,7 +308,9 @@ it("the checkout fills in the shopper's name and phone, and lets them be cleared
   signIn();
   fillCart("cart_u1");
   await openCheckout();
-  const [name, phone] = ["checkout-name", "checkout-phone"].map((id) => document.getElementById(id));
+  const [name, phone] = ["checkout-name", "checkout-phone"].map(
+    (id) => document.querySelector<HTMLInputElement>(`#${id}`)!,
+  );
 
   expect([name.value, phone.value]).toEqual([user.name, user.phone]);
 
