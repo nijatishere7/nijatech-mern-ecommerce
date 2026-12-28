@@ -1,6 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 
 // React Router
 import { useParams, useNavigate } from "react-router";
@@ -20,6 +20,7 @@ import {
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
 // Toast
@@ -40,7 +41,9 @@ import { Loading } from "@/components/shared";
 // RTK Query
 import { useGetProductByIdQuery } from "@/redux/services/productApi";
 
-const SpecRow = ({ label, value }) => (
+type SpecRowProps = { label: string; value: string | number | null };
+
+const SpecRow = ({ label, value }: SpecRowProps) => (
   <div className="flex items-center justify-between py-4 border border-gray-200 group hover:bg-gray-50/50 px-4 transition-colors rounded-xl">
     <span className="text-gray-500 font-medium">{label}</span>
     <span className="text-slate-900 font-bold">{value}</span>
@@ -55,13 +58,13 @@ export const ProductDetails = () => {
 
   const addToCart = useAddToCart();
 
-  const { data: product, isLoading, error } = useGetProductByIdQuery(id, {
+  const { data: product, isLoading, error } = useGetProductByIdQuery(id!, {
     refetchOnMountOrArgChange: true,
   });
 
   usePageTitle(product?.title);
 
-  const isWishlisted = useSelector((state) =>
+  const isWishlisted = useSelector((state: RootState) =>
     state.wishlist.items.some((item) => item._id === id),
   );
 
@@ -69,10 +72,10 @@ export const ProductDetails = () => {
 
   const [activeImage, setActiveImage] = useState(0);
 
-  const handleWishlist = (e) => {
+  const handleWishlist = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    dispatch(toggleWishlist(product));
+    dispatch(toggleWishlist(product!));
 
     if (!isWishlisted) {
       toast.success("İstək siyahısına əlavə edildi", {
@@ -97,7 +100,7 @@ export const ProductDetails = () => {
       </div>
     );
 
-  if (error)
+  if (error || !product)
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p role="alert" className="text-red-600 font-bold">
@@ -131,7 +134,7 @@ export const ProductDetails = () => {
                 alt={product?.title}
                 className="max-w-full max-h-full object-contain hover:scale-110 transition-transform duration-500"
               />
-              {product?.discountPercentage > 0 && (
+              {(product.discountPercentage ?? 0) > 0 && (
                 <div className="absolute top-8 left-8 bg-green-700 text-white font-bold px-3 py-1 text-sm rounded-2xl shadow-xl shadow-red-100">
                   -{product.discountPercentage}%
                 </div>
@@ -222,9 +225,9 @@ export const ProductDetails = () => {
                 </div>
               </div>
 
-              {product.stock > 0 && product.stock < MAX_QUANTITY && (
+              {maxQuantity > 0 && maxQuantity < MAX_QUANTITY && (
                 <p className="text-sm font-semibold text-amber-800">
-                  Anbarda {product.stock} ədəd qalıb
+                  Anbarda {maxQuantity} ədəd qalıb
                 </p>
               )}
 

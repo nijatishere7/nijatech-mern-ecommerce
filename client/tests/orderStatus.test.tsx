@@ -1,16 +1,18 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { InternalAxiosRequestConfig } from "axios";
+import type { ComponentType } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const LABELS = {
+const LABELS: Record<string, string> = {
   processing: "Hazırlanır",
   shipped: "Yoldadır",
   delivered: "Çatdırıldı",
   cancelled: "Ləğv edilib",
 };
 
-const order = (status, extra) => ({
+const order = (status: string, extra?: object) => ({
   _id: `order-${status}`,
   user: { _id: "u1", name: `Customer ${status}`, email: "a@example.com" },
   orderItems: [{ product: "p1", name: `Item ${status}`, image: "/l.png", price: 100, qty: 1 }],
@@ -24,7 +26,7 @@ const order = (status, extra) => ({
 
 const all = () => Object.keys(LABELS).map((status) => order(status));
 
-const renderPage = async (Page, state) => {
+const renderPage = async (Page: ComponentType, state?: { activeTab: string }) => {
   const { store } = await import("@/redux/store");
   render(
     <Provider store={store}>
@@ -36,10 +38,10 @@ const renderPage = async (Page, state) => {
 };
 
 describe("profile", () => {
-  const openProfile = async (activeTab) => {
+  const openProfile = async (activeTab: string) => {
     localStorage.setItem("userInfo", JSON.stringify({ _id: "u1", name: "Aysel" }));
     const { default: API } = await import("@/api/axios");
-    API.defaults.adapter = async (config) => ({
+    API.defaults.adapter = async (config: InternalAxiosRequestConfig) => ({
       data: all(),
       status: 200,
       statusText: "OK",
@@ -69,16 +71,16 @@ describe("profile", () => {
 });
 
 describe("admin", () => {
-  let orders;
-  let updates;
+  let orders: ReturnType<typeof order>[];
+  let updates: [id: string, status: string][];
 
   beforeEach(() => {
     orders = all();
     updates = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (request) => {
-        const json = (data) =>
+      vi.fn(async (request: Request) => {
+        const json = (data: unknown) =>
           new Response(JSON.stringify(data), {
             headers: { "Content-Type": "application/json" },
           });
@@ -86,7 +88,7 @@ describe("admin", () => {
         if (request.method !== "PUT") return json(orders);
 
         const { status } = await request.json();
-        const id = request.url.split("/").pop();
+        const id = request.url.split("/").pop()!;
         updates.push([id, status]);
         orders = orders.map((o) => (o._id === id ? { ...o, status } : o));
         return json(orders.find((o) => o._id === id));
@@ -94,15 +96,16 @@ describe("admin", () => {
     );
   });
 
-  const pages = [
+  type PageCase = [title: string, load: () => Promise<Record<string, ComponentType>>, name: string];
+  const pages: PageCase[] = [
     ["orders page", () => import("@/pages/admin/Orders/Orders"), "OrdersPage"],
     ["dashboard", () => import("@/pages/admin/Dashboard/components/Transactions"), "Transactions"],
   ];
-  const open = async ([, load, name]) => renderPage((await load())[name]);
-  const row = async (text) => (await screen.findByText(text)).closest("tr");
-  const openOrder = async (status) => {
+  const open = async ([, load, name]: PageCase) => renderPage((await load())[name]);
+  const row = async (text: string) => (await screen.findByText(text)).closest("tr")!;
+  const openOrder = async (status: string) => {
     fireEvent.click(within(await row(`Customer ${status}`)).getAllByRole("button")[0]);
-    return screen.getByText("Sifariş Detalları").closest(".fixed");
+    return screen.getByText("Sifariş Detalları").closest<HTMLElement>(".fixed")!;
   };
 
   it.each(pages)("%s labels every status, cancel only for active orders", async (...page) => {
@@ -152,7 +155,7 @@ describe("admin", () => {
 
     fireEvent.change(dialog.getByRole("combobox"), { target: { value: "shipped" } });
 
-    await waitFor(() => expect(dialog.getByRole("combobox").value).toBe("shipped"));
+    await waitFor(() => expect(dialog.getByRole<HTMLSelectElement>("combobox").value).toBe("shipped"));
     expect(updates).toEqual([["order-processing", "shipped"]]);
     expect(dialog.queryByText("Hazırlanır")).toBeNull();
   });

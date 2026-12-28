@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentType } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const product = (overrides) => ({
+import type { Product } from "@/types";
+
+const product = (overrides?: Partial<Product>) => ({
   _id: "p1",
   title: "Laptop",
   price: 100,
@@ -17,19 +20,19 @@ const product = (overrides) => ({
   stock: null,
   ...overrides,
 });
-const cartItem = (quantity) => ({ _id: "p1", title: "Laptop", price: 100, image: "/l.png", quantity });
+const cartItem = (quantity: number) => ({ _id: "p1", title: "Laptop", price: 100, image: "/l.png", quantity });
 
-let catalog;
-let sent;
+let catalog: object[];
+let sent: Record<string, unknown>[];
 
 beforeEach(() => {
   sent = [];
   toast.remove(); // messages outlive a test
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (request) => {
+    vi.fn(async (request: Request) => {
       if (request.method !== "GET") sent.push(await request.json());
-      let data = catalog;
+      let data: object = catalog;
       if (/\/products\/p1$/.test(request.url)) data = catalog[0];
       if (request.url.includes("/products/search")) data = { products: catalog };
       if (/\/products\/(brands|category-counts)$/.test(request.url)) data = {};
@@ -40,15 +43,19 @@ beforeEach(() => {
   );
 });
 
-const open = async (load, name, { path = "/", route = "/", props } = {}) => {
+const open = async <Name extends string>(
+  load: () => Promise<Record<Name, ComponentType>>,
+  name: Name,
+  { path = "/", route = "/" } = {},
+) => {
   const { store } = await import("@/redux/store");
-  const Page = (await load())[name];
+  const Page: ComponentType = (await load())[name];
   render(
     <Provider store={store}>
       <Toaster />
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path={route} element={<Page {...props} />} />
+          <Route path={route} element={<Page />} />
           <Route path="*" element={<p>other page</p>} />
         </Routes>
       </MemoryRouter>
@@ -56,17 +63,20 @@ const open = async (load, name, { path = "/", route = "/", props } = {}) => {
   );
   return store;
 };
-const quantity = (store) => store.getState().cart.items[0]?.quantity;
+type Store = typeof import("@/redux/store").store;
+const quantity = (store: Store) => store.getState().cart.items[0]?.quantity;
 
 describe("product cards", () => {
-  const cards = [["ProductCard"], ["ProductCard2"]];
-  const openCard = (name, item) =>
-    open(() => import("@/components/shared"), name, { props: { product: item } });
+  const cards = [["ProductCard"], ["ProductCard2"]] as const;
+  const openCard = async (name: "ProductCard" | "ProductCard2", item: object) => {
+    const { [name]: Card } = await import("@/components/shared");
+    return open(async () => ({ Page: () => <Card product={item as Product} /> }), "Page");
+  };
 
   it.each(cards)("%s can't be added when sold out", async (name) => {
     await openCard(name, product({ stock: 0 }));
 
-    expect(screen.getByRole("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
     expect(screen.queryByText("Səbətə at")).toBeNull();
   });
 
@@ -93,7 +103,7 @@ describe("product cards", () => {
 });
 
 describe("product page", () => {
-  const openProduct = async (item) => {
+  const openProduct = async (item: object) => {
     catalog = [item];
     const store = await open(() => import("@/pages/public/Product"), "ProductDetails", {
       path: "/product/p1",
@@ -102,7 +112,7 @@ describe("product page", () => {
     await screen.findByRole("heading", { name: "Laptop" });
     return store;
   };
-  const plus = () => document.querySelector(".lucide-plus").closest("button");
+  const plus = () => document.querySelector(".lucide-plus")!.closest("button")!;
 
   it("limits the quantity to the stock and shows what is left", async () => {
     const store = await openProduct(product({ stock: 2 }));
@@ -117,7 +127,7 @@ describe("product page", () => {
   it("can't be added when sold out", async () => {
     await openProduct(product({ stock: 0 }));
 
-    expect(screen.getByRole("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
     expect(screen.queryByText("Səbətə əlavə et")).toBeNull();
   });
 
@@ -144,20 +154,20 @@ describe("wishlist", () => {
     catalog = [product({ stock: 0 })];
     await open(() => import("@/pages/public/Wishlist"), "WishlistPage");
 
-    expect((await screen.findByRole("button", { name: "Stokda yoxdur" })).disabled).toBe(true);
+    expect((await screen.findByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" })).disabled).toBe(true);
   });
 });
 
 describe("cart page", () => {
-  const openCart = async (count, item) => {
+  const openCart = async (count: number, item: object) => {
     localStorage.setItem("cart_guest", JSON.stringify([cartItem(count)]));
     catalog = [item];
     const store = await open(() => import("@/pages/public/Cart"), "CartPage");
     await screen.findByText("Sifarişi Tamamla");
     return store;
   };
-  const plus = () => document.querySelector(".lucide-plus").closest("button");
-  const checkout = () => screen.getByText("Sifarişi Tamamla");
+  const plus = () => document.querySelector(".lucide-plus")!.closest("button")!;
+  const checkout = () => screen.getByText<HTMLButtonElement>("Sifarişi Tamamla");
 
   it("stops raising at the stock", async () => {
     const store = await openCart(1, product({ stock: 2 }));
@@ -190,7 +200,7 @@ describe("cart page", () => {
   it("allows the checkout again once the quantity fits", async () => {
     await openCart(2, product({ stock: 1 }));
 
-    fireEvent.click(document.querySelector(".lucide-minus").closest("button"));
+    fireEvent.click(document.querySelector(".lucide-minus")!.closest("button")!);
 
     expect(checkout().disabled).toBe(false);
   });
@@ -211,12 +221,12 @@ describe("cart limits outside the pages", () => {
 });
 
 describe("admin products", () => {
-  const openAdmin = async (items) => {
+  const openAdmin = async (items: object[]) => {
     catalog = items;
     await open(() => import("@/pages/admin/Products/Products"), "ProductsPage");
     await screen.findByText("Laptop");
   };
-  const save = () => fireEvent.submit(document.querySelector("form"));
+  const save = () => fireEvent.submit(document.querySelector("form")!);
 
   it("lists the stock of every product", async () => {
     await openAdmin([
@@ -225,7 +235,7 @@ describe("admin products", () => {
       product({ _id: "p3", title: "Screen" }),
     ]);
 
-    const row = (title) => within(screen.getByText(title).closest("tr"));
+    const row = (title: string) => within(screen.getByText(title).closest("tr")!);
     expect(row("Laptop").getByText("7")).toBeTruthy();
     expect(row("Mouse").getByText("Stokda yoxdur")).toBeTruthy();
     expect(row("Screen").getByText("Limitsiz")).toBeTruthy();
@@ -233,7 +243,7 @@ describe("admin products", () => {
 
   it("sends a changed stock number", async () => {
     await openAdmin([product({ stock: 7 })]);
-    fireEvent.click(document.querySelector("tbody button"));
+    fireEvent.click(document.querySelector("tbody button")!);
 
     fireEvent.change(screen.getByLabelText("Stok (ədəd)"), { target: { value: "12" } });
     save();
@@ -245,9 +255,9 @@ describe("admin products", () => {
   // Sales made while the window is open must not be undone.
   it("leaves the stock out when it was not changed", async () => {
     await openAdmin([product({ stock: 7 })]);
-    fireEvent.click(document.querySelector("tbody button"));
+    fireEvent.click(document.querySelector("tbody button")!);
 
-    fireEvent.change(document.querySelector("[name=title]"), { target: { value: "New" } });
+    fireEvent.change(document.querySelector("[name=title]")!, { target: { value: "New" } });
     save();
 
     await waitFor(() => expect(sent).toHaveLength(1));

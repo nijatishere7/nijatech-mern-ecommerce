@@ -17,7 +17,7 @@ import { useState } from "react";
 import { useGetProductsQuery } from "@/redux/services/productApi";
 
 // Swiper React components
-import { Swiper, SwiperSlide } from "swiper/react";
+import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
 
 // Required modules
 import { Autoplay, Pagination } from "swiper/modules";
@@ -27,7 +27,9 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 export const HomePageHero = () => {
-  const [swiperInstance, setSwiperInstance] = useState(null);
+  const [swiperInstance, setSwiperInstance] = useState<SwiperClass | null>(
+    null,
+  );
   const [activeIndex, setActiveIndex] = useState(0);
 
   const { data: products, isLoading, error } = useGetProductsQuery();

@@ -1,12 +1,13 @@
 // Hooks
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 // Icons
-import { User, Mail, Edit3, Phone, MapPin } from "lucide-react";
+import { User as UserIcon, Mail, Edit3, Phone, MapPin } from "lucide-react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/redux/store";
 
 // Axios
 import API from "@/api/axios";
@@ -15,12 +16,22 @@ import API from "@/api/axios";
 import toast from "react-hot-toast";
 
 // Utils
-import { formatPrice } from "@/utils";
+import { formatPrice, getErrorMessage } from "@/utils";
 
 // Components
 import { EditProfileModal } from "./EditProfileModal";
 
-const Field = ({ id, label, value, children }) => (
+// Types
+import type { Order, User } from "@/types";
+
+type FieldProps = {
+  id: string;
+  label: string;
+  value?: string;
+  children: ReactNode;
+};
+
+const Field = ({ id, label, value, children }: FieldProps) => (
   <div className="space-y-2">
     <label htmlFor={id} className="text-xs font-bold text-gray-500 uppercase">
       {label}
@@ -39,16 +50,18 @@ const Field = ({ id, label, value, children }) => (
   </div>
 );
 
-export const ProfileInfo = ({ user, orders }) => {
+type ProfileInfoProps = { user: User; orders: Order[] };
+
+export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
   const dispatch = useDispatch();
 
-  const cartItems = useSelector((state) => state.cart.items);
+  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleSaveData = async (updatedData) => {
+  const handleSaveData = async (updatedData: object) => {
     try {
-      const { data } = await API.put("/auth/profile", updatedData);
+      const { data } = await API.put<User>("/auth/profile", updatedData);
 
       dispatch(setUser(data));
 
@@ -56,7 +69,7 @@ export const ProfileInfo = ({ user, orders }) => {
       toast.success("Məlumatlarınız uğurla yeniləndi!");
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Yenilənmə zamanı xəta baş verdi",
+        getErrorMessage(error) || "Yenilənmə zamanı xəta baş verdi",
       );
     }
   };
@@ -86,7 +99,7 @@ export const ProfileInfo = ({ user, orders }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
         <Field id="profile-name" label="Ad və Soyad" value={user.name}>
-          <User className="text-primary" size={18} />
+          <UserIcon className="text-primary" size={18} />
         </Field>
         <Field id="profile-email" label="Email" value={user.email}>
           <Mail className="text-primary" size={18} />

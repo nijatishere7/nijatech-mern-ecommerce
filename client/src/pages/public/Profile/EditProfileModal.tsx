@@ -1,17 +1,33 @@
 // Hooks
+import type { SubmitEvent } from "react";
 import { useDialog } from "@/hooks/useDialog";
 
 // Icons
 import { X, Save } from "lucide-react";
 
-export const EditProfileModal = ({ isOpen, onClose, user, onSave }) => {
+// Types
+import type { User } from "@/types";
+
+type EditProfileModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  user: User;
+  onSave: (fields: object) => void;
+};
+
+export const EditProfileModal = ({
+  isOpen,
+  onClose,
+  user,
+  onSave,
+}: EditProfileModalProps) => {
   const dialog = useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
+    const formData = new FormData(e.currentTarget);
     const updatedData = Object.fromEntries(formData.entries());
     onSave(updatedData);
   };

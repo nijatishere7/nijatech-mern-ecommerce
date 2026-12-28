@@ -1,9 +1,9 @@
 // Hooks
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 
 // Icons
 import {
-  User,
+  User as UserIcon,
   Edit3,
   LogOut,
   Package,
@@ -26,20 +26,36 @@ import toast from "react-hot-toast";
 // React Router
 import { useNavigate } from "react-router";
 
+// Utils
+import { getErrorMessage } from "@/utils";
+
+// Types
+import type { User } from "@/types";
+
 const TABS = [
-  { id: "profile", name: "Profil Məlumatları", icon: User },
+  { id: "profile", name: "Profil Məlumatları", icon: UserIcon },
   { id: "orders", name: "Sifarişlərim", icon: Package },
   { id: "settings", name: "Tənzimləmələr", icon: Settings },
 ];
 
-export const ProfileSidebar = ({ user, activeTab, onSelect }) => {
+type ProfileSidebarProps = {
+  user: User;
+  activeTab: string;
+  onSelect: (tab: string) => void;
+};
+
+export const ProfileSidebar = ({
+  user,
+  activeTab,
+  onSelect,
+}: ProfileSidebarProps) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [uploading, setUploading] = useState(false);
 
-  const handleAvatarChange = async (e) => {
-    const file = e.target.files[0];
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
     const formData = new FormData();
@@ -47,7 +63,7 @@ export const ProfileSidebar = ({ user, activeTab, onSelect }) => {
 
     try {
       setUploading(true);
-      const { data } = await API.put("/auth/profile/avatar", formData, {
+      const { data } = await API.put<User>("/auth/profile/avatar", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
@@ -55,7 +71,7 @@ export const ProfileSidebar = ({ user, activeTab, onSelect }) => {
       toast.success("Profil şəkli yeniləndi!");
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Şəkil yüklənərkən xəta baş verdi",
+        getErrorMessage(error) || "Şəkil yüklənərkən xəta baş verdi",
       );
     } finally {
       setUploading(false);

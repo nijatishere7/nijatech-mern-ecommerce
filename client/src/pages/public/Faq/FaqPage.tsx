@@ -40,9 +40,9 @@ const faqData = [
 export const FaqPage = () => {
   usePageTitle("Tez-tez verilən suallar");
 
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState<number | null>(null);
 
-  const toggleFaq = (id) => {
+  const toggleFaq = (id: number) => {
     setOpenId(openId === id ? null : id);
   };
 

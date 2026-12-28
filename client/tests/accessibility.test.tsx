@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { InternalAxiosRequestConfig } from "axios";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,7 +27,7 @@ const order = {
   createdAt: "2026-03-05T10:00:00Z",
 };
 const list = { total: 1, page: 1, pages: 2 };
-const answers = {
+const answers: Record<string, unknown> = {
   "/products": [product, { ...product, _id: "p2", title: "Nitro" }],
   "/products/p1": product,
   "/products/search": { products: [product], ...list },
@@ -57,7 +58,7 @@ const answers = {
 // computer, so it happens here and not inside the first test.
 beforeAll(async () => {
   configure({ asyncUtilTimeout: 4000 });
-  const pages = import.meta.glob("/src/pages/**/*.{jsx,tsx}");
+  const pages = import.meta.glob("/src/pages/**/*.tsx");
   await Promise.all(Object.values(pages).map((load) => load()));
 }, 60_000);
 
@@ -67,7 +68,7 @@ beforeEach(() => {
   document.title = "";
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (request) => {
+    vi.fn(async (request: Request) => {
       const path = new URL(request.url).pathname.replace("/api", "");
       return new Response(JSON.stringify(answers[path] ?? {}), {
         headers: { "Content-Type": "application/json" },
@@ -76,9 +77,9 @@ beforeEach(() => {
   );
 });
 
-const open = async (path, state) => {
+const open = async (path: string, state?: { activeTab: string }) => {
   const { default: API } = await import("@/api/axios");
-  API.defaults.adapter = async (config) => ({
+  API.defaults.adapter = async (config: InternalAxiosRequestConfig) => ({
     data: [order],
     status: 200,
     statusText: "OK",
@@ -104,7 +105,11 @@ const open = async (path, state) => {
 
 // Everything a screen reader would announce without a name.
 const unnamed = () =>
-  [...document.querySelectorAll("a[href], button, input, select, textarea")]
+  [
+    ...document.querySelectorAll<HTMLElement & { labels?: NodeList }>(
+      "a[href], button, input, select, textarea",
+    ),
+  ]
     .filter(
       (element) =>
         !element.getAttribute("aria-label") &&
@@ -179,16 +184,16 @@ describe("every page", () => {
     const html = new DOMParser().parseFromString(readFileSync("index.html", "utf8"), "text/html");
 
     expect(html.documentElement.lang).toBe("az");
-    expect(html.querySelector("meta[name=description]").content.length).toBeGreaterThan(50);
+    expect(html.querySelector<HTMLMetaElement>("meta[name=description]")!.content.length).toBeGreaterThan(50);
     // A relative address breaks on pages such as /product/1.
-    expect(html.querySelector("link[rel=icon]").getAttribute("href")).toBe("/logo.webp");
+    expect(html.querySelector("link[rel=icon]")!.getAttribute("href")).toBe("/logo.webp");
   });
 });
 
 describe("windows over the page", () => {
-  const isOpen = (dialog) => dialog.isConnected && !dialog.closest("[inert]");
+  const isOpen = (dialog: HTMLElement) => dialog.isConnected && !dialog.closest("[inert]");
 
-  const expectDialog = async (openButton, name) => {
+  const expectDialog = async (openButton: HTMLElement, name: string) => {
     openButton.focus();
     fireEvent.click(openButton);
     const dialog = await screen.findByRole("dialog", { name });
@@ -199,8 +204,10 @@ describe("windows over the page", () => {
     expect(unnamed()).toEqual([]);
 
     // Tab stays inside.
-    const controls = dialog.querySelectorAll("a[href], button, input, select, textarea");
-    const last = [...controls].filter((control) => !control.disabled).at(-1);
+    const controls = dialog.querySelectorAll<HTMLButtonElement>(
+      "a[href], button, input, select, textarea",
+    );
+    const last = [...controls].filter((control) => !control.disabled).at(-1)!;
     last.focus();
     fireEvent.keyDown(last, { key: "Tab" });
     expect(document.activeElement).toBe(controls[0]);
@@ -259,7 +266,7 @@ describe("states that were only visible as a colour or not at all", () => {
   it("the heart on the product page shows that the product is saved", async () => {
     await open("/product/p1");
     const heart = screen.getByRole("button", { name: "İstək siyahısına əlavə et" });
-    const fill = () => heart.querySelector("svg").getAttribute("fill");
+    const fill = () => heart.querySelector("svg")!.getAttribute("fill");
     expect([heart.getAttribute("aria-pressed"), fill()]).toEqual(["false", "none"]);
 
     fireEvent.click(heart);

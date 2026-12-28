@@ -4,13 +4,21 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 // Utils
 import { CATEGORY_LABELS } from "@/utils";
 
+type ProductsPageBannerProps = {
+  categoryName: string | null;
+  count: number;
+  isDiscountPage: boolean;
+  brandName: string | null;
+  searchFromUrl: string | null;
+};
+
 export const ProductsPageBanner = ({
   categoryName,
   count,
   isDiscountPage,
   brandName,
   searchFromUrl,
-}) => {
+}: ProductsPageBannerProps) => {
   let title = "Bütün məhsullar";
 
   if (isDiscountPage) {

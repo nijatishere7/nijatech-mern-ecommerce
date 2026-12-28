@@ -4,6 +4,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Redux
 import { useSelector } from "react-redux";
+import type { RootState } from "@/redux/store";
 
 // Axios
 import API from "@/api/axios";
@@ -17,18 +18,21 @@ import { OrderHistory } from "./OrderHistory";
 import { ProfileSidebar } from "./ProfileSidebar";
 import { AccountSettings } from "./AccountSettings";
 
+// Types
+import type { Order } from "@/types";
+
 export const ProfilePage = () => {
   usePageTitle("Profil");
 
   const [activeTab, setActiveTab] = useState("profile");
 
-  const [orders, setOrders] = useState([]);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   const [loadingOrders, setLoadingOrders] = useState(true);
 
   const location = useLocation();
 
-  const { user } = useSelector((state) => state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (location.state?.activeTab) {
@@ -39,10 +43,10 @@ export const ProfilePage = () => {
   useEffect(() => {
     const fetchMyOrders = async () => {
       try {
-        const { data } = await API.get("/orders/myorders");
+        const { data } = await API.get<Order[]>("/orders/myorders");
         setOrders(data);
       } catch (error) {
-        console.error("Sifarişlər yüklənərkən xəta:", error.message);
+        console.error("Sifarişlər yüklənərkən xəta:", (error as Error).message);
       } finally {
         setLoadingOrders(false);
       }
@@ -51,9 +55,9 @@ export const ProfilePage = () => {
     if (user) fetchMyOrders();
   }, [user]);
 
-  const markCancelled = (orderId) =>
+  const markCancelled = (orderId: string) =>
     setOrders((current) =>
-      current.map((order) =>
+      current.map((order): Order =>
         order._id === orderId ? { ...order, status: "cancelled" } : order,
       ),
     );

@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const product = (id, title) => ({
+const product = (id: string, title: string) => ({
   _id: id,
   title,
   price: 100,
@@ -15,10 +15,10 @@ const product = (id, title) => ({
   category: "Laptops",
 });
 
-let answer; // what the search endpoint returns
-let requests;
+let answer: object | null; // what the search endpoint returns
+let requests: URL[];
 
-const json = (data, status = 200) =>
+const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json" },
@@ -29,7 +29,7 @@ beforeEach(() => {
   answer = { products: [product("p1", "Swift")], total: 1, page: 1, pages: 1 };
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (request) => {
+    vi.fn(async (request: Request) => {
       const url = new URL(request.url);
       if (url.pathname.endsWith("/products/brands")) {
         return json({ Laptops: ["Acer", "HP"], Monitors: ["Samsung"] });
@@ -42,7 +42,7 @@ beforeEach(() => {
 
 const Address = () => <output>{useLocation().search}</output>;
 
-const open = async (path) => {
+const open = async (path: string) => {
   const { store } = await import("@/redux/store");
   const { ProductsPage } = await import("@/pages/public/Products/ProductsPage");
   render(
@@ -58,11 +58,12 @@ const open = async (path) => {
   );
   await screen.findByRole("heading", { level: 1 });
 };
-const address = () => new URLSearchParams(document.querySelector("output").textContent);
-const lastRequest = () => requests.at(-1).searchParams;
+const address = () => new URLSearchParams(document.querySelector("output")!.textContent);
+const lastRequest = () => requests.at(-1)!.searchParams;
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 // The filters are drawn twice; the second copy is the phone menu.
-const sidebar = () => within(screen.getAllByText("Filtrlər")[0].closest("div.space-y-4, div.sticky"));
+const sidebar = () =>
+  within(screen.getAllByText("Filtrlər")[0].closest<HTMLElement>("div.space-y-4, div.sticky")!);
 
 describe("catalog filters", () => {
   it("asks the server for what the address says", async () => {
@@ -133,7 +134,7 @@ describe("catalog filters", () => {
     await open("/products");
 
     expect(screen.queryByText("Populyar")).toBeNull();
-    expect(screen.getByRole("combobox").value).toBe("newest");
+    expect(screen.getByRole<HTMLSelectElement>("combobox").value).toBe("newest");
   });
 });
 
@@ -144,7 +145,7 @@ describe("catalog pages", () => {
 
     expect(screen.getByText("27 məhsul tapıldı")).toBeTruthy();
     expect(screen.getByText("Səhifə 1 / 3")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Əvvəlki" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Əvvəlki" }).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Növbəti" }));
 
     expect(address().get("page")).toBe("2");
@@ -166,7 +167,7 @@ describe("catalog without products", () => {
     expect(screen.getByText("Heç bir məhsul tapılmadı")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Filtrləri təmizlə" }));
 
-    expect(document.querySelector("output").textContent).toBe("");
+    expect(document.querySelector("output")!.textContent).toBe("");
   });
 
   it("offers another try after an error", async () => {

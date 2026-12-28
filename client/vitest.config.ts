@@ -12,7 +12,7 @@ export default mergeConfig(
           test: {
             name: "site",
             environment: "jsdom",
-            include: ["tests/**/*.test.{js,jsx,ts,tsx}"],
+            include: ["tests/**/*.test.{ts,tsx}"],
             exclude: ["tests/build.test.ts"],
             setupFiles: ["./tests/setup.ts"],
           },

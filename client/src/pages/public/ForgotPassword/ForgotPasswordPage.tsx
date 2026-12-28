@@ -1,6 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 
 // React Router
 import { Link } from "react-router";
@@ -10,6 +10,9 @@ import { Mail, ArrowLeft, Loader2, Send } from "lucide-react";
 
 // Axios
 import API from "@/api/axios";
+
+// Utils
+import { getErrorMessage } from "@/utils";
 
 // Toast
 import toast from "react-hot-toast";
@@ -23,16 +26,19 @@ export const ForgotPassword = () => {
 
   const [isSent, setIsSent] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const { data } = await API.post("/auth/forgot-password", { email });
+      const { data } = await API.post<{ message: string }>(
+        "/auth/forgot-password",
+        { email },
+      );
       setIsSent(true);
       toast.success(data.message);
     } catch (error) {
-      toast.error(error.response?.data?.message || "Xəta baş verdi");
+      toast.error(getErrorMessage(error) || "Xəta baş verdi");
     } finally {
       setLoading(false);
     }

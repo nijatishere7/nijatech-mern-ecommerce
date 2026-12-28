@@ -1,15 +1,18 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 
 // React Router
 import { useParams, useNavigate } from "react-router";
 
 // Icons
-import { Lock, Eye, EyeOff, Loader2, CheckCircle } from "lucide-react";
+import { Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 
 // Axios
 import API from "@/api/axios";
+
+// Utils
+import { getErrorMessage } from "@/utils";
 
 // Toast
 import toast from "react-hot-toast";
@@ -30,7 +33,7 @@ export const ResetPassword = () => {
     confirmPassword: "",
   });
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
       return toast.error("Şifrələr üst-üstə düşmür!");
@@ -44,7 +47,7 @@ export const ResetPassword = () => {
       toast.success("Şifrəniz uğurla yeniləndi!");
       navigate("/auth"); 
     } catch (error) {
-      toast.error(error.response?.data?.message || "Xəta baş verdi");
+      toast.error(getErrorMessage(error) || "Xəta baş verdi");
     } finally {
       setLoading(false);
     }

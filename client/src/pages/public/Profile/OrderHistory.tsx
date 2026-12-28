@@ -11,13 +11,26 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 
 // Utils
-import { canCancelOrder, formatPrice } from "@/utils";
+import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
 
 // Components
 import { Loading, OrderStatusBadge } from "@/components/shared";
 
-export const OrderHistory = ({ orders, isLoading, onCancelled }) => {
-  const handleCancelOrder = async (orderId) => {
+// Types
+import type { Order } from "@/types";
+
+type OrderHistoryProps = {
+  orders: Order[];
+  isLoading: boolean;
+  onCancelled: (orderId: string) => void;
+};
+
+export const OrderHistory = ({
+  orders,
+  isLoading,
+  onCancelled,
+}: OrderHistoryProps) => {
+  const handleCancelOrder = async (orderId: string) => {
     const result = await Swal.fire({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       text: "Sifariş ləğv edilmiş kimi qeyd olunacaq.",
@@ -42,7 +55,7 @@ export const OrderHistory = ({ orders, isLoading, onCancelled }) => {
       } catch (error) {
         toast.error(
           "Xəta baş verdi: " +
-            (error.response?.data?.message || "Sifariş ləğv edilmədi"),
+            (getErrorMessage(error) || "Sifariş ləğv edilmədi"),
         );
       }
     }

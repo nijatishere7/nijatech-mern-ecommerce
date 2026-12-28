@@ -1,13 +1,14 @@
 // Redux
 import { clearCart } from "@/redux/slices/cartSlice";
 import { useSelector, useDispatch } from "react-redux";
+import type { RootState } from "@/redux/store";
 
 // React Router
 import { Navigate, useNavigate } from "react-router";
 
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useState, useRef } from "react";
+import { useState, useRef, type SubmitEvent } from "react";
 
 // Icons
 import {
@@ -28,15 +29,19 @@ import API from "@/api/axios";
 import Swal from "sweetalert2";
 
 // Utils
-import { formatPrice, getCartTotals } from "@/utils";
+import { formatPrice, getCartTotals, getErrorMessage } from "@/utils";
+
+// Types
+import type { Order, User } from "@/types";
 
 export const CheckoutPage = () => {
   usePageTitle("Sifarişin rəsmiləşdirilməsi");
 
-  const auth = useSelector((state) => state.auth);
+  const auth = useSelector((state: RootState) => state.auth);
 
-  const userInfo =
-    auth?.userInfo || JSON.parse(localStorage.getItem("userInfo"));
+  const userInfo: User | null = JSON.parse(
+    localStorage.getItem("userInfo") ?? "null",
+  );
 
   const [formData, setFormData] = useState({
     fullName: userInfo?.name || "",
@@ -48,16 +53,16 @@ export const CheckoutPage = () => {
 
   const dispatch = useDispatch();
 
-  const cartItems = useSelector((state) => state.cart.items);
+  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   const [submitting, setSubmitting] = useState(false);
 
-  const lastAttempt = useRef(null);
+  const lastAttempt = useRef<{ content: string; key: string } | null>(null);
 
   // A retry of the same order keeps its key, so the API stores it only once.
-  const getCheckoutKey = (orderData) => {
+  const getCheckoutKey = (orderData: object) => {
     const content = JSON.stringify(orderData);
     if (lastAttempt.current?.content !== content) {
       lastAttempt.current = { content, key: crypto.randomUUID() };
@@ -65,7 +70,7 @@ export const CheckoutPage = () => {
     return lastAttempt.current.key;
   };
 
-  const handleOrderSubmit = async (e) => {
+  const handleOrderSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     if (!formData.phone || !formData.address) {
@@ -98,7 +103,7 @@ export const CheckoutPage = () => {
             phone: formData.phone,
           };
 
-          const { data } = await API.post("/orders", {
+          const { data } = await API.post<Order>("/orders", {
             ...orderData,
             checkoutKey: getCheckoutKey(orderData),
           });
@@ -107,7 +112,7 @@ export const CheckoutPage = () => {
           navigate("/order-success", { state: { orderId: data._id } });
         } catch (error) {
           toast.error(
-            error.response?.data?.message ||
+            getErrorMessage(error) ||
               "Sifariş göndərilmədi. Yenidən cəhd edin.",
           );
           setSubmitting(false);
@@ -200,7 +205,7 @@ export const CheckoutPage = () => {
                   </label>
                   <textarea
                     id="checkout-address"
-                    rows="3"
+                    rows={3}
                     placeholder="Məs: Bakı ş., Nəsimi ray., 28 May küç. bina 14, mənzil 5"
                     value={formData.address}
                     onChange={(e) =>

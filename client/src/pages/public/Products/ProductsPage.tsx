@@ -38,7 +38,7 @@ export const ProductsPage = () => {
     useSearchProductsQuery(searchParams.toString());
 
   // Another filter gives another list, so it starts from the first page.
-  const setFilters = (changes) => {
+  const setFilters = (changes: Record<string, string | string[]>) => {
     const next = new URLSearchParams(searchParams);
     next.delete("page");
 
@@ -50,18 +50,19 @@ export const ProductsPage = () => {
     setSearchParams(next, { state: { keepScroll: true } });
   };
 
-  const setPage = (page) => {
+  const setPage = (page: number) => {
     const next = new URLSearchParams(searchParams);
-    next.set("page", page);
+    next.set("page", String(page));
     setSearchParams(next);
   };
 
-  const setSelectedCategory = (category) => setFilters({ category, brand: [] });
+  const setSelectedCategory = (category: string) =>
+    setFilters({ category, brand: [] });
 
-  const setSelectedBrands = (brand) => setFilters({ brand });
+  const setSelectedBrands = (brand: string[]) => setFilters({ brand });
 
   if (isLoading) return <Loading />;
-  if (error)
+  if (error || !data)
     return (
       <ErrorMessage
         text="Məhsulları yükləmək mümkün olmadı."
