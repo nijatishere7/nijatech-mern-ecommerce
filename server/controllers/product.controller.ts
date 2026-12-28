@@ -3,11 +3,17 @@ import type { RequestHandler } from "express";
 import mongoose, { type QueryFilter } from "mongoose";
 
 // Configs
-import { containsText, getPaging, type CountGroup } from "../config/list.ts";
+import {
+  containsText,
+  findByLabel,
+  getPaging,
+  type CountGroup,
+} from "../config/list.ts";
 
 // Models
 import Product, {
   CATALOG_COLLATION,
+  CATEGORY_LABELS,
   type ProductData,
   type ProductDocument,
 } from "../models/product.model.ts";
@@ -84,7 +90,12 @@ export const searchProducts: RequestHandler = async (req, res) => {
   if (discount) filter.discountedPrice = { $gt: 0 };
   if (search) {
     const text = containsText(search);
-    filter.$or = [{ title: text }, { brand: text }, { category: text }];
+    filter.$or = [
+      { title: text },
+      { brand: text },
+      { category: text },
+      { category: { $in: findByLabel(CATEGORY_LABELS, search) } },
+    ];
   }
 
   const { skip, ...paging } = getPaging(

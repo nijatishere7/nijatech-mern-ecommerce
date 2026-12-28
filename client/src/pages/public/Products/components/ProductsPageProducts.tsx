@@ -1,3 +1,6 @@
+// React
+import type { ReactNode } from "react";
+
 // Icons
 import { PackageSearch, SlidersHorizontal } from "lucide-react";
 
@@ -17,6 +20,7 @@ type ProductsPageProductsProps = {
   onPage: (page: number) => void;
   onClear: () => void;
   openMobileFilters: () => void;
+  children: ReactNode; // between the toolbar and the products
 };
 
 export const ProductsPageProducts = ({
@@ -29,6 +33,7 @@ export const ProductsPageProducts = ({
   onPage,
   onClear,
   openMobileFilters,
+  children,
 }: ProductsPageProductsProps) => {
   return (
     <div className="flex-1 min-w-0">
@@ -56,6 +61,7 @@ export const ProductsPageProducts = ({
           </select>
         </div>
       </div>
+      {children}
       {products.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-lg">
           <EmptyState

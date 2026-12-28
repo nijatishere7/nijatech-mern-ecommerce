@@ -1,6 +1,3 @@
-// Hooks
-import { useState, useEffect } from "react";
-
 // Icons
 import { X, Funnel, ChevronDown } from "lucide-react";
 
@@ -14,7 +11,7 @@ type ProductsPageFiltersProps = {
   selectedBrands: string[];
   setSelectedBrands: (brands: string[]) => void;
   selectedCategory: string | null;
-  setSelectedCategory: (category: string) => void;
+  setSelectedCategory: (category: string | null) => void;
   onClose?: () => void; // only in the phone window
 };
 
@@ -25,12 +22,7 @@ export const ProductsPageFilters = ({
   setSelectedCategory,
   onClose,
 }: ProductsPageFiltersProps) => {
-  const [openCategory, setOpenCategory] = useState<string | null>(null);
   const { data: brandsByCategory = {} } = useGetBrandsQuery();
-
-  useEffect(() => {
-    setOpenCategory(selectedCategory);
-  }, [selectedCategory]);
 
   const handleBrandChange = (brand: string) => {
     const normalized = brand.toLowerCase();
@@ -72,20 +64,15 @@ export const ProductsPageFilters = ({
         <div className="space-y-4">
           {Object.entries(CATEGORY_LABELS).map(([category, label]) => {
             const brands = brandsByCategory[category] ?? [];
-            const isOpen = openCategory === category;
+            const isOpen = selectedCategory === category;
 
             return (
               <div key={category} className="border-b border-gray-300 pb-4">
                 <button
-                  onClick={() => {
-                    setOpenCategory(isOpen ? null : category);
-                    setSelectedCategory(category);
-                  }}
+                  onClick={() => setSelectedCategory(isOpen ? null : category)}
                   aria-expanded={isOpen}
                   className={`w-full flex items-center justify-between text-sm font-semibold transition ${
-                    selectedCategory === category
-                      ? "text-primary"
-                      : "text-gray-900"
+                    isOpen ? "text-primary" : "text-gray-900"
                   } hover:text-primary`}
                 >
                   {label}

@@ -96,6 +96,34 @@ describe("GET /api/products/search", () => {
   });
 
   it.each([
+    ["monitor", ["Odyssey"]],
+    ["Noutbuklar", ["MacBook", "Swift", "Zero"]],
+    ["siçan", ["Viper"]],
+    ["SİÇAN", ["Viper"]],
+    ["sican", ["Viper"]],
+    ["qulaqlıq", ["Arctis"]],
+    ["qulaqliq", ["Arctis"]],
+    ["kart", ["RTX"]],
+    ["lar", []], // the ending of every name says nothing
+  ])("finds a category by its Azerbaijani name: %s", async (text, expected) => {
+    await seed();
+    await createProduct({ title: "Viper", brand: "Razer", category: "Mouses" });
+    await createProduct({ title: "Arctis", brand: "SteelSeries", category: "Headphones" });
+    await createProduct({ title: "RTX", brand: "Asus", category: "Graphics Cards" });
+
+    const found = await titles(`?search=${encodeURIComponent(text)}`);
+
+    expect(found.sort()).toEqual(expected);
+  });
+
+  it("looks for an Azerbaijani name only among the chosen filters", async () => {
+    await seed();
+
+    expect(await titles("?search=noutbuk&brand=acer")).toEqual(["Swift"]);
+    expect(await titles("?search=noutbuk&category=Monitors")).toEqual([]);
+  });
+
+  it.each([
     ["price-low", ["Swift", "Odyssey", "MacBook", "Zero"]],
     ["price-high", ["Zero", "MacBook", "Odyssey", "Swift"]],
     ["rating", ["MacBook", "Odyssey", "Zero", "Swift"]],

@@ -4,18 +4,19 @@ import mongoose, { type InferSchemaType } from "mongoose";
 // Ignores upper and lower case. A query uses the index only with this collation.
 export const CATALOG_COLLATION = { locale: "en", strength: 2 };
 
-// Keep in sync with client/src/utils/categories.ts.
-export const PRODUCT_CATEGORIES = [
-  "Laptops",
-  "Monitors",
-  "Graphics Cards",
-  "Processors",
-  "Keyboards",
-  "SSD",
-  "RAM",
-  "Mouses",
-  "Headphones",
-];
+// The saved names and what shoppers see and search for. Keep in sync with
+// client/src/utils/categories.ts.
+export const CATEGORY_LABELS = {
+  Laptops: "Noutbuklar",
+  Monitors: "Monitorlar",
+  "Graphics Cards": "Qrafik Kartlar",
+  Processors: "Prosessorlar",
+  Keyboards: "Klaviaturalar",
+  SSD: "SSD",
+  RAM: "RAM",
+  Mouses: "Siçanlar",
+  Headphones: "Qulaqlıqlar",
+};
 
 const productSchema = new mongoose.Schema(
   {
@@ -68,7 +69,10 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, "Kateqoriyanı daxil edin"],
-      enum: { values: PRODUCT_CATEGORIES, message: "Kateqoriya yanlışdır" },
+      enum: {
+        values: Object.keys(CATEGORY_LABELS),
+        message: "Kateqoriya yanlışdır",
+      },
     },
     ram: {
       type: String,

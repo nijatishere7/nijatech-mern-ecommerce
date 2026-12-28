@@ -119,7 +119,7 @@ Payment is on delivery only (cash or card). Checkout shows online card payment a
 ## Catalog and lists
 
 - **Catalog page**: every filter is in the address (`category`, `brand` (repeatable), `discount=true`, `search`, `sort`, `page`), so links, the back button and a reload always show the same list. The page sends the same text to `GET /api/products/search`.
-- **`GET /api/products/search`** returns `{ products, total, page, pages }` with 12 products per page. `search` looks in title, brand and category; upper and lower case don't matter. `sort` is `newest` (default), `price-low`, `price-high` (both use the discounted price when there is one) or `rating`.
+- **`GET /api/products/search`** returns `{ products, total, page, pages }` with 12 products per page. `search` looks in title, brand and category, also by the category's Azerbaijani name with or without its special letters ("siçan", "sican"); upper and lower case don't matter. `sort` is `newest` (default), `price-low`, `price-high` (both use the discounted price when there is one) or `rating`.
 - **`GET /api/products/brands`** returns the brands of each category for the filter sidebar.
 - The search endpoints ignore wrong values instead of refusing them, and a page past the end returns the last page.
 - `GET /api/products` still returns the whole catalog for the home page, cart and wishlist.
