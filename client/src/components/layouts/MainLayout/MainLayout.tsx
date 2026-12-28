@@ -4,18 +4,15 @@ import { Suspense } from "react";
 // React Router
 import { Outlet } from "react-router";
 
-// Toaster
-import { Toaster } from "react-hot-toast";
-
 // Components
 import { Navbar } from "./Header/Navbar";
 import { Footer } from "./Footer/Footer";
-import { Loading } from "@/components/shared";
+import { Loading, Toasts } from "@/components/shared";
 
 export const MainLayout = () => {
   return (
     <>
-      <Toaster position="top-center" reverseOrder={false} />
+      <Toasts position="top-center" top={128} />
       <Navbar />
       <main>
         <Suspense

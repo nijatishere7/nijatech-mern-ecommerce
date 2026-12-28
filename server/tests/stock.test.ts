@@ -53,6 +53,7 @@ describe("placing an order", () => {
 
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/Mouse.* 2 ədəd/);
+    expect(res.body.product).toBe(mouse.id);
     expect(await Order.countDocuments()).toBe(0);
     expect([await stockOf(laptop), await stockOf(mouse)]).toEqual([5, 2]);
   });
@@ -64,6 +65,7 @@ describe("placing an order", () => {
 
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/Mouse.*stokda yoxdur/);
+    expect(res.body.product).toBe(mouse.id);
   });
 
   it("counts a product listed twice", async () => {

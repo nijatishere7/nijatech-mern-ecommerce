@@ -7,11 +7,9 @@ import API from "@/api/axios";
 // Toast
 import toast from "react-hot-toast";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Utils
 import { canCancelOrder, formatPrice, getErrorMessage } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Components
 import {
@@ -35,23 +33,14 @@ export const OrderHistory = ({
   onCancelled,
 }: OrderHistoryProps) => {
   const handleCancelOrder = async (orderId: string) => {
-    const result = await Swal.fire({
+    const isConfirmed = await confirmAction({
       title: "Sifarişi ləğv etmək istəyirsiniz?",
       text: "Sifariş ləğv edilmiş kimi qeyd olunacaq.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Bəli, ləğv et",
-      cancelButtonText: "Vazkeç",
-      customClass: {
-        popup: "rounded-[30px]",
-        confirmButton: "rounded-xl",
-        cancelButton: "rounded-xl",
-      },
+      confirmText: "Bəli, ləğv et",
+      isDanger: true,
     });
 
-    if (result.isConfirmed) {
+    if (isConfirmed) {
       try {
         await API.delete(`/orders/${orderId}`);
         onCancelled(orderId);

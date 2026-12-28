@@ -40,7 +40,14 @@ const PAGE_SIZE = 20;
 const FREE_SHIPPING_OVER = 500;
 const SHIPPING_FEE = 10;
 
-class OutOfStockError extends Error {}
+class OutOfStockError extends Error {
+  product: Types.ObjectId;
+
+  constructor(product: Types.ObjectId, message: string) {
+    super(message);
+    this.product = product;
+  }
+}
 
 type StockItem = { product: Types.ObjectId; name: string; qty: number };
 
@@ -60,6 +67,7 @@ const takeStock = async (
   if (product?.stock === null) return false;
 
   throw new OutOfStockError(
+    id,
     product?.stock && product.stock > 0
       ? `"${name}" məhsulundan anbarda yalnız ${product.stock} ədəd qalıb.`
       : `"${name}" stokda yoxdur.`,
@@ -129,9 +137,12 @@ export const createOrder: BodyHandler<typeof createOrderSchema> = async (req, re
   const products = await Product.find({ _id: { $in: ids } });
   const productsById = new Map(products.map((p) => [p.id, p]));
 
-  if (!orderItems.every((item) => productsById.has(item.product))) {
+  // The checkout page marks the product that comes with a message.
+  const missing = orderItems.find((item) => !productsById.has(item.product));
+  if (missing) {
     return res.status(400).json({
       message: "Səbətdəki məhsullardan biri artıq satışda deyil",
+      product: missing.product,
     });
   }
 
@@ -193,7 +204,7 @@ export const createOrder: BodyHandler<typeof createOrderSchema> = async (req, re
     if (savedOrder) return res.json(savedOrder);
 
     if (!isOutOfStock) throw error;
-    res.status(409).json({ message: error.message });
+    res.status(409).json({ message: error.message, product: error.product });
   }
 };
 

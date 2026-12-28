@@ -29,9 +29,7 @@ import {
 
 // Utils
 import { describeNotification, formatPrice } from "@/utils";
-
-// Swal
-import Swal from "sweetalert2";
+import { confirmAction } from "@/utils/confirm";
 
 export const Header = () => {
   const dispatch = useDispatch();
@@ -96,19 +94,9 @@ export const Header = () => {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
-  const handleLogout = () => {
-    Swal.fire({
-      title: "Çıxış edilsin?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Bəli",
-      cancelButtonText: "Xeyr",
-      confirmButtonColor: "#155dfc",
-    }).then(async (res) => {
-      if (res.isConfirmed && (await signOut(dispatch))) {
-        navigate("/auth");
-      }
-    });
+  const handleLogout = async () => {
+    const isConfirmed = await confirmAction({ title: "Çıxış edilsin?" });
+    if (isConfirmed && (await signOut(dispatch))) navigate("/auth");
   };
 
   const hasResults =

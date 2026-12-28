@@ -21,6 +21,8 @@ const product = {
 };
 const cartItem = { _id: "p1", title: "Test Laptop", price: 100, image: "/l.png", quantity: 2 };
 
+const HOME = "Bakı, Nizami küç. 5";
+
 const signIn = () => {
   localStorage.setItem("userInfo", JSON.stringify(user));
 };
@@ -43,6 +45,13 @@ const renderAt = async (path: string, routes: ReactNode) => {
     </Provider>,
   );
   return store;
+};
+
+const logIn = () => {
+  for (const [label, value] of [["Email", "a@example.com"], ["Şifrə", "secret"]]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+  fireEvent.submit(document.querySelector("form")!);
 };
 
 type Answer = [status: number, body: unknown];
@@ -121,7 +130,7 @@ describe("who can open the checkout", () => {
     );
     expect(address()).toBe("/auth");
 
-    fireEvent.submit(document.querySelector("form")!);
+    logIn();
 
     await waitFor(() => expect(address()).toBe("/checkout"));
     expect(screen.getByText("Test Laptop")).toBeTruthy();
@@ -148,7 +157,7 @@ describe("who can open the checkout", () => {
     );
 
     fireEvent.click(await screen.findByText("Sifarişi Tamamla"));
-    fireEvent.submit(document.querySelector("form")!);
+    logIn();
 
     await waitFor(() => expect(address()).toBe("/checkout"));
   });
@@ -198,7 +207,7 @@ describe("placing an order", () => {
       () => new Promise((resolve) => (finish = () => resolve([201, { _id: "o1" }]))),
     );
     const store = await openCheckout();
-    typeAddress("Baku");
+    typeAddress(HOME);
     expect(submitButton().disabled).toBe(false);
 
     await confirm();
@@ -206,7 +215,7 @@ describe("placing an order", () => {
     expect(submitButton().disabled).toBe(true);
     expect(sent[0]).toMatchObject({
       recipientName: "Aysel",
-      shippingAddress: "Baku",
+      shippingAddress: HOME,
       totalPrice: 210,
     });
 
@@ -224,10 +233,10 @@ describe("placing an order", () => {
       await waitFor(() => expect(submitButton().disabled).toBe(false));
     };
 
-    typeAddress("Baku");
+    typeAddress(HOME);
     await attempt(1);
     await attempt(2);
-    typeAddress("Ganja");
+    typeAddress("Gəncə, Atatürk pr. 12");
     await attempt(3);
 
     const [first, second, third] = sent.map((body) => body.checkoutKey);

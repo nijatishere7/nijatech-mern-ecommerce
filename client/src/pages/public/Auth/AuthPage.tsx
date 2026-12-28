@@ -1,5 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useFormErrors } from "@/hooks/useFormErrors";
 import { useState, useEffect, type SubmitEvent } from "react";
 
 // React Router
@@ -15,7 +16,16 @@ import { setCredentials } from "@/redux/slices/authSlice";
 import API from "@/api/axios";
 
 // Utils
-import { getErrorMessage } from "@/utils";
+import {
+  PASSWORD_HINT,
+  getEmailError,
+  getErrorMessage,
+  getNewPasswordError,
+  getRepeatError,
+} from "@/utils";
+
+// Components
+import { FieldNote, FormError } from "@/components/shared";
 
 // Types
 import type { User } from "@/types";
@@ -44,6 +54,14 @@ export const AuthPage = () => {
 
   const [loading, setLoading] = useState(false);
 
+  const { errors, check, setFormError, clearErrors, formProps, getFieldProps } =
+    useFormErrors();
+
+  const switchForm = (login: boolean) => {
+    setIsLogin(login);
+    clearErrors();
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -60,14 +78,21 @@ export const AuthPage = () => {
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
-    if (!isLogin) {
-      if (formData.password !== formData.confirmPassword) {
-        return toast.error("Şifrələr üst-üstə düşmür!");
-      }
-      if (formData.password.length < 6) {
-        return toast.error("Şifrə ən az 6 simvoldan ibarət olmalıdır!");
-      }
-    }
+    const { name, email, password, confirmPassword } = formData;
+    const isCorrect = check(
+      isLogin
+        ? {
+            "auth-email": getEmailError(email),
+            "auth-password": !password && "Şifrəni daxil edin",
+          }
+        : {
+            "auth-name": !name.trim() && "Ad və soyadı daxil edin",
+            "auth-email": getEmailError(email),
+            "auth-password": getNewPasswordError(password),
+            "auth-confirm": getRepeatError(password, confirmPassword),
+          },
+    );
+    if (!isCorrect) return;
 
     setLoading(true);
     const endpoint = isLogin ? "/auth/login" : "/auth/register";
@@ -91,7 +116,7 @@ export const AuthPage = () => {
       toast.success(`Xoş gəldiniz, ${data.name}!`);
       navigate(returnTo);
     } catch (error) {
-      toast.error(
+      setFormError(
         getErrorMessage(error) || "Əməliyyat zamanı xəta baş verdi",
       );
     } finally {
@@ -112,14 +137,14 @@ export const AuthPage = () => {
       <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-[40px] border border-gray-200 shadow-2xl shadow-blue-50 transition-all duration-500">
         <div className="flex bg-gray-100 p-1.5 rounded-2xl mb-8">
           <button
-            onClick={() => setIsLogin(true)}
+            onClick={() => switchForm(true)}
             aria-pressed={isLogin}
             className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
             Daxil Ol
           </button>
           <button
-            onClick={() => setIsLogin(false)}
+            onClick={() => switchForm(false)}
             aria-pressed={!isLogin}
             className={`flex-1 py-2 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
           >
@@ -138,7 +163,11 @@ export const AuthPage = () => {
           </h2>
         </div>
 
-        <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
+        <form
+          className="mt-8 space-y-4"
+          onSubmit={handleSubmit}
+          {...formProps}
+        >
           {!isLogin && (
             <div className="relative group">
               <label
@@ -152,10 +181,10 @@ export const AuthPage = () => {
                   <UserIcon size={18} />
                 </div>
                 <input
-                  id="auth-name"
+                  {...getFieldProps("auth-name")}
                   type="text"
-                  required
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                  autoComplete="name"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="Nicat Allahverdiyev"
                   value={formData.name}
                   onChange={(e) =>
@@ -163,6 +192,10 @@ export const AuthPage = () => {
                   }
                 />
               </div>
+              <FieldNote
+                id="auth-name"
+                error={errors["auth-name"]}
+              />
             </div>
           )}
 
@@ -178,10 +211,10 @@ export const AuthPage = () => {
                 <Mail size={18} />
               </div>
               <input
-                id="auth-email"
+                {...getFieldProps("auth-email")}
                 type="email"
-                required
-                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                autoComplete="email"
+                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(e) =>
@@ -189,6 +222,10 @@ export const AuthPage = () => {
                 }
               />
             </div>
+            <FieldNote
+              id="auth-email"
+              error={errors["auth-email"]}
+            />
           </div>
 
           <div className="relative group">
@@ -213,10 +250,10 @@ export const AuthPage = () => {
                 <Lock size={18} />
               </div>
               <input
-                id="auth-password"
+                {...getFieldProps("auth-password")}
                 type={showPassword ? "text" : "password"}
-                required
-                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) =>
@@ -232,6 +269,11 @@ export const AuthPage = () => {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            <FieldNote
+              id="auth-password"
+              error={errors["auth-password"]}
+              hint={isLogin ? undefined : PASSWORD_HINT}
+            />
           </div>
 
           {!isLogin && (
@@ -247,10 +289,10 @@ export const AuthPage = () => {
                   <Lock size={18} />
                 </div>
                 <input
-                  id="auth-confirm"
+                  {...getFieldProps("auth-confirm")}
                   type={showPassword ? "text" : "password"}
-                  required
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                  autoComplete="new-password"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={(e) =>
@@ -261,8 +303,14 @@ export const AuthPage = () => {
                   }
                 />
               </div>
+              <FieldNote
+                id="auth-confirm"
+                error={errors["auth-confirm"]}
+              />
             </div>
           )}
+
+          <FormError text={errors.form} />
 
           <button
             type="submit"

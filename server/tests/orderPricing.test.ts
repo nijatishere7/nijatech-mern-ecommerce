@@ -227,4 +227,14 @@ describe("invalid carts", () => {
     expect(res.status).toBe(400);
     expect(await Order.countDocuments()).toBe(0);
   });
+
+  it("says which product was deleted", async () => {
+    const product = await createProduct();
+
+    const res = await placeOrder({
+      orderItems: [cartLine(product), cartLine(product, { product: MISSING_ID })],
+    });
+
+    expect(res.body.product).toBe(MISSING_ID);
+  });
 });

@@ -13,9 +13,7 @@ import {
 
 // Utils
 import { CATEGORY_LABELS, formatPrice } from "@/utils";
-
-// Swal
-import Swal from "sweetalert2";
+import { confirmAction } from "@/utils/confirm";
 
 // Toast
 import toast from "react-hot-toast";
@@ -59,19 +57,14 @@ export const ProductsPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const handleDelete = async (id: string) => {
-    const result = await Swal.fire({
+    const isConfirmed = await confirmAction({
       title: "Əminsiniz?",
       text: "Bu məhsul tamamilə silinəcək!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#155dfc",
-      cancelButtonColor: "#dc2626",
-      confirmButtonText: "Bəli, sil!",
-      cancelButtonText: "Xeyr",
-      background: "#fff",
+      confirmText: "Bəli, sil!",
+      isDanger: true,
     });
 
-    if (result.isConfirmed) {
+    if (isConfirmed) {
       try {
         await deleteProduct(id).unwrap();
         toast.success("Məhsul uğurla silindi!");

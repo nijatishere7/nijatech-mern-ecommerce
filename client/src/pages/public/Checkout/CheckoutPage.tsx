@@ -4,10 +4,11 @@ import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/redux/store";
 
 // React Router
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useFormErrors } from "@/hooks/useFormErrors";
 import { useState, useRef, type SubmitEvent } from "react";
 
 // Icons
@@ -23,16 +24,21 @@ import {
 import toast from "react-hot-toast";
 
 // Axios
+import { isAxiosError } from "axios";
 import API from "@/api/axios";
 
-// Swal
-import Swal from "sweetalert2";
-
 // Components
-import { ProductImage } from "@/components/shared";
+import { FieldNote, ProductImage } from "@/components/shared";
 
 // Utils
-import { formatPrice, getCartTotals, getErrorMessage } from "@/utils";
+import {
+  formatPrice,
+  getAddressError,
+  getCartTotals,
+  getErrorMessage,
+  getPhoneError,
+} from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 
 // Types
 import type { Order, User } from "@/types";
@@ -49,7 +55,7 @@ export const CheckoutPage = () => {
   const [formData, setFormData] = useState({
     fullName: userInfo?.name || "",
     phone: userInfo?.phone || "",
-    address: "",
+    address: userInfo?.address || "",
   });
 
   const navigate = useNavigate();
@@ -61,6 +67,14 @@ export const CheckoutPage = () => {
   const { subtotal, shipping, total } = getCartTotals(cartItems);
 
   const [submitting, setSubmitting] = useState(false);
+
+  const { errors, check, formProps, getFieldProps } = useFormErrors();
+
+  const [refusal, setRefusal] = useState<{
+    message: string;
+    product?: string; // the one that can't be ordered
+    isAboutCart?: boolean;
+  } | null>(null);
 
   const lastAttempt = useRef<{ content: string; key: string } | null>(null);
 
@@ -76,52 +90,57 @@ export const CheckoutPage = () => {
   const handleOrderSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
-    if (!formData.phone || !formData.address) {
-      return toast.error("Zəhmət olmasa bütün sahələri doldurun");
-    }
+    setRefusal(null);
 
-    Swal.fire({
+    const isCorrect = check({
+      "checkout-name": !formData.fullName.trim() && "Ad və soyadı daxil edin",
+      "checkout-phone": getPhoneError(formData.phone),
+      "checkout-address": getAddressError(formData.address),
+    });
+    if (!isCorrect) return;
+
+    const isConfirmed = await confirmAction({
       title: "Sifariş rəsmiləşdirilsin?",
       text: `Toplam ödəniş: ${formatPrice(total)} AZN`,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#155dfc",
-      confirmButtonText: "Bəli, sifariş et",
-      cancelButtonText: "Geri",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        setSubmitting(true);
-        try {
-          const orderData = {
-            orderItems: cartItems.map((item) => ({
-              name: item.title,
-              qty: item.quantity,
-              image: item.image,
-              price: item.price,
-              product: item._id,
-            })),
-            totalPrice: total,
-            recipientName: formData.fullName,
-            shippingAddress: formData.address,
-            phone: formData.phone,
-          };
-
-          const { data } = await API.post<Order>("/orders", {
-            ...orderData,
-            checkoutKey: getCheckoutKey(orderData),
-          });
-          dispatch(clearCart());
-          toast.success("Sifarişiniz uğurla qəbul edildi!");
-          navigate("/order-success", { state: { orderId: data._id } });
-        } catch (error) {
-          toast.error(
-            getErrorMessage(error) ||
-              "Sifariş göndərilmədi. Yenidən cəhd edin.",
-          );
-          setSubmitting(false);
-        }
-      }
+      confirmText: "Bəli, sifariş et",
+      cancelText: "Geri",
     });
+    if (!isConfirmed) return;
+
+    setSubmitting(true);
+    try {
+      const orderData = {
+        orderItems: cartItems.map((item) => ({
+          name: item.title,
+          qty: item.quantity,
+          image: item.image,
+          price: item.price,
+          product: item._id,
+        })),
+        totalPrice: total,
+        recipientName: formData.fullName,
+        shippingAddress: formData.address,
+        phone: formData.phone,
+      };
+
+      const { data } = await API.post<Order>("/orders", {
+        ...orderData,
+        checkoutKey: getCheckoutKey(orderData),
+      });
+      dispatch(clearCart());
+      toast.success("Sifarişiniz uğurla qəbul edildi!");
+      navigate("/order-success", { state: { orderId: data._id } });
+    } catch (error) {
+      const response = isAxiosError(error) ? error.response : undefined;
+      setRefusal({
+        message:
+          getErrorMessage(error) || "Sifariş göndərilmədi. Yenidən cəhd edin.",
+        product: response?.data?.product,
+        // 409: the stock or a price changed.
+        isAboutCart: response?.status === 409 || !!response?.data?.product,
+      });
+      setSubmitting(false);
+    }
   };
 
   if (!auth.isAuthenticated) {
@@ -161,6 +180,7 @@ export const CheckoutPage = () => {
               <form
                 id="checkout-form"
                 onSubmit={handleOrderSubmit}
+                {...formProps}
                 className="grid grid-cols-1 md:grid-cols-2 gap-6"
               >
                 <div className="space-y-2">
@@ -171,14 +191,18 @@ export const CheckoutPage = () => {
                     Ad və Soyad
                   </label>
                   <input
-                    id="checkout-name"
+                    {...getFieldProps("checkout-name")}
                     type="text"
+                    autoComplete="name"
                     value={formData.fullName}
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all"
-                    required
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500"
+                  />
+                  <FieldNote
+                    id="checkout-name"
+                    error={errors["checkout-name"]}
                   />
                 </div>
                 <div className="space-y-2">
@@ -189,14 +213,18 @@ export const CheckoutPage = () => {
                     Mobil nömrə
                   </label>
                   <input
-                    id="checkout-phone"
+                    {...getFieldProps("checkout-phone")}
                     type="tel"
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all"
-                    required
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500"
+                  />
+                  <FieldNote
+                    id="checkout-phone"
+                    error={errors["checkout-phone"]}
                   />
                 </div>
                 <div className="md:col-span-2 space-y-2">
@@ -207,16 +235,20 @@ export const CheckoutPage = () => {
                     Tam ünvan
                   </label>
                   <textarea
-                    id="checkout-address"
+                    {...getFieldProps("checkout-address")}
+                    autoComplete="street-address"
                     rows={3}
                     placeholder="Məs: Bakı ş., Nəsimi ray., 28 May küç. bina 14, mənzil 5"
                     value={formData.address}
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-none"
-                    required
+                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-blue-200 outline-none transition-all aria-invalid:border-red-500 resize-none"
                   ></textarea>
+                  <FieldNote
+                    id="checkout-address"
+                    error={errors["checkout-address"]}
+                  />
                 </div>
               </form>
             </section>
@@ -279,9 +311,9 @@ export const CheckoutPage = () => {
                 Sifariş Xülasəsi
               </h3>
 
-              <div className="max-h-60 overflow-y-auto mb-6 pr-2 custom-scrollbar">
+              <ul className="max-h-60 overflow-y-auto mb-6 pr-2 custom-scrollbar">
                 {cartItems.map((item) => (
-                  <div key={item._id} className="flex items-center gap-4 mb-4">
+                  <li key={item._id} className="flex items-center gap-4 mb-4">
                     <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden shrink-0">
                       <ProductImage
                         src={item.image}
@@ -296,13 +328,18 @@ export const CheckoutPage = () => {
                       <p className="text-xs text-gray-500">
                         {item.quantity} x {formatPrice(item.price)} AZN
                       </p>
+                      {refusal?.product === item._id && (
+                        <p className="mt-1 text-xs font-semibold text-red-600">
+                          Bu məhsulu sifariş etmək olmur
+                        </p>
+                      )}
                     </div>
                     <p className="font-bold text-slate-900 text-sm whitespace-nowrap">
                       {formatPrice(item.price * item.quantity)} AZN
                     </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               <div className="space-y-3 pt-6 border-t border-gray-100">
                 <div className="flex justify-between text-gray-600">
@@ -320,6 +357,23 @@ export const CheckoutPage = () => {
                   <span>{formatPrice(total)} AZN</span>
                 </div>
               </div>
+
+              {refusal && (
+                <div
+                  role="alert"
+                  className="mt-6 px-4 py-3 rounded-xl bg-red-50 text-sm font-medium text-red-700"
+                >
+                  {refusal.message}
+                  {refusal.isAboutCart && (
+                    <Link
+                      to="/cart"
+                      className="mt-2 block font-bold underline"
+                    >
+                      Səbəti dəyiş
+                    </Link>
+                  )}
+                </div>
+              )}
 
               <button
                 type="submit"

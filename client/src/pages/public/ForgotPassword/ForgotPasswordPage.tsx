@@ -1,5 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useFormErrors } from "@/hooks/useFormErrors";
 import { useState, type SubmitEvent } from "react";
 
 // React Router
@@ -12,7 +13,10 @@ import { Mail, ArrowLeft, Loader2, Send } from "lucide-react";
 import API from "@/api/axios";
 
 // Utils
-import { getErrorMessage } from "@/utils";
+import { getEmailError, getErrorMessage } from "@/utils";
+
+// Components
+import { FieldNote, FormError } from "@/components/shared";
 
 // Toast
 import toast from "react-hot-toast";
@@ -26,8 +30,13 @@ export const ForgotPassword = () => {
 
   const [isSent, setIsSent] = useState(false);
 
+  const { errors, check, setFormError, formProps, getFieldProps } =
+    useFormErrors();
+
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
+    if (!check({ "forgot-email": getEmailError(email) })) return;
+
     setLoading(true);
 
     try {
@@ -38,7 +47,7 @@ export const ForgotPassword = () => {
       setIsSent(true);
       toast.success(data.message);
     } catch (error) {
-      toast.error(getErrorMessage(error) || "Xəta baş verdi");
+      setFormError(getErrorMessage(error) || "Xəta baş verdi");
     } finally {
       setLoading(false);
     }
@@ -66,7 +75,11 @@ export const ForgotPassword = () => {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form
+              onSubmit={handleSubmit}
+              {...formProps}
+              className="space-y-6"
+            >
               <div className="relative group">
                 <label
                   htmlFor="forgot-email"
@@ -79,16 +92,22 @@ export const ForgotPassword = () => {
                     <Mail size={20} />
                   </div>
                   <input
-                    id="forgot-email"
+                    {...getFieldProps("forgot-email")}
                     type="email"
-                    required
-                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium"
+                    autoComplete="email"
+                    className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-2xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-blue-100 outline-none transition-all aria-invalid:border-red-500 font-medium"
                     placeholder="example@mail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
+                <FieldNote
+                  id="forgot-email"
+                  error={errors["forgot-email"]}
+                />
               </div>
+
+              <FormError text={errors.form} />
 
               <button
                 type="submit"
