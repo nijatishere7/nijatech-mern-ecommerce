@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const buttonClass =
-  "flex items-center gap-1 px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 enabled:hover:border-primary enabled:hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+  "flex items-center gap-1 min-h-11 px-4 rounded-xl bg-white text-sm font-medium text-ink enabled:hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 
 type PaginationProps = {
   page?: number;
@@ -26,7 +26,7 @@ export const Pagination = ({ page = 1, pages, onChange }: PaginationProps) => {
       >
         <ChevronLeft size={16} /> Əvvəlki
       </button>
-      <span className="text-sm text-gray-600">
+      <span className="text-sm text-muted">
         Səhifə {page} / {pages}
       </span>
       <button

@@ -8,6 +8,7 @@ export * from "./notifications";
 export * from "./contact";
 export * from "./format";
 export * from "./discount";
+export * from "./specs";
 export * from "./motion";
 export * from "./roles";
 export * from "./lazyPage";

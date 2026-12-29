@@ -14,13 +14,13 @@ import { ORDER_STATUS_LABELS } from "@/utils";
 import type { OrderStatus } from "@/types";
 
 const STYLES: Record<OrderStatus, { icon: LucideIcon; color: string }> = {
-  processing: { icon: Clock, color: "bg-tint text-primary border-tint" },
-  shipped: { icon: Truck, color: "bg-amber-50 text-amber-800 border-amber-100" },
+  processing: { icon: Clock, color: "bg-tint text-primary" },
+  shipped: { icon: Truck, color: "bg-amber-100 text-amber-900" },
   delivered: {
     icon: CheckCircle2,
-    color: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    color: "bg-emerald-100 text-emerald-900",
   },
-  cancelled: { icon: XCircle, color: "bg-red-50 text-red-700 border-red-100" },
+  cancelled: { icon: XCircle, color: "bg-red-100 text-red-800" },
 };
 
 export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => {
@@ -28,7 +28,7 @@ export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-full border text-xs font-bold ${color}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold ${color}`}
     >
       <Icon size={14} /> {ORDER_STATUS_LABELS[status] ?? status}
     </span>

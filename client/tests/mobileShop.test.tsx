@@ -94,7 +94,21 @@ describe("the profile tabs", () => {
   });
 });
 
+it("the profile shows the name and the ways out in every tab", async () => {
+  const { store } = await import("@/redux/store");
+  const { setUser } = await import("@/redux/slices/authSlice");
+  store.dispatch(setUser({ ...user, role: "admin" }));
+  await openProfile("?tab=settings");
+
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aysel");
+  const nav = within(screen.getByRole("navigation", { name: "Profil" }));
+  expect(nav.getByRole("link", { name: "Admin panel" }).getAttribute("href")).toBe("/admin");
+  expect(nav.getByRole("button", { name: "Çıxış" })).toBeTruthy();
+});
+
 describe("the order history", () => {
+  const card = (name: string) => screen.getByText(name).parentElement!.textContent;
+
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -104,7 +118,7 @@ describe("the order history", () => {
     await openProfile("?tab=orders");
     const alert = within(await screen.findByRole("alert"));
     expect(screen.queryByText(/heç bir sifarişiniz yoxdur/)).toBeNull();
-    expect(screen.queryByText("Ümumi Məbləğ")).toBeNull();
+    expect(card("Ümumi Məbləğ")).toBe("—Ümumi Məbləğ");
 
     orders = [order];
     fireEvent.click(alert.getByRole("button", { name: "Yenidən cəhd et" }));
@@ -116,7 +130,6 @@ describe("the order history", () => {
   it("doesn't count failed orders as zero in the profile", async () => {
     orders = null;
     await openProfile();
-    const card = (name: string) => screen.getByText(name).parentElement!.textContent;
 
     await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
     expect(card("Ümumi sifariş")).toBe("—Ümumi sifariş");

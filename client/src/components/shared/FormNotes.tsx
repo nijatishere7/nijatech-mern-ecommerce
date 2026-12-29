@@ -5,7 +5,7 @@ export const FieldNote = ({ id, error, hint }: FieldNoteProps) =>
   error || hint ? (
     <p
       id={`${id}-note`}
-      className={`mt-2 text-sm font-medium ${error ? "text-red-600" : "text-gray-500"}`}
+      className={`mt-2 text-sm font-medium ${error ? "text-red-600" : "text-muted"}`}
     >
       {error || hint}
     </p>

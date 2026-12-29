@@ -60,8 +60,8 @@ export const Warranty = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-3xl font-bold">Zəmanət Şərtləri</h1>
-        <p className="mt-2 text-muted max-w-2xl">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">Zəmanət Şərtləri</h1>
+        <p className="mt-3 text-muted max-w-2xl">
           Biz satdığımız hər bir məhsulun keyfiyyətinə cavabdehik.
           Alış-verişinizdən sonra da yanınızdayıq.
         </p>
@@ -70,11 +70,11 @@ export const Warranty = () => {
           {warrantySteps.map((step) => (
             <div
               key={step.title}
-              className="p-5 sm:p-6 bg-white border border-line rounded-2xl"
+              className="p-5 sm:p-6 bg-white rounded-2xl"
             >
               <div className="flex items-center gap-3 mb-3">
                 {step.icon}
-                <h2 className="text-lg font-bold">{step.title}</h2>
+                <h2 className="text-lg font-semibold">{step.title}</h2>
               </div>
               <p className="text-muted leading-relaxed">{step.description}</p>
             </div>
@@ -85,9 +85,9 @@ export const Warranty = () => {
           {coverage.map(({ title, icon, items }) => (
             <div
               key={title}
-              className="p-5 sm:p-6 bg-white border border-line rounded-2xl"
+              className="p-5 sm:p-6 bg-white rounded-2xl"
             >
-              <h2 className="text-lg font-bold mb-4">{title}</h2>
+              <h2 className="text-lg font-semibold mb-4">{title}</h2>
               <ul className="space-y-3 text-muted">
                 {items.map((text) => (
                   <li key={text} className="flex items-start gap-3">
@@ -101,7 +101,7 @@ export const Warranty = () => {
         </div>
 
         <div className="mt-4 sm:mt-6 p-5 sm:p-6 bg-tint rounded-2xl">
-          <h2 className="text-lg font-bold">14 Gün İçində İadə</h2>
+          <h2 className="text-lg font-semibold">14 Gün İçində İadə</h2>
           <p className="mt-1">
             Məhsulun qablaşdırması pozulmadığı halda, fikrinizi dəyişsəniz 14
             gün ərzində qaytara bilərsiniz.

@@ -23,9 +23,6 @@ import { Link, useNavigate, useLocation } from "react-router";
 // Utils
 import { CATEGORY_LABELS } from "@/utils";
 
-// Components
-import { Header } from "./Header";
-
 export const Navbar = () => {
   const navigate = useNavigate();
 
@@ -69,6 +66,14 @@ export const Navbar = () => {
     path: `/products?category=${category}`,
   }));
 
+  // Only the page that is open has a coloured pill.
+  const getPillClass = (path: string) =>
+    `px-3 py-2.5 rounded-full transition-colors ${
+      currentSearch.includes(path.split("?")[1])
+        ? "bg-page font-semibold text-ink"
+        : "text-ink hover:bg-page"
+    }`;
+
   const handleSearch = (e: KeyboardEvent | MouseEvent) => {
     const isSubmit = "key" in e ? e.key === "Enter" : e.type === "click";
     if (isSubmit && searchValue.trim()) {
@@ -87,53 +92,41 @@ export const Navbar = () => {
 
   return (
     <>
-      <div className="border-b border-line sticky top-0 z-100">
-        <Header />
-        <div className="bg-white h-20 flex items-center justify-between">
-          <div className="max-w-7xl w-full px-4 sm:px-6 lg:px-8 mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+      <div className="sticky top-3 z-100 my-3 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white h-16 rounded-panel shadow-sm flex items-center">
+          <div className="w-full pl-5 pr-2.5 sm:pl-6 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center">
               <Link
                 to="/"
                 onClick={() => setIsMenuOpen(false)}
                 className="py-1.5"
               >
-                <span className="font-semibold text-2xl sm:text-3xl">Nijatech</span>
-                <span className="font-semibold text-2xl sm:text-3xl text-green-600">.</span>
+                <span className="font-semibold text-2xl tracking-tighter">Nijatech</span>
+                <span className="font-semibold text-2xl text-green-600">.</span>
               </Link>
             </div>
 
-            <div className="items-center gap-5 text-[14px] font-medium hidden xl:flex">
+            <div className="items-center text-[15px] font-medium hidden xl:flex">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`relative group transition-all duration-300 ${
-                    currentSearch.includes(link.path.split("?")[1])
-                      ? "text-primary"
-                      : "text-gray-600 hover:text-primary"
-                  }`}
+                  className={getPillClass(link.path)}
                 >
                   {link.name}
-                  <span
-                    className={`absolute bottom-0 left-0 h-0.5 bg-primary transition-all duration-300 ${
-                      currentSearch.includes(link.path.split("?")[1])
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
-                    }`}
-                  ></span>
                 </Link>
               ))}
               <Link
                 to="/products?discount=true"
-                className="text-gray-600 hover:text-red-600 transition-all"
+                className={getPillClass("/products?discount=true")}
               >
                 Endirimlər
               </Link>
             </div>
 
             <div className="flex flex-1 items-center justify-end gap-4">
-              <div className="flex-1 max-w-64 px-3 border border-gray-200 bg-gray-50 focus-within:ring-2 focus-within:ring-primary/40 rounded-lg hidden md:flex items-center text-[14px] gap-2.5 h-10">
-                <Search className="text-gray-500 shrink-0" size={18} />
+              <div className="flex-1 max-w-64 px-4 bg-page focus-within:ring-2 focus-within:ring-primary/40 rounded-full hidden md:flex items-center gap-2.5 h-11">
+                <Search className="text-muted shrink-0" size={18} />
                 <input
                   type="text"
                   placeholder="Axtar..."
@@ -151,7 +144,7 @@ export const Navbar = () => {
                   onClick={() => setIsSearchOpen(!isSearchOpen)}
                   aria-label="Axtarış"
                   aria-expanded={isSearchOpen}
-                  className="md:hidden p-2 text-slate-700 hover:text-primary hover:bg-gray-100 rounded-full transition-colors"
+                  className="md:hidden size-11 flex items-center justify-center text-ink hover:text-primary hover:bg-page rounded-full transition-colors"
                 >
                   {isSearchOpen ? <X size={24} /> : <Search size={24} />}
                 </button>
@@ -159,11 +152,11 @@ export const Navbar = () => {
                 <Link
                   to="/wishlist"
                   aria-label={`İstək siyahısı, ${wishlistCount} məhsul`}
-                  className="relative hidden sm:block p-2"
+                  className="relative hidden size-11 sm:flex items-center justify-center"
                 >
                   <Heart className="hover:text-red-500 transition-all duration-200" />
                   {wishlistCount > 0 && (
-                    <span className="absolute top-0 right-0.5 bg-red-600 text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
+                    <span className="absolute top-1 right-0.5 bg-red-600 text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
                       {wishlistCount}
                     </span>
                   )}
@@ -172,11 +165,11 @@ export const Navbar = () => {
                 <Link
                   to="/cart"
                   aria-label={`Səbət, ${cartCount} məhsul`}
-                  className="relative p-2"
+                  className="relative size-11 flex items-center justify-center"
                 >
                   <ShoppingCart className="hover:text-primary transition-all duration-200" />
                   {cartCount > 0 && (
-                    <span className="absolute top-0 right-0.5 bg-primary text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
+                    <span className="absolute top-1 right-0.5 bg-primary text-white text-xs rounded-full h-4.5 min-w-4.5 px-1 flex items-center justify-center">
                       {cartCount}
                     </span>
                   )}
@@ -186,9 +179,9 @@ export const Navbar = () => {
                   <Link
                     to="/profile"
                     aria-label="Profil"
-                    className="flex items-center justify-center gap-2 group max-sm:size-10 sm:mx-2 sm:pl-2 sm:pr-3 sm:py-1 bg-gray-50 rounded-full hover:bg-tint transition-all duration-300"
+                    className="flex items-center justify-center gap-2 group max-sm:size-11 sm:mx-2 sm:h-11 sm:pl-3 sm:pr-1 sm:bg-page rounded-full hover:bg-tint transition-all duration-300"
                   >
-                    <span className="hidden sm:block text-xs font-bold text-slate-700 ml-1">
+                    <span className="hidden sm:block max-w-28 truncate text-xs font-semibold text-ink">
                       {user?.name.split(" ")[0]}
                     </span>
 
@@ -208,7 +201,7 @@ export const Navbar = () => {
                   <Link
                     to="/auth"
                     aria-label="Giriş"
-                    className="p-2 text-slate-700 hover:text-primary hover:bg-gray-100 rounded-full transition-all"
+                    className="size-11 flex items-center justify-center text-ink hover:text-primary hover:bg-page rounded-full transition-colors"
                   >
                     <User size={24} />
                   </Link>
@@ -217,7 +210,7 @@ export const Navbar = () => {
                 <button
                   aria-label="Menyunu aç"
                   aria-expanded={isMenuOpen}
-                  className="xl:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="xl:hidden size-11 flex items-center justify-center hover:bg-page rounded-full transition-colors"
                   onClick={() => setIsMenuOpen(true)}
                 >
                   <Menu size={28} />
@@ -230,7 +223,7 @@ export const Navbar = () => {
         {isSearchOpen && (
           <div
             onKeyDown={handlePhoneSearchKey}
-            className="md:hidden absolute top-full inset-x-0 p-4 bg-white border-t border-gray-200 shadow-md"
+            className="md:hidden absolute top-full inset-x-4 sm:inset-x-6 mt-2 p-2 bg-white rounded-2xl shadow-md"
           >
             <div className="relative">
               <input
@@ -239,7 +232,7 @@ export const Navbar = () => {
                 enterKeyHint="search"
                 placeholder="Məhsul axtar..."
                 aria-label="Məhsul axtar"
-                className="w-full bg-gray-100 rounded-xl px-4 py-3 pr-14 outline-none focus:ring-2 focus:ring-primary transition-all"
+                className="w-full bg-page rounded-xl px-5 py-3 pr-14 outline-none focus:ring-2 focus:ring-primary transition-all"
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 onKeyDown={handleSearch}
@@ -247,7 +240,7 @@ export const Navbar = () => {
               <button
                 onClick={handleSearch}
                 aria-label="Axtar"
-                className="absolute right-1 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-primary text-white rounded-lg"
+                className="absolute right-1 top-1/2 -translate-y-1/2 size-11 flex items-center justify-center bg-primary text-white rounded-full"
               >
                 <Search size={18} />
               </button>
@@ -271,53 +264,50 @@ export const Navbar = () => {
           className={`absolute right-0 top-0 h-full w-full md:w-100 bg-white outline-none transition duration-300 transform ${isMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
         >
           <div className="flex flex-col h-full">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <span className="text-xl font-bold">Menyu</span>
+            <div className="flex items-center justify-between py-4 pl-6 pr-4 border-b border-line">
+              <span className="text-2xl font-medium tracking-tighter">Menyu</span>
               <button
                 onClick={() => setIsMenuOpen(false)}
                 aria-label="Menyunu bağla"
-                className="p-2 hover:bg-gray-100 rounded-full"
+                className="size-11 flex items-center justify-center bg-page hover:text-primary rounded-full transition-colors"
               >
                 <X size={24} />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-6 space-y-2">
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">
+            <nav className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-2">
+              <p className="mb-3 px-2 text-sm font-semibold text-muted">
                 Kateqoriyalar
               </p>
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-tint hover:text-primary transition-all font-semibold"
+                  className="flex items-center justify-between px-5 py-4 bg-page rounded-xl hover:bg-tint hover:text-primary transition-colors font-semibold"
                 >
                   {link.name}
-                  <ArrowRight
-                    size={18}
-                    className="opacity-0 group-hover:opacity-100"
-                  />
+                  <ArrowRight size={18} className="text-muted" />
                 </Link>
               ))}
               <Link
                 to="/products?discount=true"
-                className="block p-4 bg-red-50 text-red-600 rounded-xl font-bold"
+                className="block px-5 py-4 bg-red-50 text-red-700 rounded-xl font-semibold"
               >
                 Endirimlər
               </Link>
             </nav>
 
-            <div className="p-6 border-t border-gray-100 bg-gray-50 grid grid-cols-2 gap-4">
+            <div className="p-4 sm:p-6 bg-page grid grid-cols-2 gap-2.5">
               <Link
                 to="/wishlist"
-                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-gray-100 gap-2"
+                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl gap-2"
               >
                 <Heart size={20} className="text-red-500" />
-                <span className="text-xs font-bold">İstəklər</span>
+                <span className="text-sm font-semibold">İstəklər</span>
               </Link>
               <Link
                 to="/profile"
-                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-gray-100 gap-2 overflow-hidden"
+                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl gap-2 overflow-hidden"
                 onClick={() => setIsMenuOpen(false)}
               >
                 {isAuthenticated && user?.avatar ? (
@@ -329,7 +319,7 @@ export const Navbar = () => {
                 ) : (
                   <User size={20} className="text-primary" />
                 )}
-                <span className="text-xs font-bold">
+                <span className="text-sm font-semibold">
                   {isAuthenticated ? "Profil" : "Giriş"}
                 </span>
               </Link>

@@ -91,10 +91,10 @@ describe("profile page", () => {
     await screen.findByText("Item o1");
 
     const total = screen.getByText("Ümumi Məbləğ").parentElement!;
-    expect(within(total).getByRole("heading").textContent).toBe("100 AZN");
+    expect(total.textContent).toBe("100 AZNÜmumi Məbləğ");
   });
 
-  it.each(["orders", "profile"])("shows the same total in the tab %s", async (tab) => {
+  it.each(["orders", "profile", "settings"])("shows the same total in the tab %s", async (tab) => {
     respond = () => [
       order("o1", "processing", 100),
       order("o2", "delivered", 50),

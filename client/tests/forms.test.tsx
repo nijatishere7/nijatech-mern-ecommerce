@@ -322,7 +322,7 @@ describe("questions", () => {
         .style.getPropertyValue(`--swal2-${button}-button-background-color`);
     return { answer, colors: [color("confirm"), color("cancel")] };
   };
-  const [RED, BLUE, GRAY] = ["#dc2626", "#1448cc", "#6b7280"];
+  const [RED, AUBERGINE, GRAY] = ["#dc2626", "#5a2a55", "#655a66"];
 
   it("have a red button only for what can't be undone", async () => {
     const { answer, colors } = await ask(true);
@@ -331,9 +331,9 @@ describe("questions", () => {
     expect(await answer).toBe(true);
   });
 
-  it("are blue otherwise, and can be refused", async () => {
+  it("are aubergine otherwise, and can be refused", async () => {
     const { answer, colors } = await ask(false);
-    expect(colors).toEqual([BLUE, GRAY]);
+    expect(colors).toEqual([AUBERGINE, GRAY]);
     fireEvent.click(screen.getByText("Xeyr"));
     expect(await answer).toBe(false);
   });

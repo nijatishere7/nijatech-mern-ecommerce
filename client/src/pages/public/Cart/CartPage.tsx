@@ -109,40 +109,41 @@ export const CartPage = () => {
     .slice(0, 4);
 
   return (
-    <div className="min-h-screen py-12">
+    <div className="min-h-screen pt-6 lg:pt-10 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {cartItems.length > 0 ? (
           <>
-            <h1 className="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+            <h1 className="mb-5 lg:mb-7 text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">
               Səbətim{" "}
-              <span className="text-gray-600 text-lg font-normal">
+              <span className="text-muted">
                 ({cartItems.length})
               </span>
             </h1>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-4">
+            <div className="grid lg:grid-cols-[1fr_20rem] xl:grid-cols-[1fr_22rem] items-start gap-3 lg:gap-5">
+              <div className="rooms min-w-0 grid gap-2.5 lg:gap-3.5">
                 {cartItems.map((item) => (
                   <div
                     key={item._id}
-                    className="bg-white p-4 sm:p-6 rounded-2xl border border-line grid grid-cols-[4rem_1fr_auto] sm:grid-cols-[6rem_1fr_9rem_auto] items-center gap-x-4 gap-y-3"
+                    className="bg-white p-3 sm:p-4 xl:pr-6 rounded-2xl grid grid-cols-[6.5rem_1fr_auto] sm:grid-cols-[9.25rem_1fr_auto] xl:grid-cols-[9.25rem_1fr_auto_minmax(7.5rem,auto)_auto] items-center gap-x-3.5 sm:gap-x-5 gap-y-2"
                   >
                     {/* The title is the same link, so keyboards skip this one. */}
                     <Link
                       to={`/product/${item._id}`}
                       tabIndex={-1}
                       aria-hidden
-                      className="size-16 sm:size-24 overflow-hidden sm:row-span-2"
+                      className="room tile-arch row-span-2 xl:row-span-1 h-31 sm:h-37 px-2.5 sm:px-3.5 pb-3.5"
                     >
                       <ProductImage
                         src={item.image}
                         alt={item.title}
-                        className="w-full h-full object-contain"
+                        iconSize={32}
+                        className="relative z-10 w-full h-16 sm:h-21 object-contain object-bottom"
                       />
                     </Link>
 
-                    <div className="min-w-0 sm:self-end">
-                      <h3 className="font-semibold text-ink sm:text-lg wrap-break-word">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-ink sm:text-xl leading-tight tracking-tight wrap-break-word">
                         <Link
                           to={`/product/${item._id}`}
                           className="hover:text-primary transition-colors"
@@ -152,9 +153,9 @@ export const CartPage = () => {
                       </h3>
                       {item.quantity >= getItemLimit(item) && (
                         <p
-                          className={`mt-1 text-sm font-semibold ${
+                          className={`mt-1.5 text-sm font-semibold ${
                             item.quantity > getItemLimit(item)
-                              ? "text-red-600"
+                              ? "text-red-700"
                               : "text-muted"
                           }`}
                         >
@@ -163,9 +164,9 @@ export const CartPage = () => {
                       )}
                     </div>
 
-                    {/* One row on phones; on wider screens two cells of the grid. */}
-                    <div className="max-sm:col-span-full max-sm:flex items-center justify-between sm:contents">
-                      <div className="flex w-fit items-center border border-line rounded-lg sm:col-start-2 sm:row-start-2 sm:self-start">
+                    {/* One row under the title; on wide screens two cells of the grid. */}
+                    <div className="col-start-2 col-span-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 xl:contents">
+                      <div className="flex items-center bg-page rounded-xl">
                         <button
                           onClick={() => dispatch(decreaseQuantity(item._id))}
                           aria-label={`${item.title}: sayı azalt`}
@@ -175,7 +176,7 @@ export const CartPage = () => {
                         </button>
                         <span
                           aria-live="polite"
-                          className="w-8 sm:w-10 text-center font-bold"
+                          className="w-7 text-center font-semibold"
                         >
                           {item.quantity}
                         </span>
@@ -183,12 +184,12 @@ export const CartPage = () => {
                           onClick={() => dispatch(increaseQuantity(item._id))}
                           disabled={item.quantity >= getItemLimit(item)}
                           aria-label={`${item.title}: sayı artır`}
-                          className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed"
+                          className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-muted/50 disabled:cursor-not-allowed"
                         >
                           <Plus size={16} />
                         </button>
                       </div>
-                      <p className="text-right font-bold text-ink text-xl whitespace-nowrap sm:col-start-3 sm:row-start-1 sm:row-span-2">
+                      <p className="text-right font-semibold text-ink text-lg sm:text-2xl tracking-tighter whitespace-nowrap">
                         {formatPrice(item.price * item.quantity)} AZN
                       </p>
                     </div>
@@ -196,42 +197,44 @@ export const CartPage = () => {
                     <button
                       onClick={() => handleRemove(item)}
                       aria-label={`${item.title}: səbətdən sil`}
-                      className="col-start-3 row-start-1 sm:col-start-4 sm:row-span-2 size-11 flex items-center justify-center text-muted hover:text-red-600 transition-colors"
+                      className="col-start-3 row-start-1 xl:col-start-5 max-xl:self-start size-11 flex items-center justify-center rounded-full bg-page text-muted hover:text-red-700 transition-colors"
                     >
-                      <Trash2 size={20} />
+                      <Trash2 size={18} />
                     </button>
                   </div>
                 ))}
               </div>
 
-              <div className="lg:col-span-1">
-                <div className="bg-white p-6 rounded-2xl border border-line sticky top-32">
-                  <h2 className="text-xl font-bold text-slate-900 mb-6">
-                    Sifariş xülasəsi
-                  </h2>
-                  <div className="space-y-4">
-                    <div className="flex justify-between">
-                      <span>Cəmi:</span>
-                      <span className="font-bold">{formatPrice(subtotal)} AZN</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Çatdırılma:</span>
-                      <span className="text-green-700 font-bold">
-                        {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
-                      </span>
-                    </div>
-                    <div className="border-t border-line pt-4 flex justify-between text-2xl font-bold">
-                      <span>Toplam:</span>
-                      <span>{formatPrice(total)} AZN</span>
-                    </div>
-                    <button
-                      onClick={handleCheckout}
-                      disabled={isLoading || isOverLimit}
-                      className="btn-primary w-full mt-4"
-                    >
-                      Sifarişi Tamamla
-                    </button>
+              <div className="wall rounded-panel p-6 lg:p-8 text-ink lg:sticky lg:top-24">
+                <h2 className="mb-5 text-2xl lg:text-3xl font-medium tracking-tighter">
+                  Sifariş xülasəsi
+                </h2>
+                <div className="space-y-4">
+                  <div className="flex justify-between">
+                    <span>Cəmi:</span>
+                    <span className="font-semibold">
+                      {formatPrice(subtotal)} AZN
+                    </span>
                   </div>
+                  <div className="flex justify-between">
+                    <span>Çatdırılma:</span>
+                    <span className="font-semibold">
+                      {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
+                    </span>
+                  </div>
+                  <div className="border-t border-ink/20 pt-4 flex flex-wrap items-baseline justify-between font-semibold">
+                    <span className="text-lg">Toplam:</span>
+                    <span className="text-3xl tracking-tighter whitespace-nowrap">
+                      {formatPrice(total)} AZN
+                    </span>
+                  </div>
+                  <button
+                    onClick={handleCheckout}
+                    disabled={isLoading || isOverLimit}
+                    className="btn-primary w-full min-h-13"
+                  >
+                    Sifarişi Tamamla
+                  </button>
                 </div>
               </div>
             </div>
@@ -239,33 +242,35 @@ export const CartPage = () => {
         ) : (
           <>
             <h1 className="sr-only">Səbətim</h1>
-            <EmptyState
-              icon={<ShoppingBag size={64} />}
-              title="Səbətiniz hazırda boşdur"
-            >
-              <Link
-                to="/products"
-                className="btn-primary"
+            <div className="bg-white rounded-panel">
+              <EmptyState
+                icon={<ShoppingBag size={64} />}
+                title="Səbətiniz hazırda boşdur"
               >
-                Alış-verişə başla
-              </Link>
-            </EmptyState>
+                <Link
+                  to="/products"
+                  className="btn-primary"
+                >
+                  Alış-verişə başla
+                </Link>
+              </EmptyState>
+            </div>
           </>
         )}
 
-        <div className="mt-24">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-slate-900">
+        <div className="mt-14 lg:mt-20">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 mb-5 lg:mb-7">
+            <h2 className="text-3xl lg:text-5xl font-medium tracking-tighter text-ink">
               Sizin üçün tövsiyə olunur
             </h2>
             <Link
               to="/products"
-              className="text-primary-dark font-semibold hover:underline"
+              className="py-2.5 text-primary font-semibold hover:underline"
             >
               Hamısına bax
             </Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="rooms staggered grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
               <ProductCard key={product._id} product={product} />

@@ -161,6 +161,44 @@ describe("the home page", () => {
       "Yeni məhsullar",
     ]);
   });
+
+  const desk = [
+    product("m1", { category: "Monitors", stock: 0 }),
+    product("m2", { category: "Monitors" }),
+    product("k1", { category: "Keyboards" }),
+    product("s1", { category: "Mouses" }),
+  ];
+
+  it("offers the first available monitor, keyboard and mouse", async () => {
+    catalog = [...products, ...desk];
+    await openHome();
+
+    const links = within(screen.getByRole("region", { name: "Masa üçün" })).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/product/m2",
+      "/product/k1",
+      "/product/s1",
+    ]);
+  });
+
+  it("hides that offer when one of the three is missing", async () => {
+    catalog = [...products, ...desk.slice(0, 3)];
+    await openHome();
+
+    expect(screen.queryByRole("region", { name: "Masa üçün" })).toBeNull();
+  });
+
+  it("ends with four facts about buying here", async () => {
+    await openHome();
+
+    const facts = within(screen.getByRole("list", { name: "Xidmətlər" })).getAllByRole("listitem");
+    expect(facts.map((fact) => [...fact.children].map((line) => line.textContent))).toEqual([
+      ["Çatdırılma 10 AZN", "500 AZN-dən yuxarı pulsuz"],
+      ["12–24 ay rəsmi zəmanət", "Talon məhsulla birlikdə verilir"],
+      ["14 gün ərzində qaytarma", "Qablaşdırma zədələnməyibsə"],
+      ["Çatdırılanda ödəniş", "Onlayn kart: tezliklə"],
+    ]);
+  });
 });
 
 describe("the brands page", () => {
@@ -220,6 +258,14 @@ describe("contacts and links", () => {
 
     const links = [...document.querySelectorAll('a[href="/products?discount=true"]')];
     expect(links.map((link) => link.innerHTML)).toEqual(["Endirimlər", "Endirimlər"]);
+  });
+
+  it("the phone and the hours are in the footer only", async () => {
+    const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
+    await open(MainLayout);
+
+    expect(screen.getAllByRole("link", { name: "+994 70 892 86 45" })).toHaveLength(1);
+    expect(screen.getByText("Hər gün: 09:00 - 21:00").closest("footer")).toBeTruthy();
   });
 
   it("the footer has links to pages, not buttons", async () => {

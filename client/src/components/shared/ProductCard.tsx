@@ -10,10 +10,15 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 import type { RootState } from "@/redux/store";
 
 // Icons
-import { ShoppingCart, Check, Heart } from "lucide-react";
+import { Check, Heart, Plus } from "lucide-react";
 
 // Utils
-import { formatPrice, getMaxQuantity, hasBigDiscount } from "@/utils";
+import {
+  formatPrice,
+  getCardSpecs,
+  getMaxQuantity,
+  hasBigDiscount,
+} from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
 // Components
@@ -40,17 +45,6 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
     state.wishlist?.items?.some((item) => item._id === product._id),
   );
 
-  const specs = [
-    product.ram,
-    product.memory,
-    product.processor,
-    product.vram,
-    product.screen,
-  ]
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(" · ");
-
   const handleAddToCart = () => {
     if (!(onAddToCart ?? addToCart)(product)) return;
 
@@ -59,22 +53,12 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
   };
 
   return (
-    <div className="group relative bg-white flex flex-col rounded-2xl border border-line hover:border-primary hover:shadow-lg transition-all duration-300 overflow-hidden">
-      <button
-        onClick={() => dispatch(toggleWishlist(product))}
-        aria-label={`${product.title}: istək siyahısına əlavə et`}
-        aria-pressed={Boolean(isWishlisted)}
-        className={`absolute top-2 right-2 sm:top-4 sm:right-4 z-30 p-2.5 rounded-full transition-all duration-300 ${
-          isWishlisted
-            ? "bg-red-50 text-red-500"
-            : "bg-white/90 text-muted hover:text-red-500"
-        }`}
-      >
-        <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
-      </button>
-      <div className="aspect-4/3 p-4 sm:p-6 flex items-center justify-center relative overflow-hidden">
+    // On phones a white card with the photo on the left. On wider screens the
+    // photo stands on top, in an arch.
+    <article className="group relative flex max-sm:gap-3 max-sm:p-2.5 max-sm:pr-3 max-sm:rounded-2xl max-sm:bg-white sm:flex-col">
+      <div className="room room-arch shrink-0 max-sm:w-26.5 max-sm:min-h-42 px-1.5 pb-6 sm:h-67 sm:px-3.5 sm:pb-8">
         {hasBigDiscount(product) && (
-          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-sale text-ink text-xs font-bold px-2 py-1 rounded-lg z-10">
+          <div className="absolute top-4.5 left-1/2 -translate-x-1/2 z-20 bg-white text-ink text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg">
             -{Math.round(product.discountPercentage ?? 0)}%
           </div>
         )}
@@ -83,14 +67,13 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           alt={product?.title}
           iconSize={48}
           loading="lazy"
-          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          className="relative z-10 w-full h-20 sm:h-41 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
         />
       </div>
 
-      <div className="flex-1 flex flex-col p-3 sm:p-5">
-        <p className="text-xs text-muted mb-1">{product?.brand}</p>
+      <div className="flex-1 min-w-0 flex flex-col sm:px-3 sm:pt-4.5 sm:pb-3.5 sm:bg-white sm:rounded-b-2xl">
         {/* The link covers the whole card; the buttons lie above it. */}
-        <h3 className="text-sm font-bold text-ink line-clamp-2 group-hover:text-primary transition-colors">
+        <h3 className="max-sm:mt-1.5 px-2 sm:px-2.5 text-[17px] sm:text-[19px] leading-tight tracking-tight font-semibold text-ink wrap-break-word group-hover:text-primary transition-colors">
           <Link
             to={`/product/${product._id}`}
             className="after:absolute after:inset-0 after:z-20"
@@ -99,45 +82,69 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           </Link>
         </h3>
 
-        {specs && <p className="mt-1 text-xs text-muted truncate">{specs}</p>}
+        <dl className="mt-1.5 text-xs sm:text-sm">
+          {getCardSpecs(product).map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex justify-between gap-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg odd:bg-row"
+            >
+              <dt className="shrink-0 text-muted">{label}</dt>
+              <dd className="min-w-0 wrap-break-word text-right font-semibold text-ink">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-        <div className="flex max-sm:flex-col-reverse sm:flex-wrap-reverse sm:items-baseline gap-x-2 mt-auto pt-3 mb-3 whitespace-nowrap">
-          <span className="text-base sm:text-xl tracking-tight font-bold text-ink">
-            {formatPrice(product?.discountedPrice || product?.price)} AZN
-          </span>
-          {product?.discountedPrice && (
-            <span className="text-sm text-muted line-through">
-              {formatPrice(product.price)} AZN
-            </span>
-          )}
-        </div>
-
-        <div className="relative z-30 flex">
-          <button
-            onClick={handleAddToCart}
-            disabled={isAdded || isSoldOut}
-            className={`btn-primary flex-1 px-2 sm:px-4 py-2.5 text-sm ${
-              isSoldOut
-                ? "bg-gray-200 text-gray-600 disabled:opacity-100"
-                : isAdded
-                  ? "bg-green-700 disabled:opacity-100"
-                  : ""
-            }`}
-          >
-            {isSoldOut ? (
-              "Stokda yoxdur"
-            ) : isAdded ? (
-              <>
-                <Check size={16} /> Əlavə edildi
-              </>
-            ) : (
-              <>
-                <ShoppingCart size={16} /> Səbətə at
-              </>
+        <div className="mt-auto pt-2 sm:pt-3 pl-2 sm:pl-2.5 flex flex-wrap items-end justify-between gap-1.5">
+          <p className="flex flex-col whitespace-nowrap tracking-tight">
+            {product?.discountedPrice && (
+              <span className="text-xs sm:text-sm text-muted line-through">
+                {formatPrice(product.price)} AZN
+              </span>
             )}
-          </button>
+            <span className="text-lg sm:text-xl font-semibold text-ink">
+              {formatPrice(product?.discountedPrice || product?.price)} AZN
+            </span>
+          </p>
+
+          <div className="relative z-30 ml-auto flex items-center gap-1">
+            <button
+              onClick={() => dispatch(toggleWishlist(product))}
+              aria-label={`${product.title}: istək siyahısına əlavə et`}
+              aria-pressed={Boolean(isWishlisted)}
+              className={`size-11 sm:size-12 flex items-center justify-center rounded-full transition-colors ${
+                isWishlisted
+                  ? "bg-red-50 text-red-600"
+                  : "text-muted hover:bg-page hover:text-red-600"
+              }`}
+            >
+              <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
+            </button>
+            {isSoldOut ? (
+              <button
+                disabled
+                className="h-11 sm:h-12 px-4 rounded-full bg-tint text-sm font-semibold text-muted cursor-not-allowed"
+              >
+                Stokda yoxdur
+              </button>
+            ) : (
+              <button
+                onClick={handleAddToCart}
+                disabled={isAdded}
+                className={`btn-primary size-11 sm:size-12 p-0 rounded-full disabled:opacity-100 ${
+                  isAdded ? "bg-green-700" : ""
+                }`}
+              >
+                {isAdded ? <Check size={20} /> : <Plus size={20} />}
+                <span className="sr-only">
+                  {isAdded ? "Əlavə edildi" : "Səbətə at"}
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

@@ -55,16 +55,16 @@ export const WishlistPage = () => {
   }
 
   return (
-    <div className="min-h-screen py-12">
+    <div className="min-h-screen pt-6 lg:pt-10 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+        <h1 className="mb-5 lg:mb-7 text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">
           İstək Siyahısı{" "}
-          <span className="text-gray-600 text-lg font-normal">
+          <span className="text-muted">
             ({wishlistItems.length})
           </span>
         </h1>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+        <div className="rooms staggered grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
           {wishlistItems.map((item) => (
             <ProductCard
               key={item._id}

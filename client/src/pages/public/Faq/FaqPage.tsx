@@ -55,8 +55,8 @@ export const FaqPage = () => {
     <div className="min-h-screen">
       <Breadcrumb categoryName="Tez-tez verilən suallar" />
 
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold mb-8">
+      <div className="max-w-3xl mx-auto px-4 pt-6 lg:pt-10 pb-12">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink text-balance mb-6 lg:mb-8">
           Sizə necə kömək edə bilərik?
         </h1>
 
@@ -64,7 +64,7 @@ export const FaqPage = () => {
           {faqData.map((faq) => (
             <div
               key={faq.id}
-              className="bg-white border border-line rounded-2xl overflow-hidden"
+              className="bg-white rounded-2xl overflow-hidden"
             >
               <button
                 onClick={() => toggleFaq(faq.id)}
@@ -94,8 +94,8 @@ export const FaqPage = () => {
           ))}
         </div>
 
-        <div className="mt-10 bg-tint rounded-2xl p-5 sm:p-8 text-center">
-          <h2 className="text-xl font-bold">Hələ də sualınız var?</h2>
+        <div className="mt-10 bg-tint rounded-panel p-5 sm:p-8 text-center">
+          <h2 className="text-2xl font-medium tracking-tighter">Hələ də sualınız var?</h2>
           <p className="mt-1 mb-6">
             Dəstək komandamız sizə kömək etməyə hazırdır.
           </p>

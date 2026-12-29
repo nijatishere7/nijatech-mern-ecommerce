@@ -1,6 +1,3 @@
-// React
-import type { ReactNode } from "react";
-
 // Icons
 import { PackageSearch } from "lucide-react";
 
@@ -22,7 +19,6 @@ type ProductsPageProductsProps = {
   isFetching: boolean;
   onPage: (page: number) => void;
   onClear: () => void;
-  children: ReactNode; // above the products
 };
 
 export const ProductsPageProducts = ({
@@ -32,13 +28,11 @@ export const ProductsPageProducts = ({
   isFetching,
   onPage,
   onClear,
-  children,
 }: ProductsPageProductsProps) => {
   return (
-    <div className="flex-1 min-w-0">
-      {children}
+    <>
       {products?.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-line">
+        <div className="bg-white rounded-panel">
           <EmptyState
             icon={<PackageSearch size={56} />}
             title="Heç bir məhsul tapılmadı"
@@ -54,7 +48,7 @@ export const ProductsPageProducts = ({
         </div>
       ) : (
         <div
-          className={`grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
+          className={`rooms staggered grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-x-5 sm:gap-y-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
         >
           {products ? (
             products.map((product) => (
@@ -66,6 +60,6 @@ export const ProductsPageProducts = ({
         </div>
       )}
       <Pagination page={page} pages={pages} onChange={onPage} />
-    </div>
+    </>
   );
 };

@@ -1,5 +1,5 @@
-// Icons
-import { SlidersHorizontal } from "lucide-react";
+// Components
+import { ProductImage } from "@/components/shared";
 
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -13,9 +13,7 @@ type ProductsPageTitleProps = {
   isDiscountPage: boolean;
   brandName: string | null;
   searchFromUrl: string | null;
-  sortBy: string;
-  onSort: (sort: string) => void;
-  openMobileFilters: () => void;
+  photos: string[]; // of the first products, at most two
 };
 
 export const ProductsPageTitle = ({
@@ -24,9 +22,7 @@ export const ProductsPageTitle = ({
   isDiscountPage,
   brandName,
   searchFromUrl,
-  sortBy,
-  onSort,
-  openMobileFilters,
+  photos,
 }: ProductsPageTitleProps) => {
   let title = "Bütün məhsullar";
 
@@ -43,33 +39,34 @@ export const ProductsPageTitle = ({
   usePageTitle(title);
 
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink wrap-break-word">
+    <div className="stage rounded-panel overflow-hidden min-h-57 md:min-h-68 text-ink flex flex-col md:flex-row justify-between">
+      <div className="min-w-0 px-5.5 pt-6.5 md:py-12 md:pl-10 md:pr-0 lg:pl-14">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-medium tracking-tighter leading-none wrap-break-word">
           {title}
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-2 md:mt-3.5 lg:text-lg">
           {count === undefined ? "Yüklənir..." : `${count} məhsul tapıldı`}
         </p>
       </div>
-      <div className="flex items-center gap-3 max-sm:w-full">
-        <button
-          onClick={openMobileFilters}
-          className="btn-secondary lg:hidden min-h-11 px-4 py-2"
-        >
-          <SlidersHorizontal className="w-5 h-5" />
-          Filtrlər
-        </button>
-        <select
-          aria-label="Sırala"
-          value={sortBy}
-          onChange={(e) => onSort(e.target.value)}
-          className="min-w-0 max-sm:flex-1 min-h-11 px-3 bg-white border border-line rounded-xl outline-none focus:ring-2 focus:ring-primary/40 text-base sm:text-sm font-medium text-ink"
-        >
-          <option value="newest">Ən yenilər</option>
-          <option value="price-low">Qiymət: Aşağıdan yuxarıya</option>
-          <option value="price-high">Qiymət: Yuxarıdan aşağıya</option>
-        </select>
+
+      {/* The products are in the list, so these photos are only decoration.
+          Phones have a place for one. */}
+      <div className="shrink-0 flex items-end justify-end gap-2.5 px-4 pb-4 md:pl-0 md:pr-7.5 md:pb-7.5 lg:pr-11">
+        {photos.map((photo, index) => (
+          <div
+            key={index}
+            className={`stand ${index === 0 ? "w-42 lg:w-58" : "max-md:hidden w-48 lg:w-68"}`}
+          >
+            <ProductImage
+              src={photo}
+              alt=""
+              iconSize={64}
+              className={`relative z-10 w-full object-contain object-bottom ${
+                index === 0 ? "h-25 lg:h-38" : "h-32 lg:h-48"
+              }`}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

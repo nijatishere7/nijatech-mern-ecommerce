@@ -162,6 +162,23 @@ describe("every page", () => {
     expect(document.querySelectorAll("main")).toHaveLength(1);
   });
 
+  const SCENES = ["/", "/products", "/product/p1", "/cart", "/profile"];
+  it.each(SCENES)("text on the scenes of %s is dark enough", async (path) => {
+    signIn();
+    saveCart();
+    await open(path);
+
+    const scenes = [...document.querySelectorAll(".stage, .wall")];
+    expect(scenes).not.toEqual([]);
+    const pale = scenes
+      .flatMap((scene) => [...scene.querySelectorAll("*")])
+      .filter((el) => !el.closest(".bg-white"))
+      .filter((el) =>
+        [...el.classList].some((name) => /^text-(muted|green|red|amber|gray|slate)/.test(name)),
+      );
+    expect(pale.map((el) => el.outerHTML.slice(0, 120))).toEqual([]);
+  });
+
   it("the login and sign-up forms name their fields", async () => {
     await open("/auth");
     expect(document.title).toBe("Giriş | Nijatech");
@@ -178,6 +195,15 @@ describe("every page", () => {
     await open(`/profile?tab=${tab}`);
 
     expect(unnamed()).toEqual([]);
+  });
+
+  it("the product form says which photos suit the shop", async () => {
+    signIn();
+    await open("/admin/products");
+    fireEvent.click(screen.getByRole("button", { name: "Yeni Məhsul" }));
+
+    const advice = await screen.findByText("Şəffaf fonlu şəkil (PNG və ya WebP) istifadə edin");
+    expect(screen.getByLabelText("Şəkil URL 1").getAttribute("aria-describedby")).toBe(advice.id);
   });
 
   it("the document says it is Azerbaijani and describes the shop", () => {

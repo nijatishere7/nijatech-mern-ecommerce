@@ -48,16 +48,25 @@ beforeEach(() => {
 });
 
 describe("the one product card", () => {
+  const rows = () =>
+    [...document.querySelectorAll("dl > div")].map((row) =>
+      [...row.children].map((cell) => cell.textContent),
+    );
+
   const showsEverything = () => {
-    expect(screen.getByText("Acer")).toBeTruthy();
-    expect(screen.getByText("16GB · 512GB SSD · Intel Core i7")).toBeTruthy();
+    expect(rows()).toEqual([
+      ["Prosessor", "Intel Core i7"],
+      ["RAM", "16GB"],
+      ["Yaddaş", "512GB SSD"],
+      ["Ekran", "14 inch OLED"],
+    ]);
     expect(screen.getByText("-17%")).toBeTruthy();
     expect(screen.getByText("1.000 AZN")).toBeTruthy();
     expect(screen.getByText("1.200 AZN").className).toContain("line-through");
     expect(screen.getByRole("link", { name: "Laptop" })).toBeTruthy();
   };
 
-  it("shows the brand, specs and old price", async () => {
+  it("shows the specs and the old price", async () => {
     const { ProductCard } = await import("@/components/shared");
     await open(() => <ProductCard product={laptop} />);
 
@@ -95,15 +104,62 @@ describe("the one product card", () => {
     expect(screen.getByText("1.200 AZN")).toBeTruthy();
   });
 
-  it.each([
-    ["a monitor", { screen: "27 inch 165Hz QHD" }, "27 inch 165Hz QHD"],
-    ["a graphics card", { vram: "12GB GDDR6X" }, "12GB GDDR6X"],
-    ["a mouse, which has none", {}, ""],
-  ])("shows the specs of %s", async (_name, specs, line) => {
-    const none = { processor: null, ram: null, memory: null, screen: null, vram: null };
-    await openCard({ ...none, ...specs });
+  const none = { processor: null, ram: null, memory: null, screen: null, vram: null };
 
-    expect(document.body.textContent).toContain(`AcerLaptop${line}1.000 AZN`);
+  it.each<[string, Partial<Product>, string[][]]>([
+    [
+      "a laptop, at most four",
+      { vram: "8GB" },
+      [
+        ["Prosessor", "Intel Core i7"],
+        ["RAM", "16GB"],
+        ["Yaddaş", "512GB SSD"],
+        ["Ekran", "14 inch OLED"],
+      ],
+    ],
+    [
+      "a graphics card",
+      { ...none, vram: "12GB GDDR6X", category: "Graphics Cards" },
+      [
+        ["Brend", "Acer"],
+        ["VRAM", "12GB GDDR6X"],
+        ["Kateqoriya", "Qrafik Kartlar"],
+      ],
+    ],
+    [
+      "headphones, which have none",
+      { ...none, brand: "Sony", category: "Headphones" },
+      [
+        ["Brend", "Sony"],
+        ["Kateqoriya", "Qulaqlıqlar"],
+      ],
+    ],
+  ])("shows the spec rows of %s", async (_name, changes, expected) => {
+    await openCard(changes);
+
+    expect(rows()).toEqual(expected);
+  });
+
+  it("keeps the heart and shows no cart button when sold out", async () => {
+    await openCard({ stock: 0 });
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Səbətə at" })).toBeNull();
+    expect(screen.getByRole("button", { name: /istək siyahısı/ })).toBeTruthy();
+  });
+
+  it("turns the plus into a tick after adding", async () => {
+    await openCard({});
+
+    fireEvent.click(screen.getByRole("button", { name: "Səbətə at" }));
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" }).disabled).toBe(true);
+  });
+
+  it("keeps its room when the photo is missing", async () => {
+    await openCard({ images: [] });
+
+    expect(screen.getByRole("img", { name: "Laptop" }).closest(".room")).toBeTruthy();
   });
 
   const openWishlist = async () => {
@@ -151,7 +207,7 @@ describe("the styles", () => {
 
   it("use Inter on one light background", () => {
     expect(css).toMatch(/--font-sans: "Inter Variable"/);
-    expect(css).toMatch(/--color-page: #f4f7fb/);
+    expect(css).toMatch(/--color-page: #f1ecef/);
     // A page doesn't bring its own background.
     expect(using(/bg-\S+ min-h-screen|min-h-screen bg-\S+|bg-\[#f\S+\]|className="bg-gray-50( py-12)?"/gi)).toEqual([]);
   });
@@ -167,19 +223,40 @@ describe("the styles", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
 
-  it.each([
-    ["ink", "page"],
-    ["ink", "tint"],
-    ["ink", "sale"],
-    ["ink", "hero"],
-    ["muted", "page"],
-    ["muted", "tint"],
-    ["primary", "page"],
-    ["primary", "tint"],
-    ["primary", "hero"],
-  ])("have readable %s text on %s", (text, background) => {
-    const [dark, light] = [token(text), token(background)].map(luminance);
-    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(4.5);
+  const contrast = (text: string, background: string) =>
+    (luminance(background) + 0.05) / (luminance(text) + 0.05);
+
+  it.each(
+    ["ink", "muted", "primary"].flatMap((text) =>
+      ["page", "tint", "row", "footer"].map((background) => [text, background]),
+    ),
+  )("have readable %s text on %s", (text, background) => {
+    expect(contrast(token(text), token(background))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keep ink readable on every scene", () => {
+    const scenes = css
+      .match(/\.(stage|wall|rooms?)\b[^{}]*\{[^}]*\}/g)!
+      .join()
+      .match(/#[0-9a-f]{6}/g)!;
+    // 4 of the stage, 2 of its arch, 2 for each of the 5 rooms.
+    expect(new Set(scenes).size).toBeGreaterThanOrEqual(16);
+    scenes.forEach((hex) => expect(contrast(token("ink"), hex)).toBeGreaterThanOrEqual(4.5));
+  });
+
+  it("have nothing left of the blue and yellow look", () => {
+    const all = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(tsx?|css)$/.test(file))
+      .map((file) => readFileSync(`src/${file}`, "utf8"))
+      .join();
+    expect(
+      all.match(/#(1448cc|0f379e|3b82f6|ffcb2e|ffd65c)|\b(bg|text)-(sale|hero)\b/gi),
+    ).toBeNull();
+  });
+
+  it("have no text under 13px", () => {
+    expect(css).toMatch(/--text-xs: 0\.8125rem/);
+    expect(using(/text-\[([0-9]|1[0-2])px\]/g)).toEqual([]);
   });
 
   it("have no dark blocks", () => {
@@ -188,27 +265,39 @@ describe("the styles", () => {
     expect(using(/\btext-white\/\d+/g)).toEqual([]);
   });
 
-  it("take their blue and yellow from the tokens", () => {
+  it("take their colours from the tokens", () => {
     // Green, amber and red may stay: they say that something is good or bad.
     expect(
       using(/\b(bg|text|border|ring|shadow)-(blue|indigo|purple|orange|yellow)-\d+\S*|\b(text|border)-\[#\w+\]/g),
     ).toEqual([]);
   });
 
-  it("have a yellow home page slider", () => {
-    expect(using(/\bbg-hero\b/g).filter((found) => /[\\/]Home[\\/]/.test(found))).not.toEqual([]);
+  it("have no cold greys in the shop", () => {
+    const shop = using(/\b(text|bg|border|divide)-(gray|slate)-\d+/g).filter((found) => !/admin/i.test(found));
+    expect(shop).toEqual([]);
+  });
+
+  it("have a stage behind the home page slider", () => {
+    expect(using(/\bstage\b/g).filter((found) => /[\\/]Home[\\/]/.test(found))).not.toEqual([]);
   });
 
   it("have flat colours", () => {
     expect(using(/bg-(linear|radial|gradient)-\S+/g)).toEqual([]);
   });
 
-  it("have three corner sizes", () => {
+  it("take their corners from the theme", () => {
     expect(using(/\brounded-(3xl|4xl|\[[^\]]+\])|\brounded(?=[\s"`])/g)).toEqual([]);
   });
 
+  // Without it the column grows with a long word, and the page slides sideways.
+  it("give every list of cards a column that can't outgrow a phone", () => {
+    const lists = using(/\brooms staggered grid\b[^"`]*/g);
+    expect(lists).toHaveLength(4);
+    expect(lists.filter((list) => !/ grid-cols-1 /.test(list))).toEqual([]);
+  });
+
   it("have one kind of main button", () => {
-    // The blue is written once, in .btn-primary.
+    // The colour is written once, in .btn-primary.
     expect(using(/\bhover:bg-(primary-dark|slate-800)\b/g)).toEqual([]);
     expect(using(/\bbtn-primary\b/g).length).toBeGreaterThan(15);
   });
