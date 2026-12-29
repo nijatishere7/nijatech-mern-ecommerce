@@ -23,7 +23,7 @@ export const ProductImage = ({
       <span
         role={alt ? "img" : undefined}
         aria-label={alt || undefined}
-        className="size-full flex items-center justify-center text-slate-500"
+        className="size-full flex items-center justify-center text-muted"
       >
         <ImageIcon size={iconSize} aria-hidden />
       </span>

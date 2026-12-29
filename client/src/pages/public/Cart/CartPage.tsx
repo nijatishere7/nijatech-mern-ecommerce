@@ -113,9 +113,9 @@ export const CartPage = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {cartItems.length > 0 ? (
           <>
-            <h1 className="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+            <h1 className="text-3xl font-bold text-ink mb-8 flex items-center gap-3">
               Səbətim{" "}
-              <span className="text-gray-600 text-lg font-normal">
+              <span className="text-muted text-lg font-normal">
                 ({cartItems.length})
               </span>
             </h1>
@@ -183,7 +183,7 @@ export const CartPage = () => {
                           onClick={() => dispatch(increaseQuantity(item._id))}
                           disabled={item.quantity >= getItemLimit(item)}
                           aria-label={`${item.title}: sayı artır`}
-                          className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-gray-300 disabled:cursor-not-allowed"
+                          className="size-11 flex items-center justify-center enabled:hover:text-primary disabled:text-muted/50 disabled:cursor-not-allowed"
                         >
                           <Plus size={16} />
                         </button>
@@ -206,7 +206,7 @@ export const CartPage = () => {
 
               <div className="lg:col-span-1">
                 <div className="bg-white p-6 rounded-2xl border border-line sticky top-24">
-                  <h2 className="text-xl font-bold text-slate-900 mb-6">
+                  <h2 className="text-xl font-bold text-ink mb-6">
                     Sifariş xülasəsi
                   </h2>
                   <div className="space-y-4">
@@ -255,7 +255,7 @@ export const CartPage = () => {
 
         <div className="mt-24">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold text-ink">
               Sizin üçün tövsiyə olunur
             </h2>
             <Link
@@ -265,7 +265,7 @@ export const CartPage = () => {
               Hamısına bax
             </Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="rooms staggered grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
               <ProductCard key={product._id} product={product} />

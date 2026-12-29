@@ -39,7 +39,7 @@ export const HomePageProducts = () => {
     <div className="py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex justify-center sm:justify-start">
-          <div className="inline-flex bg-gray-200/50 p-1 rounded-2xl">
+          <div className="inline-flex bg-tint p-1 rounded-2xl">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -48,7 +48,7 @@ export const HomePageProducts = () => {
                 className={`px-3 sm:px-6 py-2 rounded-xl font-bold text-sm transition-all duration-300 ${
                   activeTab === tab.id
                     ? "bg-white text-primary shadow-sm"
-                    : "text-gray-600 hover:text-gray-800"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 {tab.label}
@@ -59,7 +59,7 @@ export const HomePageProducts = () => {
 
         <div
           key={activeTab}
-          className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
+          className="rooms staggered grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6"
         >
           {isLoading ? (
             <ProductSkeletons count={8} />
@@ -68,7 +68,7 @@ export const HomePageProducts = () => {
               <ProductCard key={product._id} product={product} />
             ))
           ) : (
-            <div className="col-span-full py-20 text-center text-gray-500 italic">
+            <div className="col-span-full py-20 text-center text-muted">
               Hazırda bu bölmədə məhsul tapılmadı.
             </div>
           )}
