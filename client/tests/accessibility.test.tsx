@@ -162,7 +162,7 @@ describe("every page", () => {
     expect(document.querySelectorAll("main")).toHaveLength(1);
   });
 
-  it.each(["/"])("text on the scenes of %s is dark enough", async (path) => {
+  it.each(["/", "/products", "/product/p1"])("text on the scenes of %s is dark enough", async (path) => {
     signIn();
     saveCart();
     await open(path);

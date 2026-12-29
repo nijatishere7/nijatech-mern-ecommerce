@@ -13,14 +13,14 @@ export const ActiveFilters = ({ filters, onClear }: ActiveFiltersProps) => {
     <div
       role="group"
       aria-label="Seçilmiş filtrlər"
-      className="mb-6 flex flex-wrap items-center gap-2"
+      className="min-w-0 flex flex-wrap items-center gap-2"
     >
       {filters.map(({ label, onRemove }) => (
         <button
           key={label}
           onClick={onRemove}
           aria-label={`${label}: filtri sil`}
-          className="min-h-10 max-w-full px-4 py-2 flex items-center gap-2 rounded-full border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:border-primary hover:text-primary transition-colors"
+          className="min-h-11 max-w-full pl-4 pr-3 flex items-center gap-1.5 rounded-xl border border-primary text-sm font-semibold text-primary hover:bg-white transition-colors"
         >
           <span className="truncate">{label}</span>
           <X size={16} className="shrink-0" />
@@ -29,7 +29,7 @@ export const ActiveFilters = ({ filters, onClear }: ActiveFiltersProps) => {
       {filters.length > 1 && (
         <button
           onClick={onClear}
-          className="min-h-10 px-3 text-sm font-semibold text-primary hover:underline"
+          className="min-h-11 px-1.5 text-sm font-semibold text-primary hover:underline"
         >
           Hamısını təmizlə
         </button>
