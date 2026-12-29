@@ -153,6 +153,14 @@
   }
 }
 
+/* The window of confirmAction. */
+.swal2-popup {
+  --swal2-border-radius: var(--radius-panel);
+  --swal2-color: var(--color-ink);
+  --swal2-confirm-button-border-radius: var(--radius-xl);
+  --swal2-cancel-button-border-radius: var(--radius-xl);
+}
+
 /* On phones each row of an admin table is a card, and each cell shows the name
    of its column. Outside of the layers, so it wins over the classes of cells. */
 @media (width < 48rem) {

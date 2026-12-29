@@ -80,10 +80,10 @@ export const ResetPassword = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white p-6 sm:p-10 rounded-2xl border border-line">
+      <div className="max-w-md w-full bg-white p-6 sm:p-10 rounded-panel">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Yeni Şifrə</h1>
-          <p className="text-gray-500 mt-2">
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tighter leading-tight text-ink">Yeni Şifrə</h1>
+          <p className="text-muted mt-2">
             Zəhmət olmasa yeni şifrənizi təyin edin.
           </p>
         </div>
@@ -105,7 +105,7 @@ export const ResetPassword = () => {
                 {...getFieldProps("reset-password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                className="block w-full pl-6 pr-12 py-4 bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
+                className="block w-full pl-6 pr-12 py-4 bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
                 value={formData.password}
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
@@ -115,7 +115,7 @@ export const ResetPassword = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Şifrəni gizlət" : "Şifrəni göstər"}
-                className="absolute inset-y-0 right-0 px-4 flex items-center text-gray-500"
+                className="absolute inset-y-0 right-0 px-4 flex items-center text-muted"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -138,7 +138,7 @@ export const ResetPassword = () => {
               {...getFieldProps("reset-confirm")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              className="block w-full px-6 py-4 bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
+              className="block w-full px-6 py-4 bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
               value={formData.confirmPassword}
               onChange={(e) =>
                 setFormData({ ...formData, confirmPassword: e.target.value })
@@ -154,7 +154,7 @@ export const ResetPassword = () => {
           {errors.form && isBadLink && (
             <Link
               to="/forgot-password"
-              className="block text-center text-sm font-bold text-primary hover:underline"
+              className="block py-3 text-center text-sm font-semibold text-primary hover:underline"
             >
               Yeni link istə
             </Link>

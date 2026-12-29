@@ -14,9 +14,9 @@ export const EmptyState = ({
   children,
 }: EmptyStateProps) => (
   <div className="py-16 px-6 text-center">
-    <div className="mb-4 flex justify-center text-gray-300">{icon}</div>
-    <h2 className="text-xl font-bold text-gray-900">{title}</h2>
-    {text && <p className="mt-2 text-gray-600">{text}</p>}
+    <div className="mb-4 flex justify-center text-muted/50">{icon}</div>
+    <h2 className="text-2xl font-medium tracking-tighter text-ink">{title}</h2>
+    {text && <p className="mt-2 text-muted">{text}</p>}
     {children && <div className="mt-6">{children}</div>}
   </div>
 );

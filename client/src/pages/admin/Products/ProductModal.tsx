@@ -201,7 +201,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                    className="w-full pl-4 py-2 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                   >
                     <option value="">Seçin</option>
                     {Object.entries(CATEGORY_LABELS).map(([category, label]) => (
@@ -350,10 +350,14 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
                   onChange={(e) => handleImageUrlChange(idx, e.target.value)}
                   placeholder={`Şəkil URL ${idx + 1}`}
                   aria-label={`Şəkil URL ${idx + 1}`}
+                  aria-describedby="product-images-note"
                   className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs outline-none focus:ring-1 focus:ring-emerald-200"
                 />
               ))}
             </div>
+            <p id="product-images-note" className="ml-1 text-xs text-slate-600">
+              Şəffaf fonlu şəkil (PNG və ya WebP) istifadə edin
+            </p>
           </section>
 
           <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">

@@ -13,8 +13,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }> {
 
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-4 text-center">
-        <h1 className="text-2xl font-bold text-slate-800">Xəta baş verdi</h1>
-        <p className="text-gray-500">
+        <h1 className="text-3xl font-medium tracking-tighter text-ink">Xəta baş verdi</h1>
+        <p className="text-muted">
           Səhifə düzgün açılmadı. Ana səhifədən yenidən cəhd edin.
         </p>
         {/* A normal link reloads the site, which clears the error. */}

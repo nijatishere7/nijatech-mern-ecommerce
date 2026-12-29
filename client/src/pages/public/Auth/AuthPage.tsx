@@ -133,26 +133,26 @@ export const AuthPage = () => {
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-white p-6 sm:p-10 rounded-2xl border border-line">
-        <div className="flex bg-gray-100 p-1.5 rounded-2xl mb-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-6 sm:p-10 rounded-panel">
+        <div className="flex bg-page p-1.5 rounded-2xl mb-8">
           <button
             onClick={() => switchForm(true)}
             aria-pressed={isLogin}
-            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
+            className={`flex-1 min-h-11 text-sm font-semibold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
           >
             Daxil Ol
           </button>
           <button
             onClick={() => switchForm(false)}
             aria-pressed={!isLogin}
-            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-gray-600 hover:text-gray-800"}`}
+            className={`flex-1 min-h-11 text-sm font-semibold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
           >
             Qeydiyyat
           </button>
         </div>
 
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tighter leading-tight text-ink">
             {isLogin ? "Yenidən xoş gördük!" : "Hesab Yaradın"}
           </h1>
         </div>
@@ -171,14 +171,14 @@ export const AuthPage = () => {
                 Ad Soyad
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-muted group-focus-within:text-primary transition-colors">
                   <UserIcon size={18} />
                 </div>
                 <input
                   {...getFieldProps("auth-name")}
                   type="text"
                   autoComplete="name"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="Nicat Allahverdiyev"
                   value={formData.name}
                   onChange={(e) =>
@@ -201,14 +201,14 @@ export const AuthPage = () => {
               Email
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-muted group-focus-within:text-primary transition-colors">
                 <Mail size={18} />
               </div>
               <input
                 {...getFieldProps("auth-email")}
                 type="email"
                 autoComplete="email"
-                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(e) =>
@@ -233,21 +233,21 @@ export const AuthPage = () => {
               {isLogin && (
                 <Link
                   to="/forgot-password"
-                  className="-my-3 py-3 text-xs font-semibold text-primary hover:underline"
+                  className="-my-3 min-h-11 flex items-center text-sm font-semibold text-primary hover:underline"
                 >
                   Şifrəni unutmusunuz?
                 </Link>
               )}
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-muted group-focus-within:text-primary transition-colors">
                 <Lock size={18} />
               </div>
               <input
                 {...getFieldProps("auth-password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete={isLogin ? "current-password" : "new-password"}
-                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) =>
@@ -258,7 +258,7 @@ export const AuthPage = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Şifrəni gizlət" : "Şifrəni göstər"}
-                className="absolute inset-y-0 right-0 px-4 flex items-center text-gray-500"
+                className="absolute inset-y-0 right-0 px-4 flex items-center text-muted"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -279,14 +279,14 @@ export const AuthPage = () => {
                 Şifrə Təkrarı
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 group-focus-within:text-primary transition-colors">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center text-muted group-focus-within:text-primary transition-colors">
                   <Lock size={18} />
                 </div>
                 <input
                   {...getFieldProps("auth-confirm")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={(e) =>

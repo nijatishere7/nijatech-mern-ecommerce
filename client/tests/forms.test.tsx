@@ -322,7 +322,7 @@ describe("questions", () => {
         .style.getPropertyValue(`--swal2-${button}-button-background-color`);
     return { answer, colors: [color("confirm"), color("cancel")] };
   };
-  const [RED, AUBERGINE, GRAY] = ["#dc2626", "#5a2a55", "#6b7280"];
+  const [RED, AUBERGINE, GRAY] = ["#dc2626", "#5a2a55", "#655a66"];
 
   it("have a red button only for what can't be undone", async () => {
     const { answer, colors } = await ask(true);
