@@ -44,12 +44,21 @@
 
   /* Stands behind the product of a stage. */
   .stage-arch {
+    position: absolute;
+    bottom: calc(100% - var(--floor-at, 74%));
+    left: 50%;
+    translate: -50%;
     border-radius: 50% 50% 0 0;
     background: linear-gradient(#fff3e6, #f7dccb);
   }
 
   .wall {
     background: linear-gradient(#d5cbe0, #ebd6d3);
+  }
+
+  /* The wall and the table of the desk set. */
+  .desk {
+    background: linear-gradient(#d3dde6, #e6e4e8 62%, #c6a990 62%, #d8bfa8);
   }
 
   /* A list whose items get five colours in turn. Hidden texts don't count, so
@@ -75,13 +84,19 @@
     --floor: #d5bcc9;
   }
 
-  /* A small room in such an item. The product stands on its floor. */
-  .room {
+  /* A product stands at the bottom, on its shadow. */
+  .room,
+  .stand {
     @apply relative flex flex-col justify-end;
+  }
+
+  /* A small room in such an item. */
+  .room {
     background: linear-gradient(var(--wall) 70%, var(--floor) 70%);
   }
 
-  .room::after {
+  .room::after,
+  .stand::after {
     content: "";
     width: 84%;
     height: 1.375rem;
@@ -94,7 +109,9 @@
     );
   }
 
-  /* The room of a product card. On phones it stands beside the text. */
+  /* The room of a category, and of a product card. On phones the room of a
+     card stands beside the text. */
+  .tile-arch,
   .room-arch {
     border-radius: 3.3125rem 3.3125rem 1rem 1rem;
   }
