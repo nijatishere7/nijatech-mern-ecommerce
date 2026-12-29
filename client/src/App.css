@@ -49,6 +49,10 @@
     left: 50%;
     translate: -50%;
     border-radius: 50% 50% 0 0;
+  }
+
+  .stage-arch,
+  .portrait {
     background: linear-gradient(#fff3e6, #f7dccb);
   }
 
@@ -109,7 +113,8 @@
     );
   }
 
-  /* The room of a category, and of a product card. On phones the room of a
+  /* The room of a category, and of a product card. The first is also the shape
+     of the small rooms in lists and of the portrait. On phones the room of a
      card stands beside the text. */
   .tile-arch,
   .room-arch {

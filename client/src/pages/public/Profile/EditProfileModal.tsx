@@ -37,25 +37,25 @@ export const EditProfileModal = ({
       <div
         {...dialog}
         aria-label="Məlumatları Redaktə Et"
-        className="bg-white w-full max-w-lg max-h-full rounded-2xl overflow-y-auto outline-none shadow-2xl">
-        <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
-          <h3 className="text-xl font-bold text-slate-900">
+        className="bg-white w-full max-w-lg max-h-full rounded-panel overflow-y-auto outline-none shadow-2xl">
+        <div className="px-5 sm:px-8 pt-5 sm:pt-7 flex justify-between items-center gap-3">
+          <h3 className="text-2xl font-medium tracking-tighter text-ink">
             Məlumatları Redaktə Et
           </h3>
           <button
             onClick={onClose}
             aria-label="Bağla"
-            className="p-2 hover:bg-white rounded-full transition-colors text-gray-500 hover:text-red-600"
+            className="size-11 shrink-0 flex items-center justify-center rounded-full bg-page text-ink hover:text-primary transition-colors"
           >
-            <X size={24} />
+            <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-5">
           <div className="space-y-2">
             <label
               htmlFor="edit-name"
-              className="text-xs font-bold text-gray-500 uppercase ml-1"
+              className="block text-sm font-semibold text-ink"
             >
               Ad və Soyad
             </label>
@@ -63,14 +63,14 @@ export const EditProfileModal = ({
               id="edit-name"
               name="name"
               defaultValue={user.name}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
             />
           </div>
 
           <div className="space-y-2">
             <label
               htmlFor="edit-phone"
-              className="text-xs font-bold text-gray-500 uppercase ml-1"
+              className="block text-sm font-semibold text-ink"
             >
               Telefon
             </label>
@@ -78,14 +78,14 @@ export const EditProfileModal = ({
               id="edit-phone"
               name="phone"
               defaultValue={user.phone}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
             />
           </div>
 
           <div className="space-y-2">
             <label
               htmlFor="edit-address"
-              className="text-xs font-bold text-gray-500 uppercase ml-1"
+              className="block text-sm font-semibold text-ink"
             >
               Ünvan
             </label>
@@ -93,7 +93,7 @@ export const EditProfileModal = ({
               id="edit-address"
               name="address"
               defaultValue={user.address}
-              className="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:border-primary focus:bg-white transition-all"
+              className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
             />
           </div>
 
