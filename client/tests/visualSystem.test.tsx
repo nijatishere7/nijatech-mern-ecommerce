@@ -289,6 +289,13 @@ describe("the styles", () => {
     expect(using(/\brounded-(3xl|4xl|\[[^\]]+\])|\brounded(?=[\s"`])/g)).toEqual([]);
   });
 
+  // Without it the column grows with a long word, and the page slides sideways.
+  it("give every list of cards a column that can't outgrow a phone", () => {
+    const lists = using(/\brooms staggered grid\b[^"`]*/g);
+    expect(lists).toHaveLength(4);
+    expect(lists.filter((list) => !/ grid-cols-1 /.test(list))).toEqual([]);
+  });
+
   it("have one kind of main button", () => {
     // The colour is written once, in .btn-primary.
     expect(using(/\bhover:bg-(primary-dark|slate-800)\b/g)).toEqual([]);

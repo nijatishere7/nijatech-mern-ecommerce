@@ -65,7 +65,7 @@ export const HomePageProducts = () => {
 
         <div
           key={activeTab}
-          className="rooms staggered grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6"
+          className="rooms staggered grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6"
         >
           {isLoading ? (
             <ProductSkeletons count={8} />
