@@ -257,6 +257,29 @@ describe("catalog title", () => {
     expect(photos()).toEqual(["/b.png", "/c.png"]);
   });
 
+  it("keeps no photo of the list before it", async () => {
+    const laptops = [product("a", "a"), product("b", "b")]; // both have /l.png
+    answer = { products: laptops, total: 2, page: 1, pages: 1 };
+    await open("/products?category=Laptops");
+    expect(photos()).toEqual(["/l.png", "/l.png"]);
+
+    const monitors = ["x", "y"].map((id) => ({ ...product(id, id), images: [`/${id}.png`] }));
+    answer = { products: monitors, total: 2, page: 1, pages: 1 };
+    fireEvent.click(sidebar().getByRole("button", { name: "Monitorlar" }));
+
+    await waitFor(() => expect(photos()).toContain("/y.png"));
+    expect(photos()).toEqual(["/x.png", "/y.png"]);
+  });
+
+  // From 1024px two photos stand beside it, but only from 1280px is there room
+  // for the largest size.
+  it("is not too large for its longest names on a small laptop", async () => {
+    await open("/products?category=Keyboards");
+
+    const sizes = screen.getByRole("heading", { level: 1 }).className.match(/(lg|xl):text-\dxl/g);
+    expect(sizes).toEqual(["lg:text-6xl", "xl:text-7xl"]);
+  });
+
   it("stands alone when nothing was found", async () => {
     answer = { products: [], total: 0, page: 1, pages: 1 };
     await open("/products?search=zzz");

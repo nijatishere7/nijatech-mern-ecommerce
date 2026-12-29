@@ -270,7 +270,7 @@ export const CartPage = () => {
               Hamısına bax
             </Link>
           </div>
-          <div className="rooms staggered grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
+          <div className="rooms staggered grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
               <ProductCard key={product._id} product={product} />
