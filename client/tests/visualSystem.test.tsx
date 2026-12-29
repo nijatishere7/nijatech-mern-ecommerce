@@ -48,16 +48,25 @@ beforeEach(() => {
 });
 
 describe("the one product card", () => {
+  const rows = () =>
+    [...document.querySelectorAll("dl > div")].map((row) =>
+      [...row.children].map((cell) => cell.textContent),
+    );
+
   const showsEverything = () => {
-    expect(screen.getByText("Acer")).toBeTruthy();
-    expect(screen.getByText("16GB · 512GB SSD · Intel Core i7")).toBeTruthy();
+    expect(rows()).toEqual([
+      ["Prosessor", "Intel Core i7"],
+      ["RAM", "16GB"],
+      ["Yaddaş", "512GB SSD"],
+      ["Ekran", "14 inch OLED"],
+    ]);
     expect(screen.getByText("-17%")).toBeTruthy();
     expect(screen.getByText("1.000 AZN")).toBeTruthy();
     expect(screen.getByText("1.200 AZN").className).toContain("line-through");
     expect(screen.getByRole("link", { name: "Laptop" })).toBeTruthy();
   };
 
-  it("shows the brand, specs and old price", async () => {
+  it("shows the specs and the old price", async () => {
     const { ProductCard } = await import("@/components/shared");
     await open(() => <ProductCard product={laptop} />);
 
@@ -95,15 +104,62 @@ describe("the one product card", () => {
     expect(screen.getByText("1.200 AZN")).toBeTruthy();
   });
 
-  it.each([
-    ["a monitor", { screen: "27 inch 165Hz QHD" }, "27 inch 165Hz QHD"],
-    ["a graphics card", { vram: "12GB GDDR6X" }, "12GB GDDR6X"],
-    ["a mouse, which has none", {}, ""],
-  ])("shows the specs of %s", async (_name, specs, line) => {
-    const none = { processor: null, ram: null, memory: null, screen: null, vram: null };
-    await openCard({ ...none, ...specs });
+  const none = { processor: null, ram: null, memory: null, screen: null, vram: null };
 
-    expect(document.body.textContent).toContain(`AcerLaptop${line}1.000 AZN`);
+  it.each<[string, Partial<Product>, string[][]]>([
+    [
+      "a laptop, at most four",
+      { vram: "8GB" },
+      [
+        ["Prosessor", "Intel Core i7"],
+        ["RAM", "16GB"],
+        ["Yaddaş", "512GB SSD"],
+        ["Ekran", "14 inch OLED"],
+      ],
+    ],
+    [
+      "a graphics card",
+      { ...none, vram: "12GB GDDR6X", category: "Graphics Cards" },
+      [
+        ["Brend", "Acer"],
+        ["VRAM", "12GB GDDR6X"],
+        ["Kateqoriya", "Qrafik Kartlar"],
+      ],
+    ],
+    [
+      "headphones, which have none",
+      { ...none, brand: "Sony", category: "Headphones" },
+      [
+        ["Brend", "Sony"],
+        ["Kateqoriya", "Qulaqlıqlar"],
+      ],
+    ],
+  ])("shows the spec rows of %s", async (_name, changes, expected) => {
+    await openCard(changes);
+
+    expect(rows()).toEqual(expected);
+  });
+
+  it("keeps the heart and shows no cart button when sold out", async () => {
+    await openCard({ stock: 0 });
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Səbətə at" })).toBeNull();
+    expect(screen.getByRole("button", { name: /istək siyahısı/ })).toBeTruthy();
+  });
+
+  it("turns the plus into a tick after adding", async () => {
+    await openCard({});
+
+    fireEvent.click(screen.getByRole("button", { name: "Səbətə at" }));
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" }).disabled).toBe(true);
+  });
+
+  it("keeps its room when the photo is missing", async () => {
+    await openCard({ images: [] });
+
+    expect(screen.getByRole("img", { name: "Laptop" }).closest(".room")).toBeTruthy();
   });
 
   const openWishlist = async () => {

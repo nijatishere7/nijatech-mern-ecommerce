@@ -93,6 +93,24 @@
       rgb(42 31 43 / 0)
     );
   }
+
+  /* The room of a product card. On phones it stands beside the text. */
+  .room-arch {
+    border-radius: 3.3125rem 3.3125rem 1rem 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .room-arch {
+      border-radius: 9.375rem 9.375rem 0 0;
+    }
+  }
+
+  /* Every second card hangs a little lower. */
+  @media (width >= 64rem) {
+    .staggered > :nth-child(even of :not(.sr-only)) {
+      margin-top: 1.75rem;
+    }
+  }
 }
 
 /* The buttons of the site. Classes on the element itself win over these. */

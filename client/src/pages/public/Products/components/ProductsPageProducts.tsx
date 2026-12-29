@@ -54,7 +54,7 @@ export const ProductsPageProducts = ({
         </div>
       ) : (
         <div
-          className={`grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
+          className={`rooms staggered grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-x-5 sm:gap-y-6 transition-opacity ${products && isFetching ? "opacity-60" : ""}`}
         >
           {products ? (
             products.map((product) => (
