@@ -15,7 +15,7 @@ import { Navigate, useSearchParams } from "react-router";
 // Components
 import { ProfileInfo } from "./ProfileInfo";
 import { OrderHistory } from "./OrderHistory";
-import { ProfileSidebar } from "./ProfileSidebar";
+import { ProfileHeader } from "./ProfileHeader";
 import { AccountSettings } from "./AccountSettings";
 
 // Utils
@@ -70,31 +70,27 @@ export const ProfilePage = () => {
   if (!user) return <Navigate to="/auth" replace />;
 
   return (
-    <div className="py-4 md:py-12">
-      <h1 className="sr-only">Profil</h1>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-4 lg:gap-8">
-        <ProfileSidebar
+    <div className="pt-3 lg:pt-4 pb-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ProfileHeader
           user={user}
+          orders={orders}
           activeTab={activeTab}
           onSelect={(tab) =>
             setSearchParams({ tab }, { state: { keepScroll: true } })
           }
         />
 
-        <div className="flex-1 min-w-0 space-y-6">
-          {activeTab === "profile" && (
-            <ProfileInfo user={user} orders={orders} />
-          )}
-          {activeTab === "orders" && (
-            <OrderHistory
-              orders={orders}
-              hasFailed={hasFailed}
-              onRetry={retryOrders}
-              onCancelled={markCancelled}
-            />
-          )}
-          {activeTab === "settings" && <AccountSettings user={user} />}
-        </div>
+        {activeTab === "profile" && <ProfileInfo user={user} />}
+        {activeTab === "orders" && (
+          <OrderHistory
+            orders={orders}
+            hasFailed={hasFailed}
+            onRetry={retryOrders}
+            onCancelled={markCancelled}
+          />
+        )}
+        {activeTab === "settings" && <AccountSettings user={user} />}
       </div>
     </div>
   );

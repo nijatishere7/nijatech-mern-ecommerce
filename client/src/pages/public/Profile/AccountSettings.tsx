@@ -108,17 +108,17 @@ export const AccountSettings = ({ user }: { user: User }) => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-5 sm:p-8 border border-line">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="bg-amber-100 p-2.5 rounded-xl text-amber-600">
+    <div className="space-y-3 lg:space-y-5">
+      <div className="bg-white rounded-panel p-5 sm:p-8">
+        <div className="flex items-center gap-3.5 mb-7">
+          <div className="bg-tint p-3 rounded-lg text-primary">
             <Lock size={22} />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">
+            <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
               Şifrəni Dəyişdir
-            </h3>
-            <p className="text-sm text-gray-500">
+            </h2>
+            <p className="mt-1 text-sm text-muted">
               Hesabınızın təhlükəsizliyi üçün mütəmadi olaraq şifrənizi
               yeniləyin.
             </p>
@@ -133,7 +133,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
           <div className="space-y-2">
             <label
               htmlFor="profile-current-password"
-              className="text-xs font-bold text-gray-500 uppercase ml-1"
+              className="block text-sm font-semibold text-ink"
             >
               Cari Şifrə
             </label>
@@ -149,7 +149,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                   currentPassword: e.target.value,
                 })
               }
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+              className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
             />
             <FieldNote
               id="profile-current-password"
@@ -161,7 +161,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
             <div className="space-y-2">
               <label
                 htmlFor="profile-new-password"
-                className="text-xs font-bold text-gray-500 uppercase ml-1"
+                className="block text-sm font-semibold text-ink"
               >
                 Yeni Şifrə
               </label>
@@ -177,7 +177,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+                className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
               />
               <FieldNote
                 id="profile-new-password"
@@ -188,7 +188,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
             <div className="space-y-2">
               <label
                 htmlFor="profile-confirm-password"
-                className="text-xs font-bold text-gray-500 uppercase ml-1"
+                className="block text-sm font-semibold text-ink"
               >
                 Təkrar Yeni Şifrə
               </label>
@@ -204,7 +204,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 }
                 type="password"
                 placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
+                className="w-full px-4.5 py-3 rounded-xl border border-line text-ink focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all aria-invalid:border-red-500"
               />
               <FieldNote
                 id="profile-confirm-password"
@@ -225,12 +225,12 @@ export const AccountSettings = ({ user }: { user: User }) => {
         </form>
       </div>
 
-      <div className="bg-red-50 rounded-2xl p-5 sm:p-8 border border-red-100">
+      <div className="bg-red-50 rounded-panel p-5 sm:p-8">
         <div className="flex items-center gap-3 mb-4">
-          <Trash2 className="text-red-600" size={22} />
-          <h3 className="text-lg font-bold text-red-700">
+          <Trash2 className="text-red-700" size={22} />
+          <h2 className="text-2xl font-medium tracking-tighter text-red-700">
             Təhlükəli Zona
-          </h3>
+          </h2>
         </div>
         <p className="text-red-700 text-sm font-medium mb-6 max-w-xl">
           Hesabınızı sildikdə fərdi məlumatlarınız həmişəlik silinir. Bitmiş
@@ -240,7 +240,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
         </p>
         <button
           onClick={handleDeleteAccount}
-          className="bg-white text-red-600 border border-red-200 px-6 py-3 rounded-xl font-bold hover:bg-red-600 hover:text-white transition-all duration-300 shadow-sm"
+          className="bg-white text-red-700 border border-red-200 px-6 py-3 rounded-xl font-semibold hover:bg-red-700 hover:text-white transition-colors"
         >
           Hesabımı sil
         </button>

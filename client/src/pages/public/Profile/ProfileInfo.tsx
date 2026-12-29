@@ -6,8 +6,7 @@ import { Edit3 } from "lucide-react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState } from "@/redux/store";
+import { useDispatch } from "react-redux";
 
 // Axios
 import API from "@/api/axios";
@@ -16,23 +15,16 @@ import API from "@/api/axios";
 import toast from "react-hot-toast";
 
 // Utils
-import { formatPrice, getErrorMessage, getOrdersTotal } from "@/utils";
+import { getErrorMessage } from "@/utils";
 
 // Components
 import { EditProfileModal } from "./EditProfileModal";
 
 // Types
-import type { Order, User } from "@/types";
+import type { User } from "@/types";
 
-type ProfileInfoProps = {
-  user: User;
-  orders?: Order[]; // missing until they load
-};
-
-export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
+export const ProfileInfo = ({ user }: { user: User }) => {
   const dispatch = useDispatch();
-
-  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -58,19 +50,10 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
     { label: "Ünvan", value: user.address },
   ];
 
-  const stats = [
-    { label: "Ümumi sifariş", value: orders?.length ?? "—" },
-    { label: "Səbətdə məhsul", value: cartItems.length },
-    {
-      label: "Ümumi Məbləğ",
-      value: orders ? `${formatPrice(getOrdersTotal(orders))} AZN` : "—",
-    },
-  ];
-
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-8 border border-line">
+    <div className="bg-white rounded-panel p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4 mb-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-ink">
+        <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
           Şəxsi məlumatlar
         </h2>
         <button
@@ -83,12 +66,12 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
         </button>
       </div>
 
-      <dl className="divide-y divide-line">
+      <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
         {info.map(({ label, value }) => (
-          <div key={label} className="py-3 sm:flex sm:gap-4">
-            <dt className="sm:w-40 shrink-0 text-muted">{label}</dt>
+          <div key={label} className="min-w-0">
+            <dt className="text-sm text-muted">{label}</dt>
             <dd
-              className={`min-w-0 wrap-break-word ${value ? "font-medium text-ink" : "text-muted"}`}
+              className={`mt-0.5 text-lg wrap-break-word ${value ? "font-semibold text-ink" : "text-muted"}`}
             >
               {value || "Qeyd edilməyib"}
             </dd>
@@ -102,19 +85,6 @@ export const ProfileInfo = ({ user, orders }: ProfileInfoProps) => {
         user={user}
         onSave={handleSaveData}
       />
-
-      <h3 className="mt-8 mb-4 text-lg font-bold text-ink">Statistika</h3>
-      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-3">
-        {stats.map(({ label, value }) => (
-          <div
-            key={label}
-            className="flex flex-row-reverse items-baseline justify-between sm:block"
-          >
-            <p className="text-lg sm:text-xl font-bold text-ink">{value}</p>
-            <p className="text-sm text-muted">{label}</p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 };
