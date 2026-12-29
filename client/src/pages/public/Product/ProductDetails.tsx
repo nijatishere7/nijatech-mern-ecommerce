@@ -97,8 +97,8 @@ export const ProductDetails = () => {
           padding: "12px",
         },
         iconTheme: {
-          primary: "#3b82f6",
-          secondary: "#fff",
+          primary: "#fff",
+          secondary: "#15803d",
         },
       });
     }
@@ -212,7 +212,7 @@ export const ProductDetails = () => {
                 className="size-full object-contain"
               />
               {hasBigDiscount(product) && (
-                <div className="absolute top-4 left-4 bg-sale text-ink font-bold px-3 py-1 text-sm rounded-lg">
+                <div className="absolute top-4 left-4 bg-white text-ink font-bold px-3 py-1 text-sm rounded-lg">
                   -{Math.round(product.discountPercentage ?? 0)}%
                 </div>
               )}

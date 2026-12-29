@@ -44,8 +44,8 @@ export const useAddToCart = () => {
         padding: "12px",
       },
       iconTheme: {
-        primary: "#3b82f6",
-        secondary: "#fff",
+        primary: "#fff",
+        secondary: "#15803d",
       },
     });
     return true;

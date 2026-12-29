@@ -43,14 +43,14 @@ export const HomePageHero = () => {
   if (isLoading)
     return (
       // As high as the slider, so the page below doesn't jump.
-      <div className="h-150 md:h-112 content-center bg-hero">
+      <div className="h-150 md:h-112 content-center stage">
         <Loading />
       </div>
     );
   if (error) return null;
 
   return (
-    <div className="relative overflow-hidden group bg-hero">
+    <div className="relative overflow-hidden group stage">
       <Swiper
         modules={[Autoplay, Pagination]}
         loop={true}
@@ -65,7 +65,7 @@ export const HomePageHero = () => {
           <SwiperSlide key={product._id}>
             <div
               inert={index !== activeIndex}
-              className="relative bg-hero text-ink min-h-150 md:min-h-112 flex items-center"
+              className="relative text-ink min-h-150 md:min-h-112 flex items-center"
             >
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 relative z-10 w-full">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center">

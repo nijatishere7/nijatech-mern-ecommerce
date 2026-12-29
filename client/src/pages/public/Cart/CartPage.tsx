@@ -205,7 +205,7 @@ export const CartPage = () => {
               </div>
 
               <div className="lg:col-span-1">
-                <div className="bg-white p-6 rounded-2xl border border-line sticky top-32">
+                <div className="bg-white p-6 rounded-2xl border border-line sticky top-24">
                   <h2 className="text-xl font-bold text-slate-900 mb-6">
                     Sifariş xülasəsi
                   </h2>

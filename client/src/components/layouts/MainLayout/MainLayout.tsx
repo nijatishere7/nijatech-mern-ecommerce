@@ -13,7 +13,7 @@ export const MainLayout = () => {
   return (
     <>
       <SkipLink />
-      <Toasts position="top-center" top={128} />
+      <Toasts position="top-center" top={88} />
       <Navbar />
       {/* As high as the screen, so the footer doesn't jump during loading. */}
       <main id="main" tabIndex={-1} className="min-h-screen outline-none">

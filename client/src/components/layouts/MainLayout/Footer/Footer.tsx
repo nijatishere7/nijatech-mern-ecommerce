@@ -1,5 +1,5 @@
 // Icons
-import { Globe, Mail, Phone } from "lucide-react";
+import { Clock, Globe, Mail, Phone } from "lucide-react";
 
 // React Router
 import { Link } from "react-router";
@@ -16,7 +16,7 @@ export const Footer = () => {
   );
 
   return (
-    <footer className="bg-tint text-muted border-t border-line">
+    <footer className="bg-footer text-muted">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-6 lg:gap-x-12 mb-6">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
@@ -108,6 +108,10 @@ export const Footer = () => {
                 >
                   +994 70 892 86 45
                 </a>
+              </li>
+              <li className="flex items-center gap-3 py-2.5">
+                <Clock size={18} className="text-primary shrink-0" />
+                <span>Hər gün: 09:00 - 21:00</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail size={18} className="text-primary shrink-0" />
