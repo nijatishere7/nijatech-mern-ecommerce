@@ -222,6 +222,14 @@ describe("contacts and links", () => {
     expect(links.map((link) => link.innerHTML)).toEqual(["Endirimlər", "Endirimlər"]);
   });
 
+  it("the phone and the hours are in the footer only", async () => {
+    const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
+    await open(MainLayout);
+
+    expect(screen.getAllByRole("link", { name: "+994 70 892 86 45" })).toHaveLength(1);
+    expect(screen.getByText("Hər gün: 09:00 - 21:00").closest("footer")).toBeTruthy();
+  });
+
   it("the footer has links to pages, not buttons", async () => {
     const { Footer } = await import("@/components/layouts/MainLayout/Footer/Footer");
     await open(Footer);

@@ -74,7 +74,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
       </button>
       <div className="aspect-4/3 p-4 sm:p-6 flex items-center justify-center relative overflow-hidden">
         {hasBigDiscount(product) && (
-          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-sale text-ink text-xs font-bold px-2 py-1 rounded-lg z-10">
+          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-white text-ink text-xs font-bold px-2 py-1 rounded-lg z-10">
             -{Math.round(product.discountPercentage ?? 0)}%
           </div>
         )}

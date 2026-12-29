@@ -43,7 +43,7 @@ export const ProductsPageFilters = ({
       className={`${onClose ? "" : "hidden lg:block w-64 shrink-0"}`}
     >
       <div
-        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl border border-line sticky top-32"}`}
+        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl border border-line sticky top-24"}`}
       >
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-gray-900 flex items-center">

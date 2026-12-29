@@ -4,22 +4,95 @@
 /* A browser loads only the letters that a page needs. */
 @import "@fontsource-variable/inter";
 
-/* Cards are white and lie on the colour of the page. Corners: 2xl for cards,
-   xl for controls, lg for small things. */
+/* Cards are white and lie on the colour of the page. Corners: panel for the
+   largest blocks, 2xl for cards, xl for controls, lg for small things. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Blue is for what you can press. Yellow is only for the hero and for sale
-     badges, so it stays special. */
-  --color-page: #f4f7fb;
-  --color-tint: #dfeafe;
-  --color-line: #d9e1ec;
-  --color-ink: #101c36;
-  --color-muted: #52607a;
-  --color-primary: #1448cc;
-  --color-primary-dark: #0f379e;
-  --color-sale: #ffcb2e;
-  --color-hero: #ffd65c;
+  /* The smallest text of the site. */
+  --text-xs: 0.8125rem;
+
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.5rem; /* round at the height of a button */
+  --radius-2xl: 1.625rem;
+  --radius-panel: clamp(1.75rem, 4vw, 2.5rem);
+
+  /* Aubergine is for what you can press. */
+  --color-page: #f1ecef;
+  --color-tint: #e7d8e4;
+  --color-line: #ddd0d6;
+  --color-row: #f4eef2;
+  --color-footer: #e3d9e0;
+  --color-ink: #2a1f2b;
+  --color-muted: #655a66;
+  --color-primary: #5a2a55;
+  --color-primary-dark: #3d1a3a;
+}
+
+/* The scenes behind products. Text on them is always ink: muted, green and red
+   are too pale here. */
+@layer components {
+  /* A large room: a wall that ends at the floor. */
+  .stage {
+    background: linear-gradient(
+      #d5cbe0,
+      #ebd6d3 var(--floor-at, 74%),
+      #c9afb4 var(--floor-at, 74%),
+      #dcc6c8
+    );
+  }
+
+  /* Stands behind the product of a stage. */
+  .stage-arch {
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(#fff3e6, #f7dccb);
+  }
+
+  .wall {
+    background: linear-gradient(#d5cbe0, #ebd6d3);
+  }
+
+  /* A list whose items get five colours in turn. Hidden texts don't count, so
+     the colours stay when the products replace their placeholders. */
+  .rooms > :nth-child(5n + 1 of :not(.sr-only)) {
+    --wall: #d3dde6;
+    --floor: #becbd7;
+  }
+  .rooms > :nth-child(5n + 2 of :not(.sr-only)) {
+    --wall: #ddd5e6;
+    --floor: #cabfd6;
+  }
+  .rooms > :nth-child(5n + 3 of :not(.sr-only)) {
+    --wall: #efd9d0;
+    --floor: #e0c3b7;
+  }
+  .rooms > :nth-child(5n + 4 of :not(.sr-only)) {
+    --wall: #eadfc9;
+    --floor: #d9caac;
+  }
+  .rooms > :nth-child(5n + 5 of :not(.sr-only)) {
+    --wall: #e6d3dc;
+    --floor: #d5bcc9;
+  }
+
+  /* A small room in such an item. The product stands on its floor. */
+  .room {
+    @apply relative flex flex-col justify-end;
+    background: linear-gradient(var(--wall) 70%, var(--floor) 70%);
+  }
+
+  .room::after {
+    content: "";
+    width: 84%;
+    height: 1.375rem;
+    margin: -0.6875rem auto 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(42 31 43 / 0.36),
+      rgb(42 31 43 / 0)
+    );
+  }
 }
 
 /* The buttons of the site. Classes on the element itself win over these. */
@@ -35,7 +108,7 @@
   }
 
   .btn-secondary {
-    @apply bg-white border border-gray-300 text-gray-700
+    @apply bg-white border border-line text-ink
       not-disabled:hover:border-primary not-disabled:hover:text-primary;
   }
 }
