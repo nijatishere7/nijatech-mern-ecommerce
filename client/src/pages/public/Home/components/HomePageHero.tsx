@@ -42,128 +42,131 @@ export const HomePageHero = () => {
 
   if (isLoading)
     return (
-      // As high as the slider, so the page below doesn't jump.
-      <div className="h-150 md:h-112 content-center stage">
-        <Loading />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* As high as the slider, so the page below doesn't jump. */}
+        <div className="stage max-md:[--floor-at:80%] h-160 md:h-130 content-center rounded-panel">
+          <Loading />
+        </div>
       </div>
     );
   if (error) return null;
 
   return (
-    <div className="relative overflow-hidden group stage">
-      <Swiper
-        modules={[Autoplay, Pagination]}
-        loop={true}
-        autoplay={
-          !prefersReducedMotion() && { delay: 5000, disableOnInteraction: false }
-        }
-        onSwiper={setSwiperInstance}
-        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
-        className="mySwiper"
-      >
-        {heroProducts.map((product, index) => (
-          <SwiperSlide key={product._id}>
-            <div
-              inert={index !== activeIndex}
-              className="relative text-ink min-h-150 md:min-h-112 flex items-center"
-            >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 relative z-10 w-full">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center">
-                  <div className="min-w-0 space-y-4">
-                    {product.discountedPrice && (
-                      <p className="inline-block bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
-                        Endirim -{Math.round(product.discountPercentage ?? 0)}%
-                      </p>
-                    )}
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl wrap-break-word font-bold leading-tight">
-                      {product.title}
-                    </h2>
-                    <p className="text-base sm:text-lg text-ink/80 max-w-lg line-clamp-2">
-                      {product.description}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="stage max-md:[--floor-at:80%] relative overflow-hidden rounded-panel text-ink">
+        <Swiper
+          modules={[Autoplay, Pagination]}
+          loop={true}
+          autoplay={
+            !prefersReducedMotion() && {
+              delay: 5000,
+              disableOnInteraction: false,
+            }
+          }
+          onSwiper={setSwiperInstance}
+          onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+          className="mySwiper"
+        >
+          {heroProducts.map((product, index) => (
+            <SwiperSlide key={product._id}>
+              <div
+                inert={index !== activeIndex}
+                className="relative h-full min-h-160 md:min-h-130 flex flex-col md:flex-row"
+              >
+                <div className="relative z-10 min-w-0 md:w-3/7 px-5.5 pt-7 md:py-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-center">
+                  {product.discountedPrice && (
+                    <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
+                      Endirim -{Math.round(product.discountPercentage ?? 0)}%
                     </p>
+                  )}
+                  <h2 className="max-w-full text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none wrap-break-word">
+                    {product.title}
+                  </h2>
+                  <p className="text-base sm:text-lg max-w-sm line-clamp-2">
+                    {product.description}
+                  </p>
 
-                    <div className="flex items-baseline space-x-3">
-                      <span className="text-3xl sm:text-4xl font-bold">
-                        {formatPrice(product.discountedPrice || product.price)} AZN
-                      </span>
-                      {product.discountedPrice && (
-                        <span className="text-lg sm:text-xl text-ink/70 line-through">
-                          {formatPrice(product.price)} AZN
-                        </span>
-                      )}
-                    </div>
-
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                     <Link
                       to={`/product/${product._id}`}
-                      className="btn-primary mt-2 px-8"
+                      className="btn-primary"
                     >
                       Məhsula bax
                     </Link>
+                    <p className="flex items-baseline gap-2 whitespace-nowrap">
+                      <span className="text-xl sm:text-2xl font-semibold tracking-tight">
+                        {formatPrice(product.discountedPrice || product.price)}{" "}
+                        AZN
+                      </span>
+                      {product.discountedPrice && (
+                        <span className="text-sm sm:text-base line-through">
+                          {formatPrice(product.price)} AZN
+                        </span>
+                      )}
+                    </p>
                   </div>
-
-                  {/* The button is the same link, so keyboards skip this one. */}
-                  <Link
-                    to={`/product/${product._id}`}
-                    tabIndex={-1}
-                    aria-hidden
-                    className="min-w-0"
-                  >
-                    <div className="flex justify-center">
-                      <div className="relative">
-                        <ProductImage
-                          src={product.images[0]}
-                          alt={product.title}
-                          iconSize={96}
-                          loading={index === 0 ? "eager" : "lazy"}
-                          fetchPriority={index === 0 ? "high" : "auto"}
-                          className="relative z-10 w-52 md:w-88 max-w-full aspect-square object-contain"
-                        />
-                      </div>
-                    </div>
-                  </Link>
                 </div>
+
+                {/* The button is the same link, so keyboards skip this one. On
+                    phones the arch stands on the floor of the whole slide. */}
+                <Link
+                  to={`/product/${product._id}`}
+                  tabIndex={-1}
+                  aria-hidden
+                  className="flex-1 min-w-0 md:relative flex flex-col justify-end px-4 pb-14 md:px-7.5"
+                >
+                  <div className="stage-arch w-65 h-55 md:w-85 md:h-72 lg:w-100 lg:h-84" />
+                  <div className="stand">
+                    <ProductImage
+                      src={product.images[0]}
+                      alt={product.title}
+                      iconSize={96}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      className="relative z-10 w-full h-59 md:h-80 lg:h-96 object-contain object-bottom"
+                    />
+                  </div>
+                </Link>
               </div>
-            </div>
-          </SwiperSlide>
-        ))}
-
-        {/* Only where the page has an empty margin: elsewhere they would cover
-            the text and the button. Phones have the dots and swiping. */}
-        <button
-          onClick={() => swiperInstance?.slidePrev()}
-          aria-label="Əvvəlki slayd"
-          className="hidden min-[1400px]:block absolute left-6 top-1/2 -translate-y-1/2 bg-white/60 hover:bg-white text-ink p-4 rounded-full transition-all z-30 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-300"
-        >
-          <ChevronLeft size={30} />
-        </button>
-        <button
-          onClick={() => swiperInstance?.slideNext()}
-          aria-label="Növbəti slayd"
-          className="hidden min-[1400px]:block absolute right-6 top-1/2 -translate-y-1/2 bg-white/60 hover:bg-white text-ink p-4 rounded-full transition-all z-30 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 duration-300"
-        >
-          <ChevronRight size={30} />
-        </button>
-
-        <div className="absolute left-1/2 bottom-2 -translate-x-1/2 flex z-30">
-          {heroProducts.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => swiperInstance?.slideToLoop(index)}
-              aria-label={`Slayd ${index + 1}`}
-              aria-current={activeIndex === index}
-              className="group/dot size-10 flex items-center justify-center"
-            >
-              <span
-                className={`h-2.5 rounded-full transition-all duration-500 ${
-                  activeIndex === index
-                    ? "bg-ink w-7"
-                    : "bg-ink/30 w-3 group-hover/dot:bg-ink/50"
-                }`}
-              />
-            </button>
+            </SwiperSlide>
           ))}
-        </div>
-      </Swiper>
+
+          <div className="absolute left-1/2 bottom-1 -translate-x-1/2 flex z-30">
+            {/* Phones have the dots and swiping. */}
+            <button
+              onClick={() => swiperInstance?.slidePrev()}
+              aria-label="Əvvəlki slayd"
+              className="hidden md:flex size-11 items-center justify-center rounded-full hover:bg-white/50 transition-colors"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            {heroProducts.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => swiperInstance?.slideToLoop(index)}
+                aria-label={`Slayd ${index + 1}`}
+                aria-current={activeIndex === index}
+                className="group/dot size-11 flex items-center justify-center"
+              >
+                <span
+                  className={`h-2.5 rounded-full transition-all duration-500 ${
+                    activeIndex === index
+                      ? "bg-ink w-7"
+                      : "bg-ink/30 w-3 group-hover/dot:bg-ink/50"
+                  }`}
+                />
+              </button>
+            ))}
+            <button
+              onClick={() => swiperInstance?.slideNext()}
+              aria-label="Növbəti slayd"
+              className="hidden md:flex size-11 items-center justify-center rounded-full hover:bg-white/50 transition-colors"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </Swiper>
+      </div>
     </div>
   );
 };

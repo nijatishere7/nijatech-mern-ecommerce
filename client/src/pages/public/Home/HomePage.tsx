@@ -7,6 +7,8 @@ import {
   HomePageCategories,
   HomePageBrands,
   HomePageProducts,
+  HomePageDesk,
+  HomePageServices,
 } from "./components";
 
 export const HomePage = () => {
@@ -20,7 +22,9 @@ export const HomePage = () => {
       <HomePageHero />
       <HomePageCategories />
       <HomePageProducts />
+      <HomePageDesk />
       <HomePageBrands />
+      <HomePageServices />
     </>
   );
 };

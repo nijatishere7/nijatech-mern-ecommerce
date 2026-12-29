@@ -162,6 +162,22 @@ describe("every page", () => {
     expect(document.querySelectorAll("main")).toHaveLength(1);
   });
 
+  it.each(["/"])("text on the scenes of %s is dark enough", async (path) => {
+    signIn();
+    saveCart();
+    await open(path);
+
+    const scenes = [...document.querySelectorAll(".stage, .wall")];
+    expect(scenes).not.toEqual([]);
+    const pale = scenes
+      .flatMap((scene) => [...scene.querySelectorAll("*")])
+      .filter((el) => !el.closest(".bg-white"))
+      .filter((el) =>
+        [...el.classList].some((name) => /^text-(muted|green|red|amber|gray|slate)/.test(name)),
+      );
+    expect(pale.map((el) => el.outerHTML.slice(0, 120))).toEqual([]);
+  });
+
   it("the login and sign-up forms name their fields", async () => {
     await open("/auth");
     expect(document.title).toBe("Giriş | Nijatech");

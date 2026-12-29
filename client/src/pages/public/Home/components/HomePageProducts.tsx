@@ -38,23 +38,29 @@ export const HomePageProducts = () => {
   return (
     <div className="py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex justify-center sm:justify-start">
-          <div className="inline-flex bg-tint p-1 rounded-2xl">
+        <div className="mb-4.5 sm:mb-6.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+          <div className="flex gap-2">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 aria-pressed={activeTab === tab.id}
-                className={`px-3 sm:px-6 py-2 rounded-xl font-bold text-sm transition-all duration-300 ${
+                className={`min-h-11 px-4.5 rounded-xl text-sm sm:text-base transition-colors ${
                   activeTab === tab.id
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-muted hover:text-ink"
+                    ? "bg-primary text-white font-semibold"
+                    : "bg-white text-ink font-medium hover:text-primary"
                 }`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
+          <Link
+            to="/products"
+            className="py-2.5 text-primary font-semibold hover:underline"
+          >
+            Bütün məhsullara bax
+          </Link>
         </div>
 
         <div
@@ -72,15 +78,6 @@ export const HomePageProducts = () => {
               Hazırda bu bölmədə məhsul tapılmadı.
             </div>
           )}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link
-            to="/products"
-            className="btn-secondary"
-          >
-            Bütün məhsullara bax
-          </Link>
         </div>
       </div>
     </div>
