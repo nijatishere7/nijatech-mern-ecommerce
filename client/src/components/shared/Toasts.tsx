@@ -26,5 +26,13 @@ export const Toasts = ({ position, top }: ToastsProps) => {
       .forEach(({ id }) => toast.dismiss(id));
   }, [toasts]);
 
-  return <Toaster position={position} containerStyle={{ top }} />;
+  return (
+    <Toaster
+      position={position}
+      containerStyle={{ top }}
+      toastOptions={{
+        style: { borderRadius: "var(--radius-xl)", color: "var(--color-ink)" },
+      }}
+    />
+  );
 };

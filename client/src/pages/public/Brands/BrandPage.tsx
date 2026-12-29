@@ -48,19 +48,19 @@ export const BrandsPage = () => {
   return (
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-3xl font-bold mb-8">Bütün Brendlər</h1>
-        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 mb-8">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink mb-5 lg:mb-8">Bütün Brendlər</h1>
+        <div className="bg-white rounded-panel p-4 sm:p-6 mb-3 sm:mb-6">
           <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-center justify-between">
             <div className="relative w-full md:w-96">
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
                 size={20}
               />
               <input
                 type="text"
                 placeholder="Brend axtar..."
                 aria-label="Brend axtar"
-                className="w-full pl-10 pr-4 py-3 border border-line rounded-xl outline-none focus:border-primary transition-all"
+                className="w-full pl-11 pr-4 py-3 border border-line rounded-xl outline-none focus:border-primary transition-all"
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
@@ -70,7 +70,7 @@ export const BrandsPage = () => {
                   key={letter}
                   onClick={() => setActiveLetter(letter)}
                   aria-pressed={activeLetter === letter}
-                  className={`min-w-10 min-h-10 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  className={`min-w-11 min-h-11 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                     activeLetter === letter
                       ? "bg-primary text-white"
                       : "bg-page text-muted hover:bg-tint"
@@ -87,11 +87,11 @@ export const BrandsPage = () => {
             <Link
               key={brand}
               to={`/products?brand=${encodeURIComponent(brand)}`}
-              className="group bg-white rounded-2xl p-4 sm:p-6 border border-line hover:border-primary transition-colors"
+              className="group bg-white rounded-2xl p-4 sm:p-6 border border-transparent hover:border-primary transition-colors"
             >
               <h2
                 lang="en"
-                className="text-lg sm:text-xl font-bold group-hover:text-primary transition-colors"
+                className="text-lg sm:text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors"
               >
                 {brand}
               </h2>

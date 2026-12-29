@@ -150,12 +150,12 @@ export const CheckoutPage = () => {
   }
 
   return (
-    <div className="py-12">
+    <div className="pt-2 lg:pt-4 pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="sr-only">Sifarişin rəsmiləşdirilməsi</h1>
         <button
           onClick={() => navigate("/cart")}
-          className="py-2.5 flex items-center gap-2 text-gray-600 hover:text-primary transition-colors mb-4 group"
+          className="py-2.5 flex items-center gap-2 text-muted hover:text-primary transition-colors mb-4 group"
         >
           <ChevronLeft
             size={20}
@@ -164,11 +164,11 @@ export const CheckoutPage = () => {
           <span>Səbətə qayıt</span>
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-8 space-y-8">
-            <section className="bg-white p-5 sm:p-8 rounded-2xl border border-line">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5">
+          <div className="lg:col-span-8 space-y-3 lg:space-y-5">
+            <section className="bg-white p-5 sm:p-8 rounded-panel">
               <div className="mb-6">
-                <h2 className="text-xl font-bold">
+                <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
                   Çatdırılma Məlumatları
                 </h2>
               </div>
@@ -182,7 +182,7 @@ export const CheckoutPage = () => {
                 <div className="space-y-2">
                   <label
                     htmlFor="checkout-name"
-                    className="text-sm font-semibold text-gray-700"
+                    className="block text-sm font-semibold text-ink"
                   >
                     Ad və Soyad
                   </label>
@@ -194,7 +194,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
+                    className="w-full px-4.5 py-3 rounded-xl border border-line focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
                   />
                   <FieldNote
                     id="checkout-name"
@@ -204,7 +204,7 @@ export const CheckoutPage = () => {
                 <div className="space-y-2">
                   <label
                     htmlFor="checkout-phone"
-                    className="text-sm font-semibold text-gray-700"
+                    className="block text-sm font-semibold text-ink"
                   >
                     Mobil nömrə
                   </label>
@@ -216,7 +216,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
+                    className="w-full px-4.5 py-3 rounded-xl border border-line focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500"
                   />
                   <FieldNote
                     id="checkout-phone"
@@ -226,7 +226,7 @@ export const CheckoutPage = () => {
                 <div className="md:col-span-2 space-y-2">
                   <label
                     htmlFor="checkout-address"
-                    className="text-sm font-semibold text-gray-700"
+                    className="block text-sm font-semibold text-ink"
                   >
                     Tam ünvan
                   </label>
@@ -239,7 +239,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 resize-none"
+                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-line focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 resize-none"
                   ></textarea>
                   <FieldNote
                     id="checkout-address"
@@ -249,9 +249,9 @@ export const CheckoutPage = () => {
               </form>
             </section>
 
-            <section className="bg-white p-5 sm:p-8 rounded-2xl border border-line">
+            <section className="bg-white p-5 sm:p-8 rounded-panel">
               <div className="mb-6">
-                <h2 className="text-xl font-bold">
+                <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
                   Ödəniş Metodu
                 </h2>
               </div>
@@ -265,12 +265,12 @@ export const CheckoutPage = () => {
                     defaultChecked
                   />
                   <div className="ml-4">
-                    <p className="font-bold text-slate-900">Qapıda Ödəniş</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-semibold text-ink">Qapıda Ödəniş</p>
+                    <p className="text-xs text-muted">
                       Kuryerə nağd və ya kartla
                     </p>
                   </div>
-                  <Truck className="ml-auto text-gray-300" />
+                  <Truck className="ml-auto text-muted/50" />
                 </label>
 
                 <label className="relative flex items-center p-4 border-2 border-line bg-page rounded-xl cursor-not-allowed">
@@ -282,16 +282,16 @@ export const CheckoutPage = () => {
                     aria-describedby="online-card-note"
                   />
                   <div className="ml-4">
-                    <p className="font-bold text-gray-500">Onlayn Kart ilə</p>
-                    <p className="text-xs text-gray-500">Visa, Mastercard</p>
+                    <p className="font-semibold text-muted">Onlayn Kart ilə</p>
+                    <p className="text-xs text-muted">Visa, Mastercard</p>
                   </div>
-                  <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                  <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full">
                     Tezliklə
                   </span>
                 </label>
               </div>
 
-              <p id="online-card-note" className="mt-4 text-sm text-gray-600">
+              <p id="online-card-note" className="mt-4 text-sm text-muted">
                 Onlayn kart ödənişi hələ aktiv deyil. Hazırda yalnız sifarişi
                 təhvil alanda nağd və ya kartla ödəyə bilərsiniz.
               </p>
@@ -299,35 +299,35 @@ export const CheckoutPage = () => {
           </div>
 
           <div className="lg:col-span-4">
-            <div className="bg-white p-5 sm:p-8 rounded-2xl border border-line sticky top-28">
-              <h3 className="text-xl font-bold text-slate-900 mb-6 text-center">
+            <div className="bg-white p-5 sm:p-8 rounded-panel sticky top-28">
+              <h3 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink mb-6 text-center">
                 Sifariş Xülasəsi
               </h3>
 
               <ul className="max-h-60 overflow-y-auto mb-6 pr-2 custom-scrollbar">
                 {cartItems.map((item) => (
                   <li key={item._id} className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden shrink-0">
+                    <div className="w-16 h-16 bg-page rounded-xl overflow-hidden shrink-0">
                       <ProductImage
                         src={item.image}
                         alt=""
-                        className="w-full h-full object-cover"
+                        className="w-full h-full p-1.5 object-contain"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">
+                      <p className="text-sm font-semibold text-ink wrap-break-word">
                         {item.title}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted">
                         {item.quantity} x {formatPrice(item.price)} AZN
                       </p>
                       {refusal?.product === item._id && (
-                        <p className="mt-1 text-xs font-semibold text-red-600">
+                        <p className="mt-1 text-xs font-semibold text-red-700">
                           Bu məhsulu sifariş etmək olmur
                         </p>
                       )}
                     </div>
-                    <p className="font-bold text-slate-900 text-sm whitespace-nowrap">
+                    <p className="font-semibold text-ink text-sm whitespace-nowrap">
                       {formatPrice(item.price * item.quantity)} AZN
                     </p>
                   </li>
@@ -335,17 +335,17 @@ export const CheckoutPage = () => {
               </ul>
 
               <div className="space-y-3 pt-6 border-t border-line">
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-muted">
                   <span>Məhsullar:</span>
                   <span className="font-semibold">{formatPrice(subtotal)} AZN</span>
                 </div>
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-muted">
                   <span>Çatdırılma:</span>
                   <span className="font-semibold text-green-700">
                     {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
                   </span>
                 </div>
-                <div className="flex justify-between text-2xl font-bold text-slate-900 pt-3">
+                <div className="flex justify-between flex-wrap items-baseline text-2xl font-semibold tracking-tight text-ink pt-3">
                   <span>Toplam:</span>
                   <span>{formatPrice(total)} AZN</span>
                 </div>
@@ -360,7 +360,7 @@ export const CheckoutPage = () => {
                   {refusal.isAboutCart && (
                     <Link
                       to="/cart"
-                      className="mt-2 block font-bold underline"
+                      className="mt-2 block font-semibold underline"
                     >
                       Səbəti dəyiş
                     </Link>
@@ -377,7 +377,7 @@ export const CheckoutPage = () => {
                 {submitting ? "Göndərilir..." : "Sifarişi Təsdiqlə"}
               </button>
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-gray-500">
+              <div className="mt-6 flex items-center justify-center gap-2 text-muted">
                 <ShieldCheck size={18} className="text-green-700" />
                 <span className="text-xs">256-bit SSL ilə qorunur</span>
               </div>

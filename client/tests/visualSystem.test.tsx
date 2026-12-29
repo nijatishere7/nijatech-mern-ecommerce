@@ -272,6 +272,11 @@ describe("the styles", () => {
     ).toEqual([]);
   });
 
+  it("have no cold greys in the shop", () => {
+    const shop = using(/\b(text|bg|border|divide)-(gray|slate)-\d+/g).filter((found) => !/admin/i.test(found));
+    expect(shop).toEqual([]);
+  });
+
   it("have a stage behind the home page slider", () => {
     expect(using(/\bstage\b/g).filter((found) => /[\\/]Home[\\/]/.test(found))).not.toEqual([]);
   });

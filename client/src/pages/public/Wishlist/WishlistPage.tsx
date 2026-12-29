@@ -55,11 +55,11 @@ export const WishlistPage = () => {
   }
 
   return (
-    <div className="min-h-screen py-12">
+    <div className="min-h-screen pt-6 lg:pt-10 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-ink mb-8 flex items-center gap-3">
+        <h1 className="mb-5 lg:mb-7 text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">
           İstək Siyahısı{" "}
-          <span className="text-muted text-lg font-normal">
+          <span className="text-muted">
             ({wishlistItems.length})
           </span>
         </h1>

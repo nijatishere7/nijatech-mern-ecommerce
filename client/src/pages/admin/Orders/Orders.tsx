@@ -92,9 +92,9 @@ const OrderStatCard = ({
   color,
   bg,
 }: OrderStatCardProps) => (
-  <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 flex items-center justify-between">
+  <div className="bg-white p-4 md:p-5 rounded-xl border border-slate-100 flex items-center justify-between gap-2">
     <div>
-      <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
+      <p className="text-slate-500 text-xs font-bold uppercase sm:tracking-widest">
         {title}
       </p>
       <h3 className="text-2xl font-bold text-slate-800 mt-1">{value ?? "—"}</h3>

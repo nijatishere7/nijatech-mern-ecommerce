@@ -181,7 +181,7 @@ export const Navbar = () => {
                     aria-label="Profil"
                     className="flex items-center justify-center gap-2 group max-sm:size-11 sm:mx-2 sm:h-11 sm:pl-3 sm:pr-1 sm:bg-page rounded-full hover:bg-tint transition-all duration-300"
                   >
-                    <span className="hidden sm:block text-xs font-semibold text-ink">
+                    <span className="hidden sm:block max-w-28 truncate text-xs font-semibold text-ink">
                       {user?.name.split(" ")[0]}
                     </span>
 
@@ -264,53 +264,50 @@ export const Navbar = () => {
           className={`absolute right-0 top-0 h-full w-full md:w-100 bg-white outline-none transition duration-300 transform ${isMenuOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
         >
           <div className="flex flex-col h-full">
-            <div className="flex items-center justify-between p-6 border-b border-line">
-              <span className="text-xl font-bold">Menyu</span>
+            <div className="flex items-center justify-between py-4 pl-6 pr-4 border-b border-line">
+              <span className="text-2xl font-medium tracking-tighter">Menyu</span>
               <button
                 onClick={() => setIsMenuOpen(false)}
                 aria-label="Menyunu bağla"
-                className="p-2 hover:bg-page rounded-full"
+                className="size-11 flex items-center justify-center bg-page hover:text-primary rounded-full transition-colors"
               >
                 <X size={24} />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-6 space-y-2">
-              <p className="text-xs font-bold text-muted uppercase tracking-widest mb-4">
+            <nav className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-2">
+              <p className="mb-3 px-2 text-sm font-semibold text-muted">
                 Kateqoriyalar
               </p>
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="flex items-center justify-between p-4 bg-page rounded-xl hover:bg-tint hover:text-primary transition-all font-semibold"
+                  className="flex items-center justify-between px-5 py-4 bg-page rounded-xl hover:bg-tint hover:text-primary transition-colors font-semibold"
                 >
                   {link.name}
-                  <ArrowRight
-                    size={18}
-                    className="opacity-0 group-hover:opacity-100"
-                  />
+                  <ArrowRight size={18} className="text-muted" />
                 </Link>
               ))}
               <Link
                 to="/products?discount=true"
-                className="block p-4 bg-red-50 text-red-600 rounded-xl font-bold"
+                className="block px-5 py-4 bg-red-50 text-red-700 rounded-xl font-semibold"
               >
                 Endirimlər
               </Link>
             </nav>
 
-            <div className="p-6 border-t border-line bg-page grid grid-cols-2 gap-4">
+            <div className="p-4 sm:p-6 bg-page grid grid-cols-2 gap-2.5">
               <Link
                 to="/wishlist"
-                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-line gap-2"
+                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl gap-2"
               >
                 <Heart size={20} className="text-red-500" />
-                <span className="text-xs font-bold">İstəklər</span>
+                <span className="text-sm font-semibold">İstəklər</span>
               </Link>
               <Link
                 to="/profile"
-                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-line gap-2 overflow-hidden"
+                className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl gap-2 overflow-hidden"
                 onClick={() => setIsMenuOpen(false)}
               >
                 {isAuthenticated && user?.avatar ? (
@@ -322,7 +319,7 @@ export const Navbar = () => {
                 ) : (
                   <User size={20} className="text-primary" />
                 )}
-                <span className="text-xs font-bold">
+                <span className="text-sm font-semibold">
                   {isAuthenticated ? "Profil" : "Giriş"}
                 </span>
               </Link>

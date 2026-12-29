@@ -197,6 +197,15 @@ describe("every page", () => {
     expect(unnamed()).toEqual([]);
   });
 
+  it("the product form says which photos suit the shop", async () => {
+    signIn();
+    await open("/admin/products");
+    fireEvent.click(screen.getByRole("button", { name: "Yeni Məhsul" }));
+
+    const advice = await screen.findByText("Şəffaf fonlu şəkil (PNG və ya WebP) istifadə edin");
+    expect(screen.getByLabelText("Şəkil URL 1").getAttribute("aria-describedby")).toBe(advice.id);
+  });
+
   it("the document says it is Azerbaijani and describes the shop", () => {
     const html = new DOMParser().parseFromString(readFileSync("index.html", "utf8"), "text/html");
 
