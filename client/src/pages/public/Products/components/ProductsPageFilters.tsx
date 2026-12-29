@@ -1,5 +1,8 @@
+// Hooks
+import { useId } from "react";
+
 // Icons
-import { X, Funnel, ChevronDown } from "lucide-react";
+import { X } from "lucide-react";
 
 // Utils
 import { CATEGORY_LABELS } from "@/utils";
@@ -22,7 +25,11 @@ export const ProductsPageFilters = ({
   setSelectedCategory,
   onClose,
 }: ProductsPageFiltersProps) => {
+  // The page has two copies of the filters.
+  const titleId = useId();
+
   const { data: brandsByCategory = {} } = useGetBrandsQuery();
+  const brands = (selectedCategory && brandsByCategory[selectedCategory]) || [];
 
   const handleBrandChange = (brand: string) => {
     const normalized = brand.toLowerCase();
@@ -39,73 +46,93 @@ export const ProductsPageFilters = ({
   };
 
   return (
-    <div
-      className={`${onClose ? "" : "hidden lg:block w-64 shrink-0"}`}
+    <section
+      aria-labelledby={titleId}
+      className={
+        onClose
+          ? "p-4.5"
+          : "max-lg:hidden mt-4 p-3.5 bg-white rounded-panel"
+      }
     >
-      <div
-        className={`bg-white p-6 ${onClose ? "" : "rounded-2xl border border-line sticky top-24"}`}
-      >
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center">
-            <Funnel className="h-5 w-5 mr-2 text-primary" />
+      {onClose ? (
+        <div className="mb-4 flex items-center justify-between">
+          <h2
+            id={titleId}
+            className="text-3xl font-medium tracking-tighter text-ink"
+          >
             Filtrlər
           </h2>
-          {onClose && (
+          <button
+            onClick={onClose}
+            aria-label="Filtrləri bağla"
+            className="size-11 flex items-center justify-center rounded-full bg-page text-ink"
+          >
+            <X size={22} />
+          </button>
+        </div>
+      ) : (
+        <h2 id={titleId} className="sr-only">
+          Filtrlər
+        </h2>
+      )}
+
+      {onClose && (
+        <h3 className="mb-3 font-semibold text-ink">Kateqoriyalar</h3>
+      )}
+      <div className={`flex flex-wrap ${onClose ? "gap-2" : "gap-0.5"}`}>
+        {Object.entries(CATEGORY_LABELS).map(([category, label]) => {
+          const isOpen = selectedCategory === category;
+
+          return (
             <button
-              onClick={onClose}
-              aria-label="Filtrləri bağla"
-              className="p-2.5 hover:bg-gray-100 rounded-full"
+              key={category}
+              onClick={() => setSelectedCategory(isOpen ? null : category)}
+              aria-expanded={isOpen}
+              className={`min-h-11 rounded-xl text-sm xl:text-base transition-colors ${
+                onClose ? "px-4.5" : "flex-auto px-3.5"
+              } ${
+                isOpen
+                  ? "bg-primary text-white font-semibold"
+                  : `text-ink font-medium hover:text-primary ${onClose ? "bg-page" : "hover:bg-page"}`
+              }`}
             >
-              <X size={24} />
+              {label}
             </button>
-          )}
-        </div>
-
-        <div>
-          {Object.entries(CATEGORY_LABELS).map(([category, label]) => {
-            const brands = brandsByCategory[category] ?? [];
-            const isOpen = selectedCategory === category;
-
-            return (
-              <div key={category} className="border-b border-gray-300">
-                <button
-                  onClick={() => setSelectedCategory(isOpen ? null : category)}
-                  aria-expanded={isOpen}
-                  className={`w-full py-3.5 flex items-center justify-between text-sm font-semibold transition ${
-                    isOpen ? "text-primary" : "text-gray-900"
-                  } hover:text-primary`}
-                >
-                  {label}
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                {isOpen && (
-                  <div className="pb-4 lg:space-y-2">
-                    {brands.map((brand) => (
-                      <label
-                        key={brand}
-                        className="max-lg:py-2.5 flex items-center cursor-pointer group"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedBrands.includes(brand.toLowerCase())}
-                          onChange={() => handleBrandChange(brand)}
-                          className="w-4 h-4 text-primary border-gray-300 rounded-lg focus:ring-primary"
-                        />
-                        <span className="ml-2 text-sm text-gray-700 group-hover:text-primary transition">
-                          {brand}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+          );
+        })}
       </div>
-    </div>
+
+      {brands.length > 0 && (
+        <div
+          className={
+            onClose
+              ? "mt-7"
+              : "mt-3 pt-3.5 px-1 border-t border-line flex items-center gap-2"
+          }
+        >
+          <h3
+            className={`font-semibold text-ink ${onClose ? "mb-3" : "px-2 text-sm"}`}
+          >
+            Brendlər
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {brands.map((brand) => (
+              <label
+                key={brand}
+                className="min-h-11 px-4 flex items-center gap-2 rounded-xl bg-page has-checked:bg-tint text-sm font-medium text-ink hover:text-primary cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedBrands.includes(brand.toLowerCase())}
+                  onChange={() => handleBrandChange(brand)}
+                  className="size-4 accent-primary"
+                />
+                {brand}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
   );
 };

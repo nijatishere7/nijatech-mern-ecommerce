@@ -11,6 +11,7 @@ import {
   ProductsPageFilters,
   ProductsPageProducts,
   ProductsPageTitle,
+  ProductsPageToolbar,
 } from "./components";
 
 // Shared Components
@@ -115,78 +116,79 @@ export const ProductsPage = () => {
       <Breadcrumb
         categoryName={isDiscountPage ? "Endirimlər" : selectedCategory}
       />
-      <div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <ProductsPageTitle
-            categoryName={selectedCategory}
-            count={data?.total}
-            isDiscountPage={isDiscountPage}
-            brandName={selectedCategory ? null : selectedBrands.join(", ")}
-            searchFromUrl={search}
-            sortBy={searchParams.get("sort") ?? "newest"}
-            onSort={(sort) => setFilters({ sort })}
-            openMobileFilters={() => setMobileFiltersOpen(true)}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-9 lg:pb-14">
+        <ProductsPageTitle
+          categoryName={selectedCategory}
+          count={data?.total}
+          isDiscountPage={isDiscountPage}
+          brandName={selectedCategory ? null : selectedBrands.join(", ")}
+          searchFromUrl={search}
+          photos={(data?.products ?? [])
+            .flatMap((product) => product.images[0] || [])
+            .slice(0, 2)}
+        />
+        <ProductsPageFilters
+          selectedBrands={selectedBrands}
+          setSelectedBrands={setSelectedBrands}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
+        <ProductsPageToolbar
+          sortBy={searchParams.get("sort") ?? "newest"}
+          onSort={(sort) => setFilters({ sort })}
+          openMobileFilters={() => setMobileFiltersOpen(true)}
+        >
+          <ActiveFilters filters={activeFilters} onClear={clearFilters} />
+        </ProductsPageToolbar>
+        <ProductsPageProducts
+          products={data?.products}
+          page={data?.page ?? 1}
+          pages={data?.pages ?? 1}
+          isFetching={isFetching}
+          onPage={setPage}
+          onClear={clearFilters}
+        />
+        <div
+          inert={!mobileFiltersOpen}
+          className={`fixed inset-0 z-200 overflow-hidden transition-opacity duration-300 lg:hidden ${
+            mobileFiltersOpen ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div
+            onClick={closeMobileFilters}
+            className="absolute inset-0 bg-black/40"
           />
-          <div className="flex gap-8">
-            <ProductsPageFilters
-              selectedBrands={selectedBrands}
-              setSelectedBrands={setSelectedBrands}
-              selectedCategory={selectedCategory}
-              setSelectedCategory={setSelectedCategory}
-            />
-            <div
-              inert={!mobileFiltersOpen}
-              className={`fixed inset-0 z-200 overflow-hidden transition-opacity duration-300 lg:hidden ${
-                mobileFiltersOpen ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <div
-                onClick={closeMobileFilters}
-                className="absolute inset-0 bg-black/40"
-              />
 
-              <div
-                {...mobileFilters}
-                aria-label="Filtrlər"
-                className={`relative flex flex-col bg-white w-full sm:w-96 h-full shadow-xl outline-none transition-transform duration-300 ${
-                  mobileFiltersOpen ? "translate-x-0" : "-translate-x-full"
-                }`}
-              >
-                <div className="flex-1 overflow-y-auto">
-                  <ProductsPageFilters
-                    selectedBrands={selectedBrands}
-                    setSelectedBrands={setSelectedBrands}
-                    selectedCategory={selectedCategory}
-                    setSelectedCategory={setSelectedCategory}
-                    onClose={closeMobileFilters}
-                  />
-                </div>
-                <div className="p-4 border-t border-gray-200 flex gap-3">
-                  <button
-                    onClick={clearFilters}
-                    className="btn-secondary"
-                  >
-                    Təmizlə
-                  </button>
-                  <button
-                    onClick={closeMobileFilters}
-                    className="btn-primary flex-1"
-                  >
-                    {data ? `${data.total} məhsulu göstər` : "Məhsulları göstər"}
-                  </button>
-                </div>
-              </div>
+          <div
+            {...mobileFilters}
+            aria-label="Filtrlər"
+            className={`relative flex flex-col bg-white w-full sm:w-96 h-full shadow-xl outline-none transition-transform duration-300 ${
+              mobileFiltersOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div className="flex-1 overflow-y-auto">
+              <ProductsPageFilters
+                selectedBrands={selectedBrands}
+                setSelectedBrands={setSelectedBrands}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                onClose={closeMobileFilters}
+              />
             </div>
-            <ProductsPageProducts
-              products={data?.products}
-              page={data?.page ?? 1}
-              pages={data?.pages ?? 1}
-              isFetching={isFetching}
-              onPage={setPage}
-              onClear={clearFilters}
-            >
-              <ActiveFilters filters={activeFilters} onClear={clearFilters} />
-            </ProductsPageProducts>
+            <div className="p-4 border-t border-line flex gap-3">
+              <button
+                onClick={clearFilters}
+                className="btn-secondary"
+              >
+                Təmizlə
+              </button>
+              <button
+                onClick={closeMobileFilters}
+                className="btn-primary flex-1"
+              >
+                {data ? `${data.total} məhsulu göstər` : "Məhsulları göstər"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -63,8 +63,7 @@ const address = () => new URLSearchParams(document.querySelector("output")!.text
 const lastRequest = () => requests.at(-1)!.searchParams;
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 // The filters are drawn twice; the second copy is the phone menu.
-const sidebar = () =>
-  within(screen.getAllByRole("heading", { name: "Filtrlər" })[0].closest<HTMLElement>("div.space-y-4, div.sticky")!);
+const sidebar = () => within(screen.getAllByRole("region", { name: "Filtrlər" })[0]);
 
 describe("catalog filters", () => {
   it("asks the server for what the address says", async () => {
@@ -129,6 +128,15 @@ describe("catalog filters", () => {
     expect(address().get("sort")).toBe("price-high");
     expect(address().has("page")).toBe(false);
     await waitFor(() => expect(lastRequest().get("sort")).toBe("price-high"));
+  });
+
+  it("names the brands only when the category has some", async () => {
+    await open("/products?category=Laptops");
+    expect(await sidebar().findByText("Brendlər")).toBeTruthy();
+    cleanup();
+
+    await open("/products?category=RAM"); // not in the answer about brands
+    expect(sidebar().queryByText("Brendlər")).toBeNull();
   });
 
   it("offers only orders that work", async () => {
@@ -211,14 +219,56 @@ describe("active filters", () => {
 });
 
 describe("catalog title", () => {
-  it("is in one row with the number of products and the sort order", async () => {
+  const photos = () =>
+    [...document.querySelectorAll(".stage img")].map((img) => img.getAttribute("src"));
+
+  it("stands beside the number of products", async () => {
     await open("/products?category=Laptops");
 
-    const row = screen.getByRole("heading", { level: 1 }).parentElement!.parentElement!;
-    expect(within(row).getByText("1 məhsul tapıldı")).toBeTruthy();
-    const options = within(row).getAllByRole("option").map((option) => option.textContent);
+    const box = screen.getByRole("heading", { level: 1 }).parentElement!;
+    expect(within(box).getByText("1 məhsul tapıldı")).toBeTruthy();
+  });
+
+  it("has three sort orders below it", async () => {
+    await open("/products?category=Laptops");
+
+    const options = within(screen.getByRole("combobox"))
+      .getAllByRole("option")
+      .map((option) => option.textContent);
     // No order by rating: the shop has no reviews.
     expect(options).toEqual(["Ən yenilər", "Qiymət: Aşağıdan yuxarıya", "Qiymət: Yuxarıdan aşağıya"]);
+  });
+
+  it("shows the first two products that have a photo", async () => {
+    const list = [
+      ["a", []],
+      ["b", ["/b.png"]],
+      ["c", ["/c.png"]],
+      ["d", ["/d.png"]],
+    ] as const;
+    answer = {
+      products: list.map(([id, images]) => ({ ...product(id, id), images })),
+      total: 4,
+      page: 1,
+      pages: 1,
+    };
+    await open("/products");
+
+    expect(photos()).toEqual(["/b.png", "/c.png"]);
+  });
+
+  it("stands alone when nothing was found", async () => {
+    answer = { products: [], total: 0, page: 1, pages: 1 };
+    await open("/products?search=zzz");
+
+    expect(document.querySelector(".stage h1")).toBeTruthy();
+    expect(photos()).toEqual([]);
+  });
+
+  it("breaks a very long search text", async () => {
+    await open(`/products?search=${"x".repeat(80)}`);
+
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("wrap-break-word");
   });
 });
 
