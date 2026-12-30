@@ -1,5 +1,5 @@
 // The files are in the ink colour. From simple-icons 16.42.0 (CC0); Logitech and
-// Western Digital from Wikimedia Commons. There is no clean one of Rampage.
+// Western Digital from Wikimedia Commons; Rampage from its own site.
 const LOGOS_WITH_NAME = [
   "Acer",
   "AMD",
@@ -10,6 +10,7 @@ const LOGOS_WITH_NAME = [
   "Lenovo",
   "LG",
   "Logitech",
+  "Rampage",
   "Samsung",
   "Sony",
 ];

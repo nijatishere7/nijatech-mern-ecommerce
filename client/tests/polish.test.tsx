@@ -236,7 +236,7 @@ describe("the brands page", () => {
   ];
 
   beforeEach(() => {
-    catalog = ["Acer", "Logitech", "Acer", "Western Digital", "Rampage"].map((brand, index) =>
+    catalog = ["Acer", "Logitech", "Acer", "Western Digital", "Rampage", "Noname"].map((brand, index) =>
       product(`p${index}`, { brand }),
     );
   });
@@ -251,8 +251,8 @@ describe("the brands page", () => {
 
     const link = await screen.findByRole("link", { name: /Western Digital/ });
     expect(link.getAttribute("href")).toBe("/products?brand=Western%20Digital");
-    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(4);
-    for (const name of ["Acer", "Logitech", "Rampage", "Western Digital"])
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(5);
+    for (const name of ["Acer", "Logitech", "Noname", "Rampage", "Western Digital"])
       expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
   });
 
@@ -265,7 +265,8 @@ describe("the brands page", () => {
       "/images/brands/western-digital.svg",
       "",
     ],
-    ["the name alone, without a logo", "Rampage", "Rampage1 məhsul", undefined, undefined],
+    ["the logo of Rampage", "Rampage", "1 məhsul", "/images/brands/rampage.svg", "Rampage"],
+    ["the name alone, without a logo", "Noname", "Noname1 məhsul", undefined, undefined],
   ])("shows %s, and the number of products", async (_name, brand, text, src, alt) => {
     await openBrands();
 
@@ -281,7 +282,7 @@ describe("the brands page", () => {
     const { showsBrandName } = await import("@/utils");
 
     expect(BRANDS.filter(showsBrandName)).toEqual([
-      "Apple", "Corsair", "Kingston", "MSI", "NVIDIA", "Rampage", "Razer", "SteelSeries",
+      "Apple", "Corsair", "Kingston", "MSI", "NVIDIA", "Razer", "SteelSeries",
       "Western Digital",
     ]);
   });
@@ -289,7 +290,7 @@ describe("the brands page", () => {
   it("has a file in one colour for every logo", async () => {
     const { getBrandLogo } = await import("@/utils");
 
-    expect(BRANDS.filter((brand) => !getBrandLogo(brand))).toEqual(["Rampage"]);
+    expect(BRANDS.filter((brand) => !getBrandLogo(brand))).toEqual([]);
     const files = BRANDS.flatMap((brand) => getBrandLogo(brand)?.split("/").at(-1) ?? []);
     expect(readdirSync("public/images/brands").sort()).toEqual(files.sort());
     for (const file of files) {
@@ -306,14 +307,14 @@ describe("the brands page", () => {
     productsFail = false;
     fireEvent.click(retry);
 
-    expect(await screen.findByText("Rampage")).toBeTruthy();
+    expect(await screen.findByText("Noname")).toBeTruthy();
   });
 
   it("writes capital letters of a brand in English", async () => {
     await openBrands();
 
     // In Azerbaijani "i" becomes "İ".
-    expect((await screen.findByText("Rampage")).closest("[lang]")!.getAttribute("lang")).toBe("en");
+    expect((await screen.findByText("Noname")).closest("[lang]")!.getAttribute("lang")).toBe("en");
   });
 });
 
