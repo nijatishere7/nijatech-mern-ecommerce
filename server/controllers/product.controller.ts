@@ -47,6 +47,7 @@ const PRODUCT_FIELDS = [
   "memory",
   "vram",
   "weight",
+  "specs",
 ];
 
 // Anything else in the request, including database operators, is ignored.

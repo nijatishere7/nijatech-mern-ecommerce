@@ -99,6 +99,22 @@ const productSchema = new mongoose.Schema(
       min: [0, "Çəki mənfi ola bilməz"],
       default: null,
     },
+    // What the fields above can't hold, such as the sensor of a mouse.
+    specs: [
+      {
+        _id: false,
+        label: {
+          type: String,
+          trim: true,
+          required: [true, "Xüsusiyyətin adını daxil edin"],
+        },
+        value: {
+          type: String,
+          trim: true,
+          required: [true, "Xüsusiyyətin dəyərini daxil edin"],
+        },
+      },
+    ],
   },
   { timestamps: true },
 );

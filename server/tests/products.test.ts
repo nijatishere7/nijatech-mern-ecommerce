@@ -49,6 +49,35 @@ describe("admin product management", () => {
     expect(await Product.countDocuments()).toBe(0);
   });
 
+  it("saves a list of specs, and keeps it when an update doesn't send one", async () => {
+    const auth = sessionOf(await createAdmin());
+    const specs = [
+      { label: "Panel", value: "VA" },
+      { label: "Soket", value: "AM5" },
+    ];
+
+    const created = await api().post("/api/products").set(auth).send(productData({ specs }));
+    expect(created.body.specs).toEqual(specs);
+
+    const url = `/api/products/${created.body._id}`;
+    await api().put(url).set(auth).send({ price: 900 });
+    expect((await api().get(url)).body).toMatchObject({ price: 900, specs });
+    expect((await api().get("/api/products")).body[0].specs).toEqual(specs);
+  });
+
+  it("refuses a spec without a label or a value", async () => {
+    const auth = sessionOf(await createAdmin());
+
+    for (const spec of [{ label: "Panel" }, { label: " ", value: "VA" }]) {
+      const res = await api()
+        .post("/api/products")
+        .set(auth)
+        .send(productData({ specs: [spec] }));
+      expect(res.status).toBe(400);
+    }
+    expect(await Product.countDocuments()).toBe(0);
+  });
+
   it("returns 404 when updating or deleting a missing product", async () => {
     const auth = sessionOf(await createAdmin());
     const url = `/api/products/${MISSING_ID}`;

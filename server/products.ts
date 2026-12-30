@@ -194,6 +194,11 @@ export const products = [
     category: "Monitors",
     screen: "27 inch 240Hz QHD",
     weight: 6.5,
+    specs: [
+      { label: "Panel", value: "VA" },
+      { label: "Cavab müddəti", value: "1 ms (GtG)" },
+      { label: "Girişlər", value: "2× DP 1.4, 1× HDMI 2.0" },
+    ],
   },
   {
     title: "LG UltraGear 27GP850",
@@ -207,6 +212,11 @@ export const products = [
     category: "Monitors",
     screen: "27 inch 165Hz QHD",
     weight: 5.8,
+    specs: [
+      { label: "Panel", value: "Nano IPS" },
+      { label: "Cavab müddəti", value: "1 ms (GtG)" },
+      { label: "Girişlər", value: "2× HDMI, 1× DP 1.4" },
+    ],
   },
 
   // GRAPHICS CARDS
@@ -224,6 +234,11 @@ export const products = [
     category: "Graphics Cards",
     vram: "12GB GDDR6X",
     weight: 1.2,
+    specs: [
+      { label: "Yaddaş şini", value: "192-bit" },
+      { label: "CUDA nüvələri", value: "7680" },
+      { label: "Qida bloku", value: "750 W tövsiyə" },
+    ],
   },
   {
     title: "AMD Radeon RX 7800 XT",
@@ -237,6 +252,11 @@ export const products = [
     category: "Graphics Cards",
     vram: "16GB GDDR6",
     weight: 1.3,
+    specs: [
+      { label: "Yaddaş şini", value: "256-bit" },
+      { label: "Axın prosessorları", value: "3840" },
+      { label: "Qida bloku", value: "700 W minimum" },
+    ],
   },
 
   // SSD
@@ -252,6 +272,11 @@ export const products = [
     category: "SSD",
     memory: "1TB SSD",
     weight: 0.05,
+    specs: [
+      { label: "Oxuma sürəti", value: "7450 MB/s" },
+      { label: "Yazma sürəti", value: "6900 MB/s" },
+      { label: "İnterfeys", value: "PCIe 4.0 x4 NVMe" },
+    ],
   },
   {
     title: "WD Black SN850X 2TB",
@@ -267,6 +292,11 @@ export const products = [
     category: "SSD",
     memory: "2TB SSD",
     weight: 0.05,
+    specs: [
+      { label: "Oxuma sürəti", value: "7300 MB/s" },
+      { label: "Yazma sürəti", value: "6600 MB/s" },
+      { label: "İnterfeys", value: "PCIe 4.0 x4 NVMe" },
+    ],
   },
 
   // RAM
@@ -282,6 +312,11 @@ export const products = [
     category: "RAM",
     ram: "32GB DDR5",
     weight: 0.1,
+    specs: [
+      { label: "Dəst", value: "2 × 16GB" },
+      { label: "İşıqlandırma", value: "RGB" },
+      { label: "Format", value: "DIMM (masaüstü)" },
+    ],
   },
   {
     title: "Kingston Fury 16GB DDR4",
@@ -295,6 +330,9 @@ export const products = [
     category: "RAM",
     ram: "16GB DDR4",
     weight: 0.1,
+    specs: [
+      { label: "Dəst", value: "2 × 8GB" },
+    ],
   },
 
   // PROCESSORS
@@ -310,6 +348,11 @@ export const products = [
     category: "Processors",
     processor: "14th Gen i7",
     weight: 0.08,
+    specs: [
+      { label: "Nüvə / axın", value: "20 / 28" },
+      { label: "Maks. tezlik", value: "5.6 GHz" },
+      { label: "Soket", value: "LGA1700" },
+    ],
   },
   {
     title: "AMD Ryzen 9 7950X",
@@ -323,6 +366,11 @@ export const products = [
     category: "Processors",
     processor: "Ryzen 9",
     weight: 0.08,
+    specs: [
+      { label: "Nüvə / axın", value: "16 / 32" },
+      { label: "Maks. tezlik", value: "5.7 GHz" },
+      { label: "Soket", value: "AM5" },
+    ],
   },
 
   // KEYBOARDS
@@ -337,6 +385,11 @@ export const products = [
     brand: "Logitech",
     category: "Keyboards",
     weight: 0.9,
+    specs: [
+      { label: "Növ", value: "Mexaniki" },
+      { label: "Format", value: "TKL" },
+      { label: "Qoşulma", value: "USB, ayrılan kabel" },
+    ],
   },
   {
     title: "Razer Huntsman V2",
@@ -349,6 +402,12 @@ export const products = [
     brand: "Razer",
     category: "Keyboards",
     weight: 1.1,
+    specs: [
+      { label: "Növ", value: "Optik-mexaniki" },
+      { label: "Format", value: "Tam ölçülü" },
+      { label: "Sorğu tezliyi", value: "8000 Hz" },
+      { label: "Qoşulma", value: "USB kabel" },
+    ],
   },
 
   // MOUSE
@@ -365,6 +424,12 @@ export const products = [
     brand: "Logitech",
     category: "Mouses",
     weight: 0.06,
+    specs: [
+      { label: "Sensor", value: "HERO 25K" },
+      { label: "Maks. DPI", value: "25 600" },
+      { label: "Qoşulma", value: "Simsiz (LIGHTSPEED)" },
+      { label: "Batareya", value: "70 saata qədər" },
+    ],
   },
   {
     title: "Razer DeathAdder V3",
@@ -377,6 +442,10 @@ export const products = [
     brand: "Razer",
     category: "Mouses",
     weight: 0.07,
+    specs: [
+      { label: "Növ", value: "Oyun siçanı" },
+      { label: "Dizayn", value: "Erqonomik" },
+    ],
   },
 
   // HEADPHONES
@@ -391,6 +460,12 @@ export const products = [
     brand: "Sony",
     category: "Headphones",
     weight: 0.25,
+    specs: [
+      { label: "Qoşulma", value: "Bluetooth 5.2" },
+      { label: "Batareya", value: "30 saat (ANC ilə)" },
+      { label: "Səs-küy azaltma", value: "Aktiv (ANC)" },
+      { label: "Dinamik", value: "30 mm" },
+    ],
   },
   {
     title: "SteelSeries Arctis Nova 7",
@@ -405,5 +480,11 @@ export const products = [
     brand: "SteelSeries",
     category: "Headphones",
     weight: 0.35,
+    specs: [
+      { label: "Qoşulma", value: "2.4 GHz + Bluetooth" },
+      { label: "Batareya", value: "38 saata qədər" },
+      { label: "Mikrofon", value: "Səs-küy azaldan" },
+      { label: "Dinamik", value: "40 mm" },
+    ],
   },
 ];
