@@ -27,12 +27,12 @@ const products = [
 ];
 
 let catalog = products;
-let brandsFail = false;
+let productsFail = false;
 let sent: string[];
 
 beforeEach(() => {
   catalog = products;
-  brandsFail = false;
+  productsFail = false;
   sent = [];
   vi.stubGlobal(
     "fetch",
@@ -40,11 +40,9 @@ beforeEach(() => {
       if (request.method !== "GET") sent.push(`${request.method} ${request.url}`);
       let data: object = catalog;
       if (request.url.endsWith("/category-counts")) data = { Laptops: 5 };
-      if (request.url.endsWith("/brands"))
-        data = { Laptops: ["Acer", "Logitech"], SSD: ["Acer", "Western Digital"] };
       if (request.method !== "GET") data = { _id: "u1", name: "Nicat", role: "admin" };
       return new Response(JSON.stringify(data), {
-        status: brandsFail && request.url.endsWith("/brands") ? 500 : 200,
+        status: productsFail && request.url.endsWith("/products") ? 500 : 200,
         headers: { "Content-Type": "application/json" },
       });
     }),
@@ -147,16 +145,22 @@ describe("the home page", () => {
     expect(screen.queryByRole("button", { name: /kateqoriyalar/ })).toBeNull();
   });
 
-  it("names the brands in a row below the products", async () => {
+  it("shows six brands below the products", async () => {
     await openHome();
 
     const brands = screen.getByRole("heading", { name: "Brendlər" });
-    const lastProduct = screen.getByRole("link", { name: "Bütün məhsullara bax" });
-    expect(lastProduct.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const lastCard = screen.getAllByRole("article").at(-1)!;
+    expect(lastCard.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(document.querySelectorAll('a[href^="/products?brand="]')).toHaveLength(6);
 
     const acer = screen.getByRole("link", { name: "Acer" });
     expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
     expect(acer.getAttribute("lang")).toBe("en");
+    expect(acer.querySelector("img")!.getAttribute("src")).toBe("/images/brands/acer.svg");
+    // The logo of MSI is a dragon without letters.
+    const msi = screen.getByRole("link", { name: "MSI" });
+    expect(msi.textContent).toBe("MSI");
+    expect(msi.querySelector("img")!.getAttribute("src")).toBe("/images/brands/msi.svg");
     expect(screen.getByRole("link", { name: "Bütün brendlər" }).getAttribute("href")).toBe("/brands");
   });
 
@@ -215,7 +219,28 @@ describe("the home page", () => {
   });
 });
 
+describe("the footer", () => {
+  it("links to the brands", async () => {
+    const { Footer } = await import("@/components/layouts/MainLayout/Footer/Footer");
+    await open(Footer);
+
+    expect(screen.getByRole("link", { name: "Brendlər" }).getAttribute("href")).toBe("/brands");
+  });
+});
+
 describe("the brands page", () => {
+  const BRANDS = [
+    "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "HP", "Intel", "Kingston", "Lenovo",
+    "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung", "Sony", "SteelSeries",
+    "Western Digital",
+  ];
+
+  beforeEach(() => {
+    catalog = ["Acer", "Logitech", "Acer", "Western Digital", "Rampage", "Noname"].map((brand, index) =>
+      product(`p${index}`, { brand }),
+    );
+  });
+
   const openBrands = async () => {
     const { BrandsPage } = await import("@/pages/public/Brands/BrandPage");
     await open(BrandsPage);
@@ -226,29 +251,70 @@ describe("the brands page", () => {
 
     const link = await screen.findByRole("link", { name: /Western Digital/ });
     expect(link.getAttribute("href")).toBe("/products?brand=Western%20Digital");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Acer",
-      "Logitech",
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(5);
+    for (const name of ["Acer", "Logitech", "Noname", "Rampage", "Western Digital"])
+      expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
+  });
+
+  it.each([
+    ["a logo that holds the name", "Acer", "2 məhsul", "/images/brands/acer.svg", "Acer"],
+    [
+      "a symbol with the name",
+      "Western Digital",
+      "Western Digital1 məhsul",
+      "/images/brands/western-digital.svg",
+      "",
+    ],
+    ["the logo of Rampage", "Rampage", "1 məhsul", "/images/brands/rampage.svg", "Rampage"],
+    ["the name alone, without a logo", "Noname", "Noname1 məhsul", undefined, undefined],
+  ])("shows %s, and the number of products", async (_name, brand, text, src, alt) => {
+    await openBrands();
+
+    const link = await screen.findByTitle(brand);
+    expect(link.textContent).toBe(text);
+    expect(link.getAttribute("aria-label")).toMatch(new RegExp(`^${brand}, \\d məhsul$`));
+    const logo = link.querySelector("img");
+    expect(logo?.getAttribute("src")).toBe(src);
+    expect(logo?.getAttribute("alt")).toBe(alt);
+  });
+
+  it("repeats the name only below a logo without it", async () => {
+    const { showsBrandName } = await import("@/utils");
+
+    expect(BRANDS.filter(showsBrandName)).toEqual([
+      "Apple", "Corsair", "Kingston", "MSI", "NVIDIA", "Razer", "SteelSeries",
       "Western Digital",
     ]);
   });
 
+  it("has a file in one colour for every logo", async () => {
+    const { getBrandLogo } = await import("@/utils");
+
+    expect(BRANDS.filter((brand) => !getBrandLogo(brand))).toEqual([]);
+    const files = BRANDS.flatMap((brand) => getBrandLogo(brand)?.split("/").at(-1) ?? []);
+    expect(readdirSync("public/images/brands").sort()).toEqual(files.sort());
+    for (const file of files) {
+      const svg = readFileSync(`public/images/brands/${file}`, "utf8");
+      expect(svg.match(/(?:fill|stop-color)="[^"]*"/g)).toEqual(['fill="#2a1f2b"']);
+    }
+  });
+
   it("offers to try again when the brands don't load", async () => {
-    brandsFail = true;
+    productsFail = true;
     await openBrands();
 
     const retry = await screen.findByRole("button", { name: /yenidən/i });
-    brandsFail = false;
+    productsFail = false;
     fireEvent.click(retry);
 
-    expect(await screen.findByText("Logitech")).toBeTruthy();
+    expect(await screen.findByText("Noname")).toBeTruthy();
   });
 
   it("writes capital letters of a brand in English", async () => {
     await openBrands();
 
     // In Azerbaijani "i" becomes "İ".
-    expect((await screen.findByText("Logitech")).getAttribute("lang")).toBe("en");
+    expect((await screen.findByText("Noname")).closest("[lang]")!.getAttribute("lang")).toBe("en");
   });
 });
 

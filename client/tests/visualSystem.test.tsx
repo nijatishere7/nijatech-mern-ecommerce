@@ -344,22 +344,3 @@ describe("the styles", () => {
     expect(using(/\bbtn-primary\b/g).length).toBeGreaterThan(15);
   });
 });
-
-describe("the brands page", () => {
-  it("shows what each brand sells, in Azerbaijani", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        Response.json({ Laptops: ["HP", "Samsung"], Monitors: ["Samsung"], SSD: ["Samsung"] }),
-      ),
-    );
-    const { BrandsPage } = await import("@/pages/public/Brands");
-    await open(BrandsPage);
-
-    const samsung = await screen.findByRole("link", { name: /Samsung/ });
-    expect(samsung.textContent).toContain("Noutbuklar, Monitorlar, SSD");
-    const hp = screen.getByRole("link", { name: /HP/ });
-    expect(hp.textContent).toContain("Noutbuklar");
-    expect(hp.textContent).not.toContain("Keep Reinventing");
-  });
-});

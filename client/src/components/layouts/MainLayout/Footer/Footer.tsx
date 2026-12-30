@@ -56,6 +56,14 @@ export const Footer = () => {
                   Endirimlər
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/brands"
+                  className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
+                >
+                  Brendlər
+                </Link>
+              </li>
             </ul>
           </div>
 

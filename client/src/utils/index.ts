@@ -1,4 +1,5 @@
 export * from "./scrollToTop";
+export * from "./brands";
 export * from "./cart";
 export * from "./errors";
 export * from "./validation";

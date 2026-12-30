@@ -9,13 +9,13 @@ import { Link } from "react-router";
 import { Search } from "lucide-react";
 
 // RTK Query
-import { useGetBrandsQuery } from "@/redux/services/productApi";
+import { useGetProductsQuery } from "@/redux/services/productApi";
 
 // Components
 import { ErrorMessage, Loading } from "@/components/shared";
 
 // Utils
-import { CATEGORY_LABELS } from "@/utils";
+import { getBrandLogo, showsBrandName } from "@/utils";
 
 export const BrandsPage = () => {
   usePageTitle("Brendlər");
@@ -23,18 +23,16 @@ export const BrandsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeLetter, setActiveLetter] = useState("Hamısı");
 
-  const { data: brandsByCategory, isError, refetch } = useGetBrandsQuery();
+  const { data: products, isError, refetch } = useGetProductsQuery();
 
-  const brands = useMemo(
-    () => [...new Set(Object.values(brandsByCategory ?? {}).flat())].sort(),
-    [brandsByCategory],
-  );
+  const counts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { brand } of products ?? [])
+      counts.set(brand, (counts.get(brand) ?? 0) + 1);
+    return counts;
+  }, [products]);
 
-  const getCategories = (brand: string) =>
-    Object.entries(brandsByCategory ?? {})
-      .filter(([, names]) => names.includes(brand))
-      .map(([category]) => CATEGORY_LABELS[category] ?? category)
-      .join(", ");
+  const brands = [...counts.keys()].sort();
 
   const alphabet = ["Hamısı", ...new Set(brands.map((b) => b[0].toUpperCase()))];
 
@@ -82,27 +80,42 @@ export const BrandsPage = () => {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {filteredBrands.map((brand) => (
-            <Link
-              key={brand}
-              to={`/products?brand=${encodeURIComponent(brand)}`}
-              className="group bg-white rounded-2xl p-4 sm:p-6 border border-transparent hover:border-primary transition-colors"
-            >
-              <h2
-                lang="en"
-                className="text-lg sm:text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors"
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
+          {filteredBrands.map((brand) => {
+            const logo = getBrandLogo(brand);
+            const hasName = showsBrandName(brand);
+            const count = `${counts.get(brand)} məhsul`;
+
+            return (
+              <Link
+                key={brand}
+                to={`/products?brand=${encodeURIComponent(brand)}`}
+                title={brand}
+                aria-label={`${brand}, ${count}`}
+                className="group min-h-38 sm:min-h-44 px-3 py-4 sm:py-5 flex flex-col text-center bg-white rounded-2xl border border-transparent hover:border-primary transition-colors"
               >
-                {brand}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {getCategories(brand)}
-              </p>
-            </Link>
-          ))}
+                {/* The logo or name stands in the middle, the count at the bottom. */}
+                <h2
+                  lang="en"
+                  className="flex-1 flex flex-col items-center justify-center gap-2.5 sm:gap-3 text-lg xl:text-xl leading-tight font-semibold tracking-tight group-hover:text-primary transition-colors"
+                >
+                  {logo && (
+                    <img
+                      src={logo}
+                      alt={hasName ? "" : brand}
+                      loading="lazy"
+                      className="w-26 sm:w-32 max-w-full h-11 sm:h-13 object-contain"
+                    />
+                  )}
+                  {hasName && brand}
+                </h2>
+                <p className="mt-auto pt-3 text-sm text-muted">{count}</p>
+              </Link>
+            );
+          })}
         </div>
 
-        {!brandsByCategory &&
+        {!products &&
           (isError ? (
             <ErrorMessage
               text="Brendləri yükləmək mümkün olmadı."
@@ -112,7 +125,7 @@ export const BrandsPage = () => {
             <Loading text="Brendlər yüklənir..." />
           ))}
 
-        {brandsByCategory && filteredBrands.length === 0 && (
+        {products && filteredBrands.length === 0 && (
           <div className="text-center py-20 text-muted">
             <p className="text-lg">
               Axtarışınıza uyğun brend tapılmadı.

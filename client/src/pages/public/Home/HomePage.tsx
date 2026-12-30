@@ -22,8 +22,8 @@ export const HomePage = () => {
       <HomePageHero />
       <HomePageCategories />
       <HomePageProducts />
-      <HomePageDesk />
       <HomePageBrands />
+      <HomePageDesk />
       <HomePageServices />
     </>
   );
