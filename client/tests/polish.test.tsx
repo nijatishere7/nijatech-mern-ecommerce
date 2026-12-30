@@ -27,12 +27,12 @@ const products = [
 ];
 
 let catalog = products;
-let brandsFail = false;
+let productsFail = false;
 let sent: string[];
 
 beforeEach(() => {
   catalog = products;
-  brandsFail = false;
+  productsFail = false;
   sent = [];
   vi.stubGlobal(
     "fetch",
@@ -40,11 +40,9 @@ beforeEach(() => {
       if (request.method !== "GET") sent.push(`${request.method} ${request.url}`);
       let data: object = catalog;
       if (request.url.endsWith("/category-counts")) data = { Laptops: 5 };
-      if (request.url.endsWith("/brands"))
-        data = { Laptops: ["Acer", "Logitech"], SSD: ["Acer", "Western Digital"] };
       if (request.method !== "GET") data = { _id: "u1", name: "Nicat", role: "admin" };
       return new Response(JSON.stringify(data), {
-        status: brandsFail && request.url.endsWith("/brands") ? 500 : 200,
+        status: productsFail && request.url.endsWith("/products") ? 500 : 200,
         headers: { "Content-Type": "application/json" },
       });
     }),
@@ -147,23 +145,22 @@ describe("the home page", () => {
     expect(screen.queryByRole("button", { name: /kateqoriyalar/ })).toBeNull();
   });
 
-  it("names the brands in a row between the categories and the products", async () => {
+  it("shows six brands below the products", async () => {
     await openHome();
 
-    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings[headings.indexOf("Kateqoriyalar") + 1]).toBe("Brendlər");
     const brands = screen.getByRole("heading", { name: "Brendlər" });
-    const products = screen.getByRole("link", { name: "Bütün məhsullara bax" });
-    expect(brands.compareDocumentPosition(products)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const lastCard = screen.getAllByRole("article").at(-1)!;
+    expect(lastCard.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(document.querySelectorAll('a[href^="/products?brand="]')).toHaveLength(6);
 
     const acer = screen.getByRole("link", { name: "Acer" });
     expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
     expect(acer.getAttribute("lang")).toBe("en");
     expect(acer.querySelector("img")!.getAttribute("src")).toBe("/images/brands/acer.svg");
-    // There is no clean logo of Rampage.
-    const rampage = screen.getByRole("link", { name: "Rampage" });
-    expect(rampage.textContent).toBe("Rampage");
-    expect(rampage.querySelector("img")).toBeNull();
+    // The logo of MSI is a dragon without letters.
+    const msi = screen.getByRole("link", { name: "MSI" });
+    expect(msi.textContent).toBe("MSI");
+    expect(msi.querySelector("img")!.getAttribute("src")).toBe("/images/brands/msi.svg");
     expect(screen.getByRole("link", { name: "Bütün brendlər" }).getAttribute("href")).toBe("/brands");
   });
 
@@ -232,6 +229,12 @@ describe("the footer", () => {
 });
 
 describe("the brands page", () => {
+  beforeEach(() => {
+    catalog = ["Acer", "Logitech", "Acer", "Western Digital", "Rampage"].map((brand, index) =>
+      product(`p${index}`, { brand }),
+    );
+  });
+
   const openBrands = async () => {
     const { BrandsPage } = await import("@/pages/public/Brands/BrandPage");
     await open(BrandsPage);
@@ -245,8 +248,19 @@ describe("the brands page", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Acer",
       "Logitech",
+      "Rampage",
       "Western Digital",
     ]);
+  });
+
+  it("shows how many products each brand has, and no categories", async () => {
+    await openBrands();
+
+    expect((await screen.findByRole("link", { name: /^Acer/ })).textContent).toBe("Acer2 məhsul");
+    // There is no clean logo of Rampage.
+    const rampage = screen.getByRole("link", { name: /^Rampage/ });
+    expect(rampage.textContent).toBe("Rampage1 məhsul");
+    expect(rampage.querySelector("img")).toBeNull();
   });
 
   it("shows a logo above the name", async () => {
@@ -276,11 +290,11 @@ describe("the brands page", () => {
   });
 
   it("offers to try again when the brands don't load", async () => {
-    brandsFail = true;
+    productsFail = true;
     await openBrands();
 
     const retry = await screen.findByRole("button", { name: /yenidən/i });
-    brandsFail = false;
+    productsFail = false;
     fireEvent.click(retry);
 
     expect(await screen.findByText("Logitech")).toBeTruthy();

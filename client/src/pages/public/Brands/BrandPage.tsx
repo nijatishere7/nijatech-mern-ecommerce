@@ -9,13 +9,13 @@ import { Link } from "react-router";
 import { Search } from "lucide-react";
 
 // RTK Query
-import { useGetBrandsQuery } from "@/redux/services/productApi";
+import { useGetProductsQuery } from "@/redux/services/productApi";
 
 // Components
 import { ErrorMessage, Loading } from "@/components/shared";
 
 // Utils
-import { CATEGORY_LABELS, getBrandLogo } from "@/utils";
+import { getBrandLogo } from "@/utils";
 
 export const BrandsPage = () => {
   usePageTitle("Brendlər");
@@ -23,18 +23,16 @@ export const BrandsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeLetter, setActiveLetter] = useState("Hamısı");
 
-  const { data: brandsByCategory, isError, refetch } = useGetBrandsQuery();
+  const { data: products, isError, refetch } = useGetProductsQuery();
 
-  const brands = useMemo(
-    () => [...new Set(Object.values(brandsByCategory ?? {}).flat())].sort(),
-    [brandsByCategory],
-  );
+  const counts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { brand } of products ?? [])
+      counts.set(brand, (counts.get(brand) ?? 0) + 1);
+    return counts;
+  }, [products]);
 
-  const getCategories = (brand: string) =>
-    Object.entries(brandsByCategory ?? {})
-      .filter(([, names]) => names.includes(brand))
-      .map(([category]) => CATEGORY_LABELS[category] ?? category)
-      .join(", ");
+  const brands = [...counts.keys()].sort();
 
   const alphabet = ["Hamısı", ...new Set(brands.map((b) => b[0].toUpperCase()))];
 
@@ -110,14 +108,14 @@ export const BrandsPage = () => {
                   {brand}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  {getCategories(brand)}
+                  {counts.get(brand)} məhsul
                 </p>
               </Link>
             );
           })}
         </div>
 
-        {!brandsByCategory &&
+        {!products &&
           (isError ? (
             <ErrorMessage
               text="Brendləri yükləmək mümkün olmadı."
@@ -127,7 +125,7 @@ export const BrandsPage = () => {
             <Loading text="Brendlər yüklənir..." />
           ))}
 
-        {brandsByCategory && filteredBrands.length === 0 && (
+        {products && filteredBrands.length === 0 && (
           <div className="text-center py-20 text-muted">
             <p className="text-lg">
               Axtarışınıza uyğun brend tapılmadı.
