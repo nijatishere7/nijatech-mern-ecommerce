@@ -73,28 +73,30 @@ export const HomePageHero = () => {
                 inert={index !== activeIndex}
                 className="relative h-full min-h-160 md:min-h-130 flex flex-col md:flex-row"
               >
-                <div className="relative z-10 min-w-0 md:w-3/7 px-5.5 pt-7 md:py-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-center">
+                {/* The button and price stand on the floor, in the same place on
+                    every slide. A long title grows upwards. */}
+                <div className="relative z-10 min-w-0 md:w-3/7 px-5.5 pt-7 md:pt-10 md:pb-18 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
                       Endirim -{Math.round(product.discountPercentage ?? 0)}%
                     </p>
                   )}
-                  <h2 className="max-w-full text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none wrap-break-word">
+                  <h2 className="max-w-full text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none wrap-break-word md:line-clamp-3 md:pb-1.5">
                     {product.title}
                   </h2>
                   <p className="text-base sm:text-lg max-w-sm line-clamp-2">
                     {product.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <div className="md:mt-5 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
                     <Link
                       to={`/product/${product._id}`}
                       className="btn-primary"
                     >
                       Məhsula bax
                     </Link>
-                    <p className="flex items-baseline gap-2 whitespace-nowrap">
-                      <span className="text-xl sm:text-2xl font-semibold tracking-tight">
+                    <p className="flex items-baseline gap-2 md:flex-col-reverse md:items-start md:gap-0 whitespace-nowrap">
+                      <span className="text-xl sm:text-2xl md:max-lg:text-xl font-semibold tracking-tight">
                         {formatPrice(product.discountedPrice || product.price)}{" "}
                         AZN
                       </span>
