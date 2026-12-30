@@ -72,8 +72,9 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col sm:px-3 sm:pt-4.5 sm:pb-3.5 sm:bg-white sm:rounded-b-2xl">
-        {/* The link covers the whole card; the buttons lie above it. */}
-        <h3 className="max-sm:mt-1.5 px-2 sm:px-2.5 text-[17px] sm:text-[19px] leading-tight tracking-tight font-semibold text-ink wrap-break-word group-hover:text-primary transition-colors">
+        {/* The link covers the whole card; the buttons lie above it. Two title
+            lines and four spec rows keep their room, so all cards are as high. */}
+        <h3 className="max-sm:mt-1.5 sm:min-h-[2lh] px-2 sm:px-2.5 text-[17px] sm:text-[19px] leading-tight tracking-tight font-semibold text-ink wrap-break-word group-hover:text-primary transition-colors">
           <Link
             to={`/product/${product._id}`}
             className="after:absolute after:inset-0 after:z-20"
@@ -82,7 +83,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           </Link>
         </h3>
 
-        <dl className="mt-1.5 text-xs sm:text-sm">
+        <dl className="mt-1.5 sm:min-h-32 text-xs sm:text-sm">
           {getCardSpecs(product).map(({ label, value }) => (
             <div
               key={label}
@@ -124,7 +125,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
             {isSoldOut ? (
               <button
                 disabled
-                className="h-11 sm:h-12 px-4 rounded-full bg-tint text-sm font-semibold text-muted cursor-not-allowed"
+                className="w-min h-11 sm:h-12 px-3.5 rounded-full bg-tint text-xs leading-tight font-semibold text-muted cursor-not-allowed"
               >
                 Stokda yoxdur
               </button>

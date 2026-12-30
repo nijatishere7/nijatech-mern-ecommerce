@@ -152,6 +152,7 @@ export const ProductDetails = () => {
     { label: "Ekran", value: product.screen },
     { label: "Video kart (VRAM)", value: product.vram },
     { label: "Çəki", value: product.weight && `${product.weight} kq` },
+    ...(product.specs ?? []),
     { label: "Kateqoriya", value: categoryName },
   ].filter(({ value }) => value);
 

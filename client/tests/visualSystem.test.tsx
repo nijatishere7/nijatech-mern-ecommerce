@@ -121,17 +121,47 @@ describe("the one product card", () => {
       "a graphics card",
       { ...none, vram: "12GB GDDR6X", category: "Graphics Cards" },
       [
-        ["Brend", "Acer"],
         ["VRAM", "12GB GDDR6X"],
-        ["Kateqoriya", "Qrafik Kartlar"],
+        ["Brend", "Acer"],
       ],
     ],
     [
       "headphones, which have none",
       { ...none, brand: "Sony", category: "Headphones" },
+      [["Brend", "Sony"]],
+    ],
+    [
+      "a mouse with its own list of specs, at most four",
+      {
+        ...none,
+        category: "Mouses",
+        specs: [
+          { label: "Sensor", value: "HERO 25K" },
+          { label: "Maks. DPI", value: "25 600" },
+          { label: "Qoşulma", value: "Simsiz" },
+          { label: "Batareya", value: "70 saat" },
+          { label: "Çəki", value: "63 q" },
+        ],
+      },
       [
-        ["Brend", "Sony"],
-        ["Kateqoriya", "Qulaqlıqlar"],
+        ["Sensor", "HERO 25K"],
+        ["Maks. DPI", "25 600"],
+        ["Qoşulma", "Simsiz"],
+        ["Batareya", "70 saat"],
+      ],
+    ],
+    [
+      "a monitor, its own field before the list",
+      {
+        ...none,
+        screen: "27 inch 240Hz QHD",
+        category: "Monitors",
+        specs: [{ label: "Panel", value: "VA" }],
+      },
+      [
+        ["Ekran", "27 inch 240Hz QHD"],
+        ["Panel", "VA"],
+        ["Brend", "Acer"],
       ],
     ],
   ])("shows the spec rows of %s", async (_name, changes, expected) => {
@@ -146,6 +176,14 @@ describe("the one product card", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Stokda yoxdur" }).disabled).toBe(true);
     expect(screen.queryByRole("button", { name: "Səbətə at" })).toBeNull();
     expect(screen.getByRole("button", { name: /istək siyahısı/ })).toBeTruthy();
+  });
+
+  // So that all cards have one height, whatever they hold.
+  it("keeps room for two title lines and four spec rows", async () => {
+    await openCard({ ...none, category: "Headphones" });
+
+    expect(screen.getByRole("heading", { name: "Laptop" }).className).toContain("sm:min-h-[2lh]");
+    expect(document.querySelector("dl")!.className).toContain("sm:min-h-32");
   });
 
   it("turns the plus into a tick after adding", async () => {
@@ -291,9 +329,13 @@ describe("the styles", () => {
 
   // Without it the column grows with a long word, and the page slides sideways.
   it("give every list of cards a column that can't outgrow a phone", () => {
-    const lists = using(/\brooms staggered grid\b[^"`]*/g);
+    const lists = using(/\brooms grid grid-cols-\d+ sm:grid-cols-2\b[^"`]*/g);
     expect(lists).toHaveLength(4);
     expect(lists.filter((list) => !/ grid-cols-1 /.test(list))).toEqual([]);
+  });
+
+  it("have no list where every second card hangs lower", () => {
+    expect(using(/\bstaggered\b/g)).toEqual([]);
   });
 
   it("have one kind of main button", () => {
