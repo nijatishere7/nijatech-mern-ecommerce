@@ -15,7 +15,7 @@ import { useGetProductsQuery } from "@/redux/services/productApi";
 import { ErrorMessage, Loading } from "@/components/shared";
 
 // Utils
-import { getBrandLogo } from "@/utils";
+import { getBrandLogo, showsBrandName } from "@/utils";
 
 export const BrandsPage = () => {
   usePageTitle("Brendlər");
@@ -80,36 +80,36 @@ export const BrandsPage = () => {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
           {filteredBrands.map((brand) => {
             const logo = getBrandLogo(brand);
+            const hasName = showsBrandName(brand);
+            const count = `${counts.get(brand)} məhsul`;
 
             return (
               <Link
                 key={brand}
                 to={`/products?brand=${encodeURIComponent(brand)}`}
-                className="group bg-white rounded-2xl p-4 sm:p-6 border border-transparent hover:border-primary transition-colors"
+                title={brand}
+                aria-label={`${brand}, ${count}`}
+                className="group min-h-38 sm:min-h-44 px-3 py-4 sm:py-5 flex flex-col text-center bg-white rounded-2xl border border-transparent hover:border-primary transition-colors"
               >
-                {/* Without a logo its place stays, so the names line up. */}
-                <div className="h-10 sm:h-12 mb-4 sm:mb-6">
+                {/* The logo or name stands in the middle, the count at the bottom. */}
+                <h2
+                  lang="en"
+                  className="flex-1 flex flex-col items-center justify-center gap-2.5 sm:gap-3 text-lg xl:text-xl leading-tight font-semibold tracking-tight group-hover:text-primary transition-colors"
+                >
                   {logo && (
                     <img
                       src={logo}
-                      alt=""
+                      alt={hasName ? "" : brand}
                       loading="lazy"
-                      className="w-24 sm:w-28 h-full object-contain object-left"
+                      className="w-26 sm:w-32 max-w-full h-11 sm:h-13 object-contain"
                     />
                   )}
-                </div>
-                <h2
-                  lang="en"
-                  className="text-lg sm:text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors"
-                >
-                  {brand}
+                  {hasName && brand}
                 </h2>
-                <p className="mt-1 text-sm text-muted">
-                  {counts.get(brand)} məhsul
-                </p>
+                <p className="mt-auto pt-3 text-sm text-muted">{count}</p>
               </Link>
             );
           })}

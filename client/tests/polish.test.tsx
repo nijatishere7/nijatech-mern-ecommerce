@@ -229,6 +229,12 @@ describe("the footer", () => {
 });
 
 describe("the brands page", () => {
+  const BRANDS = [
+    "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "HP", "Intel", "Kingston", "Lenovo",
+    "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung", "Sony", "SteelSeries",
+    "Western Digital",
+  ];
+
   beforeEach(() => {
     catalog = ["Acer", "Logitech", "Acer", "Western Digital", "Rampage"].map((brand, index) =>
       product(`p${index}`, { brand }),
@@ -245,43 +251,46 @@ describe("the brands page", () => {
 
     const link = await screen.findByRole("link", { name: /Western Digital/ });
     expect(link.getAttribute("href")).toBe("/products?brand=Western%20Digital");
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Acer",
-      "Logitech",
-      "Rampage",
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(4);
+    for (const name of ["Acer", "Logitech", "Rampage", "Western Digital"])
+      expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
+  });
+
+  it.each([
+    ["a logo that holds the name", "Acer", "2 məhsul", "/images/brands/acer.svg", "Acer"],
+    [
+      "a symbol with the name",
+      "Western Digital",
+      "Western Digital1 məhsul",
+      "/images/brands/western-digital.svg",
+      "",
+    ],
+    ["the name alone, without a logo", "Rampage", "Rampage1 məhsul", undefined, undefined],
+  ])("shows %s, and the number of products", async (_name, brand, text, src, alt) => {
+    await openBrands();
+
+    const link = await screen.findByTitle(brand);
+    expect(link.textContent).toBe(text);
+    expect(link.getAttribute("aria-label")).toMatch(new RegExp(`^${brand}, \\d məhsul$`));
+    const logo = link.querySelector("img");
+    expect(logo?.getAttribute("src")).toBe(src);
+    expect(logo?.getAttribute("alt")).toBe(alt);
+  });
+
+  it("repeats the name only below a logo without it", async () => {
+    const { showsBrandName } = await import("@/utils");
+
+    expect(BRANDS.filter(showsBrandName)).toEqual([
+      "Apple", "Corsair", "Kingston", "MSI", "NVIDIA", "Rampage", "Razer", "SteelSeries",
       "Western Digital",
     ]);
   });
 
-  it("shows how many products each brand has, and no categories", async () => {
-    await openBrands();
-
-    expect((await screen.findByRole("link", { name: /^Acer/ })).textContent).toBe("Acer2 məhsul");
-    // There is no clean logo of Rampage.
-    const rampage = screen.getByRole("link", { name: /^Rampage/ });
-    expect(rampage.textContent).toBe("Rampage1 məhsul");
-    expect(rampage.querySelector("img")).toBeNull();
-  });
-
-  it("shows a logo above the name", async () => {
-    await openBrands();
-
-    const link = await screen.findByRole("link", { name: /^Western Digital/ });
-    const logo = link.querySelector("img")!;
-    expect(logo.getAttribute("src")).toBe("/images/brands/western-digital.svg");
-    expect(logo.getAttribute("alt")).toBe(""); // the name stands below it
-  });
-
   it("has a file in one colour for every logo", async () => {
     const { getBrandLogo } = await import("@/utils");
-    const brands = [
-      "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "HP", "Intel", "Kingston", "Lenovo",
-      "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung", "Sony", "SteelSeries",
-      "Western Digital",
-    ];
 
-    expect(brands.filter((brand) => !getBrandLogo(brand))).toEqual(["Rampage"]);
-    const files = brands.flatMap((brand) => getBrandLogo(brand)?.split("/").at(-1) ?? []);
+    expect(BRANDS.filter((brand) => !getBrandLogo(brand))).toEqual(["Rampage"]);
+    const files = BRANDS.flatMap((brand) => getBrandLogo(brand)?.split("/").at(-1) ?? []);
     expect(readdirSync("public/images/brands").sort()).toEqual(files.sort());
     for (const file of files) {
       const svg = readFileSync(`public/images/brands/${file}`, "utf8");
@@ -297,14 +306,14 @@ describe("the brands page", () => {
     productsFail = false;
     fireEvent.click(retry);
 
-    expect(await screen.findByText("Logitech")).toBeTruthy();
+    expect(await screen.findByText("Rampage")).toBeTruthy();
   });
 
   it("writes capital letters of a brand in English", async () => {
     await openBrands();
 
     // In Azerbaijani "i" becomes "İ".
-    expect((await screen.findByText("Logitech")).getAttribute("lang")).toBe("en");
+    expect((await screen.findByText("Rampage")).closest("[lang]")!.getAttribute("lang")).toBe("en");
   });
 });
 

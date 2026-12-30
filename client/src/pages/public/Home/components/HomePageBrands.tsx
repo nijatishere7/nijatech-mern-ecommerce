@@ -2,7 +2,7 @@
 import { Link } from "react-router";
 
 // Utils
-import { getBrandLogo } from "@/utils";
+import { getBrandLogo, showsBrandName } from "@/utils";
 
 const BRANDS = ["Acer", "Asus", "HP", "MSI", "Lenovo", "Logitech"];
 
@@ -22,8 +22,7 @@ export const HomePageBrands = () => {
         <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-5">
           {BRANDS.map((brand) => {
             const logo = getBrandLogo(brand);
-            // The logo of MSI is a dragon without letters.
-            const hasName = !logo || brand === "MSI";
+            const hasName = showsBrandName(brand);
 
             return (
               <Link
