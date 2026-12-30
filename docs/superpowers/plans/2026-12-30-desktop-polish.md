@@ -49,7 +49,7 @@
 
 **Produces:** `specs: { label: string; value: string }[]` in every product answer.
 
-- [ ] Draft the 51 values with their sources. The user approves the table first.
+- [ ] Draft the 54 values for 16 products, the Samsung G7 included, with their sources. The user approves the table before `products.ts` or the database changes.
 - [ ] Tests: the API saves and returns `specs`; the script writes nothing without `--apply`, only fills empty lists, changes no other field, and changes nothing the second time.
 - [ ] After the merge and the Render deploy: backup, dry run, the user's yes, `--apply`, comparison.
 
@@ -57,7 +57,7 @@
 
 **Files:** `utils/specs.ts`, `ProductCard.tsx`, `ProductSkeletons.tsx`, `ProductDetails.tsx`, `types.ts`, `App.css` and the four lists with `staggered`; tests in `visualSystem.test.tsx`, `products.test.tsx`.
 
-- [ ] Tests: exactly four rows for each category, for the Samsung G7 and for a product without specs; never "Kateqoriya"; `staggered` is gone.
+- [ ] Tests: exactly four rows for each category and for a product without specs; none of the 27 products shows Zəmanət or Çatdırılma; never "Kateqoriya"; `staggered` is gone.
 - [ ] Look: one height for all cards on the home, catalog, cart and wishlist pages, also with a sold-out product.
 
 ### Task 5: Brands (`polish/5-brands`)

@@ -20,15 +20,15 @@ The Atelier look is live, but on a desktop the cards differ in height, accessori
 ## Not in this work
 
 - No new pill on the home page: "Endirimlər" and "Yeni məhsullar" stay as they are.
-- The data of the Samsung Odyssey G7 stays as it is. The user will check the accuracy of the catalog later.
+- The existing data of the Samsung Odyssey G7 stays as it is. It only gets new `specs`. The user will check the accuracy of the catalog later.
 - No change to the 27 descriptions, to users or orders, or to `backup/main-2026-12-29`.
 - No new npm packages and no admin fields for the new specs.
 
 ## Specs
 
 - A product gets one new field, `specs`: a list of `{ label, value }`. The six existing fields stay.
-- A card shows the existing fields first, then `specs`, then rows that are true for every product (Brend, Zəmanət, Çatdırılma, Qaytarma), up to four.
-- 15 products need 51 new values, from the manufacturers' pages. The user approves the full table before anything is written. The Samsung G7 gets none, so its card uses the general rows.
+- A card shows the existing fields first, then `specs`, up to four rows. Only a future product without enough specs gets general rows (Brend, Zəmanət, Çatdırılma, Qaytarma); none of the 27 products does.
+- 16 products, the Samsung G7 included, need 54 new values, from the manufacturers' pages where possible. The user approves the full table before anything is written to the seed file or the database.
 - The live database is filled by a script that only shows its changes unless told to write. It writes only `specs`, and only where it is empty. Before it: a backup file of all products. After it: a comparison of everything else.
 - `seeder.ts` is never run on the live database.
 
