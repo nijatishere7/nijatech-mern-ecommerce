@@ -116,6 +116,20 @@ describe("the home page", () => {
     expect(slideTitles()).toEqual(["Laptop p4", "Laptop p1", "Laptop p2"]);
   });
 
+  // The bottom of the text is fixed, so a long title grows upwards.
+  it("keeps the button and price in one place on every slide", async () => {
+    await openHome();
+
+    slides().forEach((slide) => {
+      const title = slide.querySelector("h2")!;
+      const offer = slide.querySelector(".btn-primary")!.parentElement!;
+      expect(title.className).toContain("md:line-clamp-3");
+      expect(offer.parentElement!.className).toContain("md:justify-end");
+      expect(offer.nextElementSibling).toBeNull();
+      expect(offer.textContent).toContain("AZN");
+    });
+  });
+
   it("keeps the hidden slides out of the tab order", async () => {
     await openHome();
 
