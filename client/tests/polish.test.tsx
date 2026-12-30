@@ -147,12 +147,14 @@ describe("the home page", () => {
     expect(screen.queryByRole("button", { name: /kateqoriyalar/ })).toBeNull();
   });
 
-  it("names the brands in a row below the products", async () => {
+  it("names the brands in a row between the categories and the products", async () => {
     await openHome();
 
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings[headings.indexOf("Kateqoriyalar") + 1]).toBe("Brendlər");
     const brands = screen.getByRole("heading", { name: "Brendlər" });
-    const lastProduct = screen.getByRole("link", { name: "Bütün məhsullara bax" });
-    expect(lastProduct.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const products = screen.getByRole("link", { name: "Bütün məhsullara bax" });
+    expect(brands.compareDocumentPosition(products)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     const acer = screen.getByRole("link", { name: "Acer" });
     expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
@@ -212,6 +214,15 @@ describe("the home page", () => {
       ["14 gün ərzində qaytarma", "Qablaşdırma zədələnməyibsə"],
       ["Çatdırılanda ödəniş", "Onlayn kart: tezliklə"],
     ]);
+  });
+});
+
+describe("the footer", () => {
+  it("links to the brands", async () => {
+    const { Footer } = await import("@/components/layouts/MainLayout/Footer/Footer");
+    await open(Footer);
+
+    expect(screen.getByRole("link", { name: "Brendlər" }).getAttribute("href")).toBe("/brands");
   });
 });
 
