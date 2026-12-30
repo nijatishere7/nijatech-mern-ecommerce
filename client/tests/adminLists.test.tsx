@@ -175,6 +175,28 @@ describe("admin totals count everything, not one page", () => {
   });
 });
 
+describe("admin product ratings", () => {
+  const rating = async (value: number) => {
+    answers["/products/search"] = { ...answers["/products/search"], products: [{ ...product, rating: value }] };
+    await openPage("products");
+    return document.querySelector("[data-label=Reytinq]")!;
+  };
+
+  it("shows a dash and no star when there is no rating", async () => {
+    const cell = await rating(0);
+
+    expect(cell.textContent).toBe("—");
+    expect(cell.querySelector("svg")).toBeNull();
+  });
+
+  it("shows a star with the number", async () => {
+    const cell = await rating(4);
+
+    expect(cell.textContent!.trim()).toBe("4");
+    expect(cell.querySelector("svg")).toBeTruthy();
+  });
+});
+
 describe("admin order window", () => {
   it("stays open with the new status when the order leaves the filtered list", async () => {
     await openPage("orders");

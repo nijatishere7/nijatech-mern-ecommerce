@@ -29,7 +29,7 @@ const EMPTY_PRODUCT: ProductFields = {
   description: "",
   brand: "",
   category: "",
-  rating: 5,
+  rating: 0,
   images: [""],
   ram: "",
   processor: "",

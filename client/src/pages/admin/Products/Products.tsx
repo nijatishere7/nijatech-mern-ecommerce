@@ -257,9 +257,13 @@ export const ProductsPage = () => {
                     data-label="Reytinq"
                     className="px-6 py-4 text-amber-700 font-bold"
                   >
-                    <span className="inline-flex items-center gap-1">
-                      <Star size={14} fill="currentColor" /> {product.rating}
-                    </span>
+                    {product.rating > 0 ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Star size={14} fill="currentColor" /> {product.rating}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <button
