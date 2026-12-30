@@ -126,13 +126,6 @@
       border-radius: 9.375rem 9.375rem 0 0;
     }
   }
-
-  /* Every second card hangs a little lower. */
-  @media (width >= 64rem) {
-    .staggered > :nth-child(even of :not(.sr-only)) {
-      margin-top: 1.75rem;
-    }
-  }
 }
 
 /* The buttons of the site. Classes on the element itself win over these. */

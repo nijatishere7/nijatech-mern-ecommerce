@@ -32,6 +32,7 @@ export type Product = {
   memory: string | null;
   vram: string | null;
   weight: number | null;
+  specs?: { label: string; value: string }[]; // what the fields above can't hold
   createdAt: string;
 };
 
@@ -41,7 +42,7 @@ type NumberField = "price" | "discountedPrice" | "stock" | "rating" | "weight";
 // into a number.
 export type ProductFields = Omit<
   Product,
-  "_id" | "createdAt" | "discountPercentage" | NumberField
+  "_id" | "createdAt" | "discountPercentage" | "specs" | NumberField
 > & { [Field in NumberField]?: Product[Field] | string };
 
 export type OrderStatus = "processing" | "shipped" | "delivered" | "cancelled";

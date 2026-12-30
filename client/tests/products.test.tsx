@@ -154,6 +154,13 @@ describe("the product page", () => {
     ]);
   });
 
+  it("adds the product's own list of specs to the table", async () => {
+    await openWith({ specs: [{ label: "Sensor", value: "HERO 25K" }] });
+
+    const row = screen.getByRole("row", { name: "Sensor HERO 25K" });
+    expect(row.nextElementSibling!.textContent).toBe("KateqoriyaNoutbuklar");
+  });
+
   it("shows small pictures only when there are several", async () => {
     await openWith({ images: ["/l.png"] });
 
