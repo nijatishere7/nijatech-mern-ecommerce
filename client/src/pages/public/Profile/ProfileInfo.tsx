@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 // Icons
-import { Edit3 } from "lucide-react";
+import { Edit3, Mail, MapPin, Phone, User as UserIcon } from "lucide-react";
 
 // Redux
 import { setUser } from "@/redux/slices/authSlice";
@@ -44,16 +44,22 @@ export const ProfileInfo = ({ user }: { user: User }) => {
   };
 
   const info = [
-    { label: "Ad və Soyad", value: user.name },
-    { label: "Email", value: user.email },
-    { label: "Telefon", value: user.phone },
-    { label: "Ünvan", value: user.address },
+    { label: "Ad və Soyad", Icon: UserIcon, value: user.name },
+    { label: "Email", Icon: Mail, value: user.email },
+    { label: "Telefon", Icon: Phone, value: user.phone },
+    { label: "Ünvan", Icon: MapPin, value: user.address },
   ];
 
   return (
-    <div className="bg-white rounded-panel p-5 sm:p-8">
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
+    <section
+      aria-labelledby="profile-info"
+      className="bg-white rounded-panel overflow-hidden"
+    >
+      <header className="flex items-center justify-between gap-4 bg-tint px-5 sm:px-8 py-2.5">
+        <h2
+          id="profile-info"
+          className="text-xl lg:text-2xl font-medium tracking-tighter text-ink"
+        >
           Şəxsi məlumatlar
         </h2>
         <button
@@ -64,14 +70,20 @@ export const ProfileInfo = ({ user }: { user: User }) => {
           <Edit3 size={16} />
           <span className="max-sm:hidden">Redaktə et</span>
         </button>
-      </div>
+      </header>
 
-      <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
-        {info.map(({ label, value }) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-sm text-muted">{label}</dt>
+      <dl className="p-2 sm:p-5">
+        {info.map(({ label, Icon, value }) => (
+          <div
+            key={label}
+            className="sm:flex gap-4 px-3 py-3 rounded-lg odd:bg-row"
+          >
+            <dt className="flex items-center gap-2.5 sm:w-44 shrink-0 self-start text-sm leading-6 text-muted">
+              <Icon size={16} className="shrink-0 text-primary" />
+              {label}
+            </dt>
             <dd
-              className={`mt-0.5 text-lg wrap-break-word ${value ? "font-semibold text-ink" : "text-muted"}`}
+              className={`max-sm:pl-6.5 min-w-0 wrap-anywhere ${value ? "font-semibold text-ink" : "text-muted"}`}
             >
               {value || "Qeyd edilməyib"}
             </dd>
@@ -85,6 +97,6 @@ export const ProfileInfo = ({ user }: { user: User }) => {
         user={user}
         onSave={handleSaveData}
       />
-    </div>
+    </section>
   );
 };

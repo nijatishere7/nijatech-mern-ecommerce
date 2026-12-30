@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Product } from "@/types";
+import type { Product, User } from "@/types";
 
 const laptop = {
   _id: "p1",
@@ -230,6 +230,48 @@ describe("the one product card", () => {
 
     expect(store.getState().wishlist.items).toEqual([]);
     expect(store.getState().cart.items.map((item) => item._id)).toEqual(["p1"]);
+  });
+});
+
+describe("the profile card", () => {
+  const address = `Bakı, ${"Nizami".repeat(30)}`;
+  const openCard = async () => {
+    const { ProfileInfo } = await import("@/pages/public/Profile/ProfileInfo");
+    const user = { _id: "u1", name: "Nicat", email: "a@example.com", address } as User;
+    await open(() => <ProfileInfo user={user} />);
+    return screen.getByRole("region", { name: "Şəxsi məlumatlar" });
+  };
+
+  it("shows each fact in a striped row with an icon", async () => {
+    const rows = [...(await openCard()).querySelectorAll("dl > div")];
+
+    expect(
+      rows.map((row) => ["dt", "dd"].map((tag) => row.querySelector(tag)!.textContent)),
+    ).toEqual([
+      ["Ad və Soyad", "Nicat"],
+      ["Email", "a@example.com"],
+      ["Telefon", "Qeyd edilməyib"],
+      ["Ünvan", address],
+    ]);
+    for (const row of rows) {
+      expect(row.classList).toContain("odd:bg-row");
+      expect(row.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("breaks a long address", async () => {
+    await openCard();
+
+    expect(screen.getByText(address).classList).toContain("wrap-anywhere");
+  });
+
+  it("opens the form from its header", async () => {
+    const header = (await openCard()).querySelector("header")!;
+    expect(header.classList).toContain("bg-tint");
+
+    fireEvent.click(within(header).getByRole("button", { name: "Redaktə et" }));
+
+    expect(screen.getByRole("dialog", { name: "Məlumatları Redaktə Et" })).toBeTruthy();
   });
 });
 
