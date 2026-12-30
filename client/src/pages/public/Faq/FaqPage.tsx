@@ -52,10 +52,10 @@ export const FaqPage = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <>
       <Breadcrumb categoryName="Tez-tez verilən suallar" />
 
-      <div className="max-w-3xl mx-auto px-4 pt-6 lg:pt-10 pb-12">
+      <div className="max-w-4xl mx-auto px-4 pt-6 lg:pt-10 pb-12">
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink text-balance mb-6 lg:mb-8">
           Sizə necə kömək edə bilərik?
         </h1>
@@ -110,11 +110,11 @@ export const FaqPage = () => {
               className="btn-secondary min-w-0"
             >
               <Mail className="shrink-0" size={20} />
-              <span className="min-w-0 break-all">{CONTACT_EMAIL}</span>
+              <span className="min-w-0 wrap-break-word">{CONTACT_EMAIL}</span>
             </a>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };

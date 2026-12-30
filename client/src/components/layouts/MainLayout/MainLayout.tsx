@@ -11,17 +11,25 @@ import { Loading, SkipLink, Toasts } from "@/components/shared";
 
 export const MainLayout = () => {
   return (
-    <>
+    // The page takes the space that is left, so the footer never floats above
+    // the bottom of the screen.
+    <div className="min-h-screen flex flex-col">
       <SkipLink />
       <Toasts position="top-center" top={88} />
       <Navbar />
-      {/* As high as the screen, so the footer doesn't jump during loading. */}
-      <main id="main" tabIndex={-1} className="min-h-screen outline-none">
-        <Suspense fallback={<Loading />}>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Suspense
+          fallback={
+            // As high as the screen, so the footer doesn't jump.
+            <div className="min-h-screen">
+              <Loading />
+            </div>
+          }
+        >
           <Outlet />
         </Suspense>
       </main>
       <Footer />
-    </>
+    </div>
   );
 };

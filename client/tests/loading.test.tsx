@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { lazy } from "react";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const product = (id: string, title: string) => ({
@@ -103,11 +104,37 @@ describe("while the products load", () => {
     expect(main().getAllByRole("link", { name: "Laptop p1" })).not.toEqual([]);
   });
 
-  it("the footer stays below the screen", async () => {
-    await open("/products");
+  it("the footer stays below the screen until the code of a page arrives", async () => {
+    const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
+    const { store } = await import("@/redux/store");
+    const Never = lazy(() => new Promise<never>(() => {}));
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<Never />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
 
-    expect(screen.getByRole("main").className).toContain("min-h-screen");
+    expect(main().getByRole("status").parentElement?.className).toContain("min-h-screen");
   });
+
+  it.each(["/faq", "/delivery-payment", "/warranty"])(
+    "%s ends where its text ends, but the footer never floats",
+    async (path) => {
+      await open(path);
+      await main().findByRole("heading", { level: 1 });
+
+      const page = screen.getByRole("main");
+      expect(page.className).toContain("flex-1");
+      expect(page.outerHTML).not.toContain("min-h-screen");
+      expect(page.parentElement?.className).toContain("min-h-screen");
+    },
+  );
 });
 
 // Otherwise it shows as a gray stripe at the edge of every page.
