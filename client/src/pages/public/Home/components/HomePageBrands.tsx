@@ -1,6 +1,9 @@
 // React Router
 import { Link } from "react-router";
 
+// Utils
+import { getBrandLogo } from "@/utils";
+
 const BRANDS = [
   "Acer",
   "Asus",
@@ -26,16 +29,29 @@ export const HomePageBrands = () => {
           </Link>
         </div>
         <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
-          {BRANDS.map((brand) => (
-            <Link
-              key={brand}
-              to={`/products?brand=${brand}`}
-              lang="en"
-              className="py-3 rounded-xl bg-white text-center text-sm sm:text-base font-semibold text-ink hover:text-primary transition-colors"
-            >
-              {brand}
-            </Link>
-          ))}
+          {BRANDS.map((brand) => {
+            const logo = getBrandLogo(brand);
+
+            return (
+              <Link
+                key={brand}
+                to={`/products?brand=${brand}`}
+                lang="en"
+                className="group h-14 sm:h-16 px-2 flex items-center justify-center rounded-xl bg-white text-sm sm:text-base font-semibold text-ink hover:text-primary transition-colors"
+              >
+                {logo ? (
+                  <img
+                    src={logo}
+                    alt={brand}
+                    loading="lazy"
+                    className="w-16 sm:w-20 h-7 sm:h-8 object-contain group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  brand
+                )}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>

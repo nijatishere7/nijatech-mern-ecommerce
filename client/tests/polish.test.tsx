@@ -159,6 +159,11 @@ describe("the home page", () => {
     const acer = screen.getByRole("link", { name: "Acer" });
     expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
     expect(acer.getAttribute("lang")).toBe("en");
+    expect(acer.querySelector("img")!.getAttribute("src")).toBe("/images/brands/acer.svg");
+    // There is no clean logo of Rampage.
+    const rampage = screen.getByRole("link", { name: "Rampage" });
+    expect(rampage.textContent).toBe("Rampage");
+    expect(rampage.querySelector("img")).toBeNull();
     expect(screen.getByRole("link", { name: "Bütün brendlər" }).getAttribute("href")).toBe("/brands");
   });
 
@@ -242,6 +247,32 @@ describe("the brands page", () => {
       "Logitech",
       "Western Digital",
     ]);
+  });
+
+  it("shows a logo above the name", async () => {
+    await openBrands();
+
+    const link = await screen.findByRole("link", { name: /^Western Digital/ });
+    const logo = link.querySelector("img")!;
+    expect(logo.getAttribute("src")).toBe("/images/brands/western-digital.svg");
+    expect(logo.getAttribute("alt")).toBe(""); // the name stands below it
+  });
+
+  it("has a file in one colour for every logo", async () => {
+    const { getBrandLogo } = await import("@/utils");
+    const brands = [
+      "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "HP", "Intel", "Kingston", "Lenovo",
+      "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung", "Sony", "SteelSeries",
+      "Western Digital",
+    ];
+
+    expect(brands.filter((brand) => !getBrandLogo(brand))).toEqual(["Rampage"]);
+    const files = brands.flatMap((brand) => getBrandLogo(brand)?.split("/").at(-1) ?? []);
+    expect(readdirSync("public/images/brands").sort()).toEqual(files.sort());
+    for (const file of files) {
+      const svg = readFileSync(`public/images/brands/${file}`, "utf8");
+      expect(svg.match(/(?:fill|stop-color)="[^"]*"/g)).toEqual(['fill="#2a1f2b"']);
+    }
   });
 
   it("offers to try again when the brands don't load", async () => {

@@ -15,7 +15,7 @@ import { useGetBrandsQuery } from "@/redux/services/productApi";
 import { ErrorMessage, Loading } from "@/components/shared";
 
 // Utils
-import { CATEGORY_LABELS } from "@/utils";
+import { CATEGORY_LABELS, getBrandLogo } from "@/utils";
 
 export const BrandsPage = () => {
   usePageTitle("Brendlər");
@@ -83,23 +83,38 @@ export const BrandsPage = () => {
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {filteredBrands.map((brand) => (
-            <Link
-              key={brand}
-              to={`/products?brand=${encodeURIComponent(brand)}`}
-              className="group bg-white rounded-2xl p-4 sm:p-6 border border-transparent hover:border-primary transition-colors"
-            >
-              <h2
-                lang="en"
-                className="text-lg sm:text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors"
+          {filteredBrands.map((brand) => {
+            const logo = getBrandLogo(brand);
+
+            return (
+              <Link
+                key={brand}
+                to={`/products?brand=${encodeURIComponent(brand)}`}
+                className="group bg-white rounded-2xl p-4 sm:p-6 border border-transparent hover:border-primary transition-colors"
               >
-                {brand}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {getCategories(brand)}
-              </p>
-            </Link>
-          ))}
+                {/* Without a logo its place stays, so the names line up. */}
+                <div className="h-10 sm:h-12 mb-4 sm:mb-6">
+                  {logo && (
+                    <img
+                      src={logo}
+                      alt=""
+                      loading="lazy"
+                      className="w-24 sm:w-28 h-full object-contain object-left"
+                    />
+                  )}
+                </div>
+                <h2
+                  lang="en"
+                  className="text-lg sm:text-2xl font-semibold tracking-tight group-hover:text-primary transition-colors"
+                >
+                  {brand}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {getCategories(brand)}
+                </p>
+              </Link>
+            );
+          })}
         </div>
 
         {!brandsByCategory &&
