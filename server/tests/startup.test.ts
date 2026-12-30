@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -149,5 +149,80 @@ describe("product seeder", () => {
     const db = mongoose.connection.useDb("seeded");
     expect(await db.collection("products").countDocuments()).toBe(27);
     await db.dropDatabase();
+  }, 20_000);
+});
+
+describe("specs backfill", () => {
+  const db = () => mongoose.connection.useDb("backfill");
+  const catalog = () => db().collection("products");
+  const read = () => catalog().find().sort({ _id: 1 }).toArray();
+  const backfill = (...args: string[]) =>
+    run([serverFile("scripts/backfillSpecs.ts"), ...args], { MONGO_URI: localDb("backfill") });
+
+  // Products as they were saved before the field existed.
+  beforeEach(async () => {
+    await db().dropDatabase();
+    const updatedAt = new Date("2026-01-01");
+    await catalog().insertMany([
+      { title: "Samsung Odyssey G7", screen: "27 inch 240Hz QHD", description: "Mətn", stock: 3, updatedAt },
+      { title: "AMD Ryzen 9 7950X", processor: "Ryzen 9", specs: [], updatedAt },
+      { title: "Razer Huntsman V2", specs: [{ label: "Növ", value: "Öz mətnim" }], updatedAt },
+      { title: "Yeni məhsul", updatedAt },
+    ]);
+    await db().collection("users").insertOne({ name: "Nicat" });
+    await db().collection("orders").insertOne({ totalPrice: 100 });
+  });
+  afterEach(() => db().dropDatabase());
+
+  it("only shows the changes without --apply", async () => {
+    const before = await read();
+    const { code, output } = await backfill();
+
+    expect(code).toBe(0);
+    expect(output).toContain("Samsung Odyssey G7: Panel: VA | ");
+    expect(output).toContain("Razer Huntsman V2: has specs, skipped");
+    expect(output).toContain("Sony WH-1000XM5: not found, skipped");
+    expect(output).toContain("DRY RUN: 2 products would get 6 values. Nothing was written.");
+    expect(await read()).toEqual(before);
+    expect(await catalog().indexes()).toHaveLength(1);
+  }, 20_000);
+
+  it("fills only empty lists and changes nothing else, also the second time", async () => {
+    const before = await read();
+    const { code, output } = await backfill("--apply", "backup.json");
+
+    expect(code).toBe(0);
+    expect(output).toContain("2 products got specs. No other field changed.");
+    const after = await read();
+    expect(after.map(({ specs }) => specs?.[0].value)).toEqual([
+      "VA",
+      "16 / 32",
+      "Öz mətnim",
+      undefined,
+    ]);
+    const others = (products: typeof before) => products.map((product) => ({ ...product, specs: 0 }));
+    expect(others(after)).toEqual(others(before));
+    expect(await db().collection("users").countDocuments()).toBe(1);
+    expect(await db().collection("orders").countDocuments()).toBe(1);
+
+    const { EJSON } = mongoose.mongo.BSON;
+    const backup = readFileSync(path.join(folder, "backup.json"), "utf8");
+    expect(EJSON.parse(backup)).toEqual(before);
+
+    const second = await backfill("--apply", "second.json");
+    expect(second.output).toContain("0 products got specs.");
+    expect(existsSync(path.join(folder, "second.json"))).toBe(false);
+    expect(await read()).toEqual(after);
+  }, 20_000);
+
+  it("writes nothing without a new backup file", async () => {
+    const before = await read();
+    writeFileSync(path.join(folder, "old.json"), "keep");
+
+    expect((await backfill("--apply")).code).toBe(1);
+    expect((await backfill("--apply", "old.json")).code).toBe(1);
+
+    expect(readFileSync(path.join(folder, "old.json"), "utf8")).toBe("keep");
+    expect(await read()).toEqual(before);
   }, 20_000);
 });

@@ -28,7 +28,7 @@ The Atelier look is live, but on a desktop the cards differ in height, accessori
 
 - A product gets one new field, `specs`: a list of `{ label, value }`. The six existing fields stay.
 - A card shows the existing fields first, then `specs`, up to four rows. Only a future product without enough specs gets general rows (Brend, Zəmanət, Çatdırılma, Qaytarma); none of the 27 products does.
-- 16 products, the Samsung G7 included, need 54 new values, from the manufacturers' pages where possible. The user approves the full table before anything is written to the seed file or the database.
+- 16 products, the Samsung G7 included, need new values (49 after the user's decisions), from the manufacturers' pages where possible. The user approves the full table before anything is written to the seed file or the database.
 - The live database is filled by a script that only shows its changes unless told to write. It writes only `specs`, and only where it is empty. Before it: a backup file of all products. After it: a comparison of everything else.
 - `seeder.ts` is never run on the live database.
 
