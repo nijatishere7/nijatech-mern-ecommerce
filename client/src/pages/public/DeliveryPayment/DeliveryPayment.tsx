@@ -66,37 +66,35 @@ export const DeliveryPayment = () => {
   ];
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">Çatdırılma və Ödəniş</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">Çatdırılma və Ödəniş</h1>
 
-        {sections.map(({ title, columns, items }) => (
-          <section key={title} className="mt-10">
-            <h2 className="mb-4 text-2xl lg:text-3xl font-medium tracking-tighter text-ink">{title}</h2>
-            <div className={`grid grid-cols-1 ${columns} gap-4 sm:gap-6`}>
-              {items.map((item) => (
-                <div
-                  key={item.title}
-                  className="p-5 sm:p-6 bg-white rounded-2xl"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    {item.icon}
-                    <h3 className="text-lg font-semibold">{item.title}</h3>
-                    {item.badge && (
-                      <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-muted leading-relaxed">
-                    {item.description}
-                  </p>
+      {sections.map(({ title, columns, items }) => (
+        <section key={title} className="mt-10">
+          <h2 className="mb-4 text-2xl lg:text-3xl font-medium tracking-tighter text-ink">{title}</h2>
+          <div className={`grid grid-cols-1 ${columns} gap-4 sm:gap-6`}>
+            {items.map((item) => (
+              <div
+                key={item.title}
+                className="p-5 sm:p-6 bg-white rounded-2xl"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  {item.icon}
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  {item.badge && (
+                    <span className="ml-auto bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full">
+                      {item.badge}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+                <p className="text-muted leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };

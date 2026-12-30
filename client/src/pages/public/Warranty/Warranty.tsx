@@ -58,55 +58,53 @@ export const Warranty = () => {
   ];
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">Zəmanət Şərtləri</h1>
-        <p className="mt-3 text-muted max-w-2xl">
-          Biz satdığımız hər bir məhsulun keyfiyyətinə cavabdehik.
-          Alış-verişinizdən sonra da yanınızdayıq.
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none text-ink">Zəmanət Şərtləri</h1>
+      <p className="mt-3 text-muted max-w-2xl">
+        Biz satdığımız hər bir məhsulun keyfiyyətinə cavabdehik.
+        Alış-verişinizdən sonra da yanınızdayıq.
+      </p>
+
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        {warrantySteps.map((step) => (
+          <div
+            key={step.title}
+            className="p-5 sm:p-6 bg-white rounded-2xl"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              {step.icon}
+              <h2 className="text-lg font-semibold">{step.title}</h2>
+            </div>
+            <p className="text-muted leading-relaxed">{step.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        {coverage.map(({ title, icon, items }) => (
+          <div
+            key={title}
+            className="p-5 sm:p-6 bg-white rounded-2xl"
+          >
+            <h2 className="text-lg font-semibold mb-4">{title}</h2>
+            <ul className="space-y-3 text-muted">
+              {items.map((text) => (
+                <li key={text} className="flex items-start gap-3">
+                  {icon}
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 sm:mt-6 p-5 sm:p-6 bg-tint rounded-2xl">
+        <h2 className="text-lg font-semibold">14 Gün İçində İadə</h2>
+        <p className="mt-1">
+          Məhsulun qablaşdırması pozulmadığı halda, fikrinizi dəyişsəniz 14
+          gün ərzində qaytara bilərsiniz.
         </p>
-
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          {warrantySteps.map((step) => (
-            <div
-              key={step.title}
-              className="p-5 sm:p-6 bg-white rounded-2xl"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                {step.icon}
-                <h2 className="text-lg font-semibold">{step.title}</h2>
-              </div>
-              <p className="text-muted leading-relaxed">{step.description}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 sm:mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {coverage.map(({ title, icon, items }) => (
-            <div
-              key={title}
-              className="p-5 sm:p-6 bg-white rounded-2xl"
-            >
-              <h2 className="text-lg font-semibold mb-4">{title}</h2>
-              <ul className="space-y-3 text-muted">
-                {items.map((text) => (
-                  <li key={text} className="flex items-start gap-3">
-                    {icon}
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-4 sm:mt-6 p-5 sm:p-6 bg-tint rounded-2xl">
-          <h2 className="text-lg font-semibold">14 Gün İçində İadə</h2>
-          <p className="mt-1">
-            Məhsulun qablaşdırması pozulmadığı halda, fikrinizi dəyişsəniz 14
-            gün ərzində qaytara bilərsiniz.
-          </p>
-        </div>
       </div>
     </div>
   );

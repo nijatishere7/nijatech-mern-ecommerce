@@ -250,6 +250,8 @@ describe("contacts and links", () => {
       "mailto:azwebss@gmail.com",
     );
     expect(screen.queryByText("Canlı Dəstək")).toBeNull();
+    // Splits only when it doesn't fit.
+    expect(screen.getByText("azwebss@gmail.com").className).not.toContain("break-all");
   });
 
   it("the menus name the discounts without a moving dot", async () => {

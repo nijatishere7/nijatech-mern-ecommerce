@@ -17,8 +17,8 @@ export const Footer = () => {
 
   return (
     <footer className="bg-footer text-muted">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-6 lg:gap-x-12 mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 lg:pt-8 lg:pb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1fr_auto_auto_auto] gap-x-6 gap-y-6 lg:gap-x-16 mb-6 lg:mb-4">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <div className="flex items-center mb-3">
               <span className="text-3xl font-bold text-ink tracking-tight">
@@ -26,7 +26,7 @@ export const Footer = () => {
               </span>
               <span className="text-3xl font-bold text-green-600">.</span>
             </div>
-            <p className="text-sm leading-relaxed">
+            <p className="lg:max-w-md text-sm leading-relaxed">
               Kompüter texnikası və aksesuarları üzrə ixtisaslaşmış mağaza. Ən
               son texnologiyaları və yüksək performansı sizin üçün əlçatan
               edirik.
@@ -42,7 +42,7 @@ export const Footer = () => {
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className="inline-block py-2.5 hover:text-primary transition-colors"
+                    className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
                   >
                     {link.name}
                   </Link>
@@ -51,7 +51,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/products?discount=true"
-                  className="inline-block py-2.5 hover:text-primary transition-colors"
+                  className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
                 >
                   Endirimlər
                 </Link>
@@ -67,7 +67,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/faq"
-                  className="inline-block py-2.5 hover:text-primary transition-colors"
+                  className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
                 >
                   Tez-tez verilən suallar
                 </Link>
@@ -75,7 +75,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/delivery-payment"
-                  className="inline-block py-2.5 hover:text-primary transition-colors"
+                  className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
                 >
                   Çatdırılma və Ödəniş
                 </Link>
@@ -83,7 +83,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/warranty"
-                  className="inline-block py-2.5 hover:text-primary transition-colors"
+                  className="inline-block py-2.5 lg:py-1 hover:text-primary transition-colors"
                 >
                   Zəmanət şərtləri
                 </Link>
@@ -96,7 +96,7 @@ export const Footer = () => {
               Əlaqə
             </h3>
             <ul className="text-sm">
-              <li className="flex items-center gap-3 py-2.5">
+              <li className="flex items-center gap-3 py-2.5 lg:py-1">
                 <Globe size={18} className="text-primary shrink-0" />
                 <span>Onlayn mağaza · Azərbaycan</span>
               </li>
@@ -104,12 +104,12 @@ export const Footer = () => {
                 <Phone size={18} className="text-primary shrink-0" />
                 <a
                   href="tel:+994708928645"
-                  className="py-2.5 hover:text-primary transition-colors"
+                  className="py-2.5 lg:py-1 hover:text-primary transition-colors"
                 >
                   +994 70 892 86 45
                 </a>
               </li>
-              <li className="flex items-center gap-3 py-2.5">
+              <li className="flex items-center gap-3 py-2.5 lg:py-1">
                 <Clock size={18} className="text-primary shrink-0" />
                 <span>Hər gün: 09:00 - 21:00</span>
               </li>
@@ -117,7 +117,7 @@ export const Footer = () => {
                 <Mail size={18} className="text-primary shrink-0" />
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="py-2.5 hover:text-primary transition-colors break-all"
+                  className="min-w-0 py-2.5 lg:py-1 hover:text-primary transition-colors wrap-break-word"
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -126,7 +126,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-ink/10 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="pt-4 lg:pt-3 border-t border-ink/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs">
             © 2026 Nijatech. Bütün hüquqlar qorunur. Hazırladı:{" "}
             <span className="text-ink">Nicat Allahverdiyev</span>

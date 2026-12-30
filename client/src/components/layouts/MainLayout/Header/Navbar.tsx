@@ -92,7 +92,7 @@ export const Navbar = () => {
 
   return (
     <>
-      <div className="sticky top-3 z-100 my-3 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="sticky top-3 z-100 my-3 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white h-16 rounded-panel shadow-sm flex items-center">
           <div className="w-full pl-5 pr-2.5 sm:pl-6 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center">
