@@ -194,6 +194,13 @@ describe("the one product card", () => {
     expect(screen.getByText("13.6 düym, 2560×1664, 60 Hz")).toBeTruthy();
   });
 
+  it("shows the full ports of a monitor outside the home page", async () => {
+    const ports = "2 × HDMI 2.1, 1 × DisplayPort 1.4";
+    await openCard({ ...none, category: "Monitors", specs: [{ label: "Girişlər", value: ports }] });
+
+    expect(screen.getByText(ports)).toBeTruthy();
+  });
+
   it.each([
     ["SSD", 66],
     ["Keyboards", 76],

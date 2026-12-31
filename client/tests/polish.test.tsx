@@ -155,7 +155,7 @@ describe("the home page", () => {
     ]);
   });
 
-  it("shortens the titles and the laptop screens of the cards", async () => {
+  it("shortens the titles and the screens of the cards", async () => {
     catalog = [
       sample("Apple MacBook Air 13 M5 Midnight"),
       // The name in the database until it gets the new catalog.
@@ -176,8 +176,9 @@ describe("the home page", () => {
       ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
       ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
       ["HP OmniBook X Flip 14", "14 düym, 60 Hz"],
-      ["Samsung Odyssey G7 28", "28 düym, 3840×2160, 144 Hz"],
+      ["Samsung Odyssey G7 28", "28 düym, 144 Hz"],
     ]);
+    expect(screen.getByText("Girişlər").nextElementSibling!.textContent).toBe("2 × HDMI, 1 × DP");
   });
 
   it("keeps the hidden slides out of the tab order", async () => {
