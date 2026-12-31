@@ -147,7 +147,7 @@ describe("product seeder", () => {
 
     expect(code).toBe(0);
     const db = mongoose.connection.useDb("seeded");
-    expect(await db.collection("products").countDocuments()).toBe(27);
+    expect(await db.collection("products").countDocuments()).toBe(30);
     await db.dropDatabase();
   }, 20_000);
 });
@@ -164,9 +164,9 @@ describe("specs backfill", () => {
     await db().dropDatabase();
     const updatedAt = new Date("2026-01-01");
     await catalog().insertMany([
-      { title: "Samsung Odyssey G7", screen: "27 inch 240Hz QHD", description: "Mətn", stock: 3, updatedAt },
-      { title: "AMD Ryzen 9 7950X", processor: "Ryzen 9", specs: [], updatedAt },
-      { title: "Razer Huntsman V2", specs: [{ label: "Növ", value: "Öz mətnim" }], updatedAt },
+      { title: "Samsung Odyssey G7 28", screen: "28 düym", description: "Mətn", stock: 3, updatedAt },
+      { title: "AMD Ryzen 7 9800X3D", processor: "Ryzen 7", specs: [], updatedAt },
+      { title: "Razer BlackWidow V4 X Green", specs: [{ label: "Növ", value: "Öz mətnim" }], updatedAt },
       { title: "Yeni məhsul", updatedAt },
     ]);
     await db().collection("users").insertOne({ name: "Nicat" });
@@ -179,10 +179,10 @@ describe("specs backfill", () => {
     const { code, output } = await backfill();
 
     expect(code).toBe(0);
-    expect(output).toContain("Samsung Odyssey G7: Panel: VA | ");
-    expect(output).toContain("Razer Huntsman V2: has specs, skipped");
-    expect(output).toContain("Sony WH-1000XM5: not found, skipped");
-    expect(output).toContain("DRY RUN: 2 products would get 6 values. Nothing was written.");
+    expect(output).toContain("Samsung Odyssey G7 28: Panel: IPS | ");
+    expect(output).toContain("Razer BlackWidow V4 X Green: has specs, skipped");
+    expect(output).toContain("Sony WH-1000XM6: not found, skipped");
+    expect(output).toContain("DRY RUN: 2 products would get 10 values. Nothing was written.");
     expect(await read()).toEqual(before);
     expect(await catalog().indexes()).toHaveLength(1);
   }, 20_000);
@@ -195,8 +195,8 @@ describe("specs backfill", () => {
     expect(output).toContain("2 products got specs. No other field changed.");
     const after = await read();
     expect(after.map(({ specs }) => specs?.[0].value)).toEqual([
-      "VA",
-      "16 / 32",
+      "IPS",
+      "8 / 16",
       "Öz mətnim",
       undefined,
     ]);

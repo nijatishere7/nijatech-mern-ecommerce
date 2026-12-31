@@ -1,10 +1,13 @@
-// The files are in the ink colour. From simple-icons 16.42.0 (CC0); Logitech and
-// Western Digital from Wikimedia Commons; Rampage from its own site.
+// The files are in the ink colour. From simple-icons 16.42.0 (CC0); Gigabyte,
+// Logitech and Western Digital from Wikimedia Commons; Rampage from its own site;
+// G.Skill from worldvectorlogo.com.
 const LOGOS_WITH_NAME = [
   "Acer",
   "AMD",
   "Asus",
   "Dell",
+  "G.Skill",
+  "Gigabyte",
   "HP",
   "Intel",
   "Lenovo",

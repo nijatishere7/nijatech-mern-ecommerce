@@ -5,6 +5,8 @@ import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { products as sampleCatalog } from "../../server/products.ts";
+
 const product = (id: string, extra: object = {}) => ({
   _id: id,
   title: `Laptop ${id}`,
@@ -151,12 +153,18 @@ describe("the home page", () => {
     const brands = screen.getByRole("heading", { name: "Brendlər" });
     const lastCard = screen.getAllByRole("article").at(-1)!;
     expect(lastCard.compareDocumentPosition(brands)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(document.querySelectorAll('a[href^="/products?brand="]')).toHaveLength(6);
+    const links = [...document.querySelectorAll('a[href^="/products?brand="]')];
+    expect(links).toHaveLength(6);
+    // One product alone makes an empty-looking page.
+    for (const link of links) {
+      const brand = link.getAttribute("href")!.split("=")[1];
+      expect(sampleCatalog.filter((item) => item.brand === brand).length).toBeGreaterThan(1);
+    }
 
-    const acer = screen.getByRole("link", { name: "Acer" });
-    expect(acer.getAttribute("href")).toBe("/products?brand=Acer");
-    expect(acer.getAttribute("lang")).toBe("en");
-    expect(acer.querySelector("img")!.getAttribute("src")).toBe("/images/brands/acer.svg");
+    const asus = screen.getByRole("link", { name: "Asus" });
+    expect(asus.getAttribute("href")).toBe("/products?brand=Asus");
+    expect(asus.getAttribute("lang")).toBe("en");
+    expect(asus.querySelector("img")!.getAttribute("src")).toBe("/images/brands/asus.svg");
     // The logo of MSI is a dragon without letters.
     const msi = screen.getByRole("link", { name: "MSI" });
     expect(msi.textContent).toBe("MSI");
@@ -230,9 +238,9 @@ describe("the footer", () => {
 
 describe("the brands page", () => {
   const BRANDS = [
-    "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "HP", "Intel", "Kingston", "Lenovo",
-    "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung", "Sony", "SteelSeries",
-    "Western Digital",
+    "Acer", "AMD", "Apple", "Asus", "Corsair", "Dell", "G.Skill", "Gigabyte", "HP", "Intel",
+    "Kingston", "Lenovo", "LG", "Logitech", "MSI", "NVIDIA", "Rampage", "Razer", "Samsung",
+    "Sony", "SteelSeries", "Western Digital",
   ];
 
   beforeEach(() => {
@@ -285,6 +293,13 @@ describe("the brands page", () => {
       "Apple", "Corsair", "Kingston", "MSI", "NVIDIA", "Razer", "SteelSeries",
       "Western Digital",
     ]);
+  });
+
+  it("has a logo for every brand of the sample catalog", async () => {
+    const { getBrandLogo } = await import("@/utils");
+
+    expect(sampleCatalog.map(({ brand }) => brand).filter((brand) => !getBrandLogo(brand))).toEqual([]);
+    expect(sampleCatalog.filter(({ brand }) => !BRANDS.includes(brand))).toEqual([]);
   });
 
   it("has a file in one colour for every logo", async () => {
