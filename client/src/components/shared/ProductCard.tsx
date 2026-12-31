@@ -16,9 +16,9 @@ import { Check, Heart, ShoppingCart } from "lucide-react";
 import {
   formatPrice,
   getCardSpecs,
+  getDiscountPercent,
   getMaxQuantity,
   getShortTitle,
-  hasBigDiscount,
 } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
@@ -54,6 +54,7 @@ export const ProductCard = ({
 
   const addToCart = useAddToCart();
 
+  const discount = getDiscountPercent(product);
   const isSoldOut = getMaxQuantity(product) === 0;
 
   const [isAdded, setIsAdded] = useState(false);
@@ -78,9 +79,9 @@ export const ProductCard = ({
           PHOTO_WIDTHS[product.category] ?? PHOTO_WIDTH
         }`}
       >
-        {hasBigDiscount(product) && (
+        {discount > 0 && (
           <div className="absolute top-4.5 left-1/2 -translate-x-1/2 z-20 bg-white text-ink text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg">
-            -{Math.round(product.discountPercentage ?? 0)}%
+            -{discount}%
           </div>
         )}
         <ProductImage
