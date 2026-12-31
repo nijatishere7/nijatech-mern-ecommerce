@@ -19,7 +19,7 @@ const product = {
 const paging = { total: 1, page: 1, pages: 1 };
 const answers: Record<string, unknown> = {
   "/admin/stats": {
-    revenue: 1250.5, orders: 1, users: 1, products: 1, soldOut: 0,
+    revenue: 1250.5, orders: 1, users: 1, products: 1, soldOut: 0, discounted: 0,
     thisMonth: { revenue: 1250.5, orders: 1, users: 1 }, sales: [],
   },
   "/admin/notifications": { notifications: [], total: 0, page: 1, pages: 1 },

@@ -45,7 +45,7 @@ export const SalesPerformance = () => {
   if (!stats) return null;
 
   return (
-    <div className="col-span-12 bg-white p-4 md:p-6 rounded-xl border border-slate-100 shadow-xs">
+    <div className="lg:col-span-8 min-w-0 flex flex-col bg-white p-4 md:p-6 rounded-xl border border-slate-100 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h4 className="text-base md:text-lg font-bold text-slate-900 tracking-wide">
@@ -69,7 +69,7 @@ export const SalesPerformance = () => {
         </select>
       </div>
 
-      <div className="flex items-end justify-between h-64 px-1 md:px-4 relative">
+      <div className="flex justify-between flex-1 min-h-64 px-1 md:px-4 relative">
         <div className="absolute inset-0 flex flex-col justify-between py-2 pointer-events-none">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="border-b border-slate-100 w-full h-0"></div>
@@ -81,9 +81,9 @@ export const SalesPerformance = () => {
             key={idx}
             role="img"
             aria-label={`${MONTHS[idx]}: ${formatPrice(total)} AZN`}
-            className="flex flex-col items-center gap-2 group w-full z-10"
+            className="flex flex-col items-center gap-2 pt-8 group w-full z-10"
           >
-            <div className="flex gap-0.5 md:gap-1 items-end h-48 w-full justify-center">
+            <div className="flex gap-0.5 md:gap-1 items-end flex-1 w-full justify-center">
               <div
                 style={{ height: `${(total / highest) * 100}%` }}
                 className="w-2 md:w-4 bg-primary rounded-t-sm transition-all duration-1000 ease-out hover:brightness-110 relative group/tooltip"

@@ -45,6 +45,7 @@ const answers: Record<string, unknown> = {
     users: 1,
     products: 1,
     soldOut: 0,
+    discounted: 0,
     thisMonth: { revenue: 1, orders: 1, users: 1 },
     sales: [],
   },

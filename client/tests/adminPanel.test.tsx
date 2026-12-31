@@ -47,6 +47,7 @@ beforeEach(() => {
       users: 7,
       products: 27,
       soldOut: 2,
+      discounted: 10,
       thisMonth: { revenue: 300, orders: 3, users: 1 },
       sales: [
         { year: 2023, month: 2, total: 700, orders: 5 },
@@ -142,6 +143,74 @@ describe("dashboard", () => {
 
     change(select, "2023");
     expect(screen.getByText("700 AZN")).toBeTruthy();
+  });
+
+  describe("catalog and stock card", () => {
+    const openCard = async () => {
+      await openDashboard();
+      const title = await screen.findByText("Kataloq və Stok İcmalı");
+      const overview = within(title.closest("section")!);
+      await overview.findAllByRole("listitem");
+      return overview;
+    };
+    const legend = (overview: Awaited<ReturnType<typeof openCard>>) =>
+      overview.getAllByRole("listitem").map((item) => item.textContent);
+
+    it("shows four categories, and the rest together", async () => {
+      answers["/products/category-counts"] = {
+        SSD: 3, Mouses: 4, Laptops: 6, Headphones: 6, Monitors: 4, Keyboards: 4, "Graphics Cards": 3,
+      };
+
+      const overview = await openCard();
+
+      expect(legend(overview)).toEqual([
+        "Noutbuklar6",
+        "Monitorlar4",
+        "Klaviaturalar4",
+        "Videokartlar3",
+        "Digər aksesuarlar13",
+      ]);
+      expect(overview.getByText("30").parentElement!.textContent).toBe("30Məhsul");
+    });
+
+    it("draws no part for a category without products", async () => {
+      const overview = await openCard();
+
+      expect(legend(overview)).toContain("Monitorlar0");
+      expect(document.querySelectorAll("[data-part]")).toHaveLength(2);
+    });
+
+    it("shows the share of the category under the pointer", async () => {
+      const overview = await openCard();
+
+      fireEvent.pointerEnter(overview.getByText("Noutbuklar").closest("li")!);
+      expect(overview.getByText("74%").parentElement!.textContent).toBe("74%Noutbuklar");
+
+      fireEvent.pointerLeave(overview.getByText("Noutbuklar", { selector: "li *" }).closest("li")!);
+      expect(overview.queryByText("74%")).toBeNull();
+      expect(overview.getByText("27")).toBeTruthy();
+    });
+
+    it("counts the stock and the discounts", async () => {
+      const overview = await openCard();
+
+      expect(overview.getByText("Stok Vəziyyəti: 92% (25/27)")).toBeTruthy();
+      expect(overview.getByText("Endirimli: 10 məhsul")).toBeTruthy();
+      expect(overview.getByText("Stokda olmayan: 2")).toBeTruthy();
+    });
+
+    it("never says 100% while a product is sold out", async () => {
+      Object.assign(answers["/admin/stats"], { products: 300, soldOut: 1 });
+
+      expect((await openCard()).getByText("Stok Vəziyyəti: 99% (299/300)")).toBeTruthy();
+    });
+
+    it("works for an empty shop", async () => {
+      Object.assign(answers["/admin/stats"], { products: 0, soldOut: 0, discounted: 0 });
+      answers["/products/category-counts"] = {};
+
+      expect((await openCard()).getByText("Stok Vəziyyəti: 0% (0/0)")).toBeTruthy();
+    });
   });
 
   it("never downloads the full lists", async () => {

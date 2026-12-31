@@ -53,8 +53,8 @@ describe("GET /api/admin/stats", () => {
     await createOrder(user, { totalPrice: 40 });
     await createOrder(user, { totalPrice: 60, createdAt: lastYear });
     await createProduct();
-    await createProduct({ stock: 0 });
-    await createProduct({ stock: 5 });
+    await createProduct({ stock: 0, discountedPrice: 900 });
+    await createProduct({ stock: 5, discountedPrice: 0 });
 
     expect(await get("/api/admin/stats")).toMatchObject({
       revenue: 100,
@@ -62,6 +62,7 @@ describe("GET /api/admin/stats", () => {
       users: 3,
       products: 3,
       soldOut: 1,
+      discounted: 1,
       thisMonth: { revenue: 40, orders: 1, users: 2 },
     });
   });
@@ -73,6 +74,7 @@ describe("GET /api/admin/stats", () => {
       users: 1,
       products: 0,
       soldOut: 0,
+      discounted: 0,
       thisMonth: { revenue: 0, orders: 0, users: 1 },
       sales: [],
     });

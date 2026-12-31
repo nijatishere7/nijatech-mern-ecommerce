@@ -34,7 +34,7 @@ export const getStats: RequestHandler = async (req, res) => {
   };
   const inBaku = { date: "$createdAt", timezone: TIME_ZONE };
 
-  const [months, users, newUsers, products, soldOut] = await Promise.all([
+  const [months, users, newUsers, products, soldOut, discounted] = await Promise.all([
     Order.aggregate<MonthlySales>([
       { $match: { status: { $ne: "cancelled" } } },
       {
@@ -50,6 +50,7 @@ export const getStats: RequestHandler = async (req, res) => {
     User.countDocuments(createdThisMonth),
     Product.countDocuments(),
     Product.countDocuments({ stock: 0 }),
+    Product.countDocuments({ discountedPrice: { $gt: 0 } }),
   ]);
 
   const sales = months.map(({ _id, total, orders }) => ({
@@ -69,6 +70,7 @@ export const getStats: RequestHandler = async (req, res) => {
     users,
     products,
     soldOut,
+    discounted,
     thisMonth: {
       revenue: current?.total ?? 0,
       orders: current?.orders ?? 0,

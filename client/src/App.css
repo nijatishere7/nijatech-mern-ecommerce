@@ -27,6 +27,21 @@
   --color-muted: #655a66;
   --color-primary: #5a2a55;
   --color-primary-dark: #3d1a3a;
+
+  /* A ring that is 100 long draws itself, and a bar grows from its start. */
+  --animate-sweep: sweep 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+  --animate-grow: grow 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+
+  @keyframes sweep {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 /* The scenes behind products. Text on them is always ink: muted, green and red

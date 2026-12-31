@@ -35,7 +35,7 @@ beforeEach(() => {
   holdSaving = undefined;
   answers = {
     "/admin/stats": {
-      revenue: 1, orders: 1, users: 1, products: 1, soldOut: 0,
+      revenue: 1, orders: 1, users: 1, products: 1, soldOut: 0, discounted: 0,
       thisMonth: { revenue: 1, orders: 1, users: 1 }, sales: [],
     },
     "/admin/notifications": { notifications: [], total: 0, page: 1, pages: 1 },
@@ -176,6 +176,18 @@ describe("when the server fails", () => {
 
     expect(await screen.findByText("Aylıq Satış Performansı")).toBeTruthy();
     expect(await screen.findByText("Aysel")).toBeTruthy();
+  });
+
+  it("the catalog card shows no empty chart", async () => {
+    failing = ["/products/category-counts"];
+    await pages.dashboard();
+
+    await screen.findByRole("alert");
+    expect(screen.queryByText("Noutbuklar")).toBeNull();
+    failing = [];
+    retry();
+
+    expect(await screen.findByText("Noutbuklar")).toBeTruthy();
   });
 
   it("the header says so in the bell and in the search", async () => {
