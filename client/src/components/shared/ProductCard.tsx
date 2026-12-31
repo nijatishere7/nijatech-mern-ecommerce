@@ -31,7 +31,7 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   onAddToCart?: (product: Product) => boolean; // false when it wasn't added
-  isCompact?: boolean; // shorter texts, for the narrow cards of the home page
+  isCompact?: boolean; // shorter texts, for the narrow cards where four stand in a row
   hasTextButton?: boolean; // "Səbətə at" instead of the icon, for three cards in a row
 };
 

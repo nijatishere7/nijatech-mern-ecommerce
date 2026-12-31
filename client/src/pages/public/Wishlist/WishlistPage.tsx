@@ -70,6 +70,7 @@ export const WishlistPage = () => {
               key={item._id}
               product={item}
               onAddToCart={handleMoveToCart}
+              isCompact
             />
           ))}
         </div>

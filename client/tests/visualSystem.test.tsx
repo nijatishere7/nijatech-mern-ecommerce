@@ -276,6 +276,54 @@ describe("the one product card", () => {
     showsEverything();
   });
 
+  // Four cards stand in a row there, as on the home page.
+  const macbook = {
+    ...laptop,
+    _id: "m1",
+    title: "Apple MacBook Air 13 M5 Midnight",
+    screen: "13.6 düym, 2560×1664, 60 Hz",
+  };
+  const showsShortTexts = (card: HTMLElement) => {
+    expect(card.querySelector("h3")!.textContent).toBe("Apple MacBook Air 13 M5");
+    expect(within(card).getByText("Ekran").nextElementSibling!.textContent).toBe("13.6 düym, 60 Hz");
+  };
+
+  it.each([
+    ["Qrafik prosessor", "NVIDIA GeForce RTX 5060 Ti", "RTX 5060 Ti"],
+    ["Qrafik prosessor", "AMD Radeon RX 9070 XT", "RX 9070 XT"],
+    ["Qoşulma", "Simsiz (2.4 GHz, Bluetooth)", "2.4 GHz, Bluetooth"],
+    ["Qoşulma", "Simsiz (2.4 GHz)", "Simsiz (2.4 GHz)"],
+    ["Prosessor", "AMD Ryzen 7 7445HS", "AMD Ryzen 7 7445HS"],
+  ])("shortens %s %s to %s on narrow cards only", async (label, value, short) => {
+    const { getCardSpecs } = await import("@/utils");
+    const product = { specs: [{ label, value }] } as Product;
+
+    expect(getCardSpecs(product, true)).toEqual([{ label, value: short }]);
+    expect(getCardSpecs(product)).toEqual([{ label, value }]);
+  });
+
+  it("has the short texts of the home page in the wishlist", async () => {
+    localStorage.setItem("wishlist", JSON.stringify([macbook]));
+    const { WishlistPage } = await import("@/pages/public/Wishlist");
+    await open(WishlistPage);
+
+    showsShortTexts(screen.getByRole("article"));
+  });
+
+  it("has them below the cart too, but the cart row keeps the full title", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json([macbook, { ...macbook, _id: "m2" }])),
+    );
+    localStorage.setItem("cart_guest", JSON.stringify([{ ...macbook, quantity: 1 }]));
+    const { CartPage } = await import("@/pages/public/Cart");
+    await open(CartPage);
+
+    const heading = await screen.findByRole("heading", { name: "Apple MacBook Air 13 M5" });
+    showsShortTexts(heading.closest("article")!);
+    expect(screen.getAllByText("Apple MacBook Air 13 M5 Midnight")).toHaveLength(1);
+  });
+
   it("leaves the wishlist with its heart", async () => {
     const store = await openWishlist();
 
