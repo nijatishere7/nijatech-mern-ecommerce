@@ -8,7 +8,6 @@ import { Loading, ProductImage } from "@/components/shared";
 import {
   formatPrice,
   getShortDescription,
-  getShortTitle,
   hasBigDiscount,
   prefersReducedMotion,
 } from "@/utils";
@@ -32,6 +31,9 @@ import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 
+// One slide for each, so that the banner doesn't show only laptops.
+const CATEGORIES = ["Laptops", "Monitors", "Headphones"];
+
 export const HomePageHero = () => {
   const [swiperInstance, setSwiperInstance] = useState<SwiperClass | null>(
     null,
@@ -40,10 +42,16 @@ export const HomePageHero = () => {
 
   const { data: products = [], isLoading, error } = useGetProductsQuery();
 
-  // The larger discounts first, then other products if there are fewer than three.
+  // The first offer of each category, then other offers, then other products.
+  const offers = products.filter(hasBigDiscount);
   const heroProducts = [
-    ...products.filter(hasBigDiscount),
-    ...products.filter((product) => !hasBigDiscount(product)),
+    ...new Set([
+      ...CATEGORIES.flatMap(
+        (name) => offers.find(({ category }) => category === name) ?? [],
+      ),
+      ...offers,
+      ...products,
+    ]),
   ].slice(0, 3);
 
   if (isLoading)
@@ -81,20 +89,20 @@ export const HomePageHero = () => {
               >
                 {/* The button and price stand on the floor, in the same place on
                     every slide. A long title grows upwards. */}
-                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-18 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
+                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
                       Endirim -{Math.round(product.discountPercentage ?? 0)}%
                     </p>
                   )}
                   <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 pb-1.5">
-                    {getShortTitle(product.title)}
+                    {product.title}
                   </h2>
-                  <p className="text-base sm:text-lg max-w-sm line-clamp-2">
+                  <p className="text-base sm:text-lg max-w-sm line-clamp-3">
                     {getShortDescription(product.description)}
                   </p>
 
-                  <div className="md:mt-5 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
+                  <div className="md:mt-9 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
                     <Link
                       to={`/product/${product._id}`}
                       className="btn-primary"

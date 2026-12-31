@@ -24,7 +24,7 @@ export const products = [
     ],
   },
   {
-    title: "Asus ROG Strix G16 G614JV",
+    title: "Asus ROG Strix G16",
     price: 4099,
     discountedPrice: 3689,
     discountPercentage: (((4099 - 3689) / 4099) * 100).toFixed(1),
@@ -47,7 +47,7 @@ export const products = [
     ],
   },
   {
-    title: "Lenovo Legion 5 15IRX10",
+    title: "Lenovo Legion 5",
     price: 4799,
     discountedPrice: 3899,
     discountPercentage: (((4799 - 3899) / 4799) * 100).toFixed(1),
@@ -70,7 +70,7 @@ export const products = [
     ],
   },
   {
-    title: "HP OmniBook X Flip 14-fm0025ci",
+    title: "HP OmniBook X Flip 14",
     price: 3649,
     discountedPrice: 2999,
     discountPercentage: (((3649 - 2999) / 3649) * 100).toFixed(1),
@@ -93,7 +93,7 @@ export const products = [
     ],
   },
   {
-    title: "Acer Nitro V 15 ANV15-42",
+    title: "Acer Nitro V 15",
     price: 2949,
     discountedPrice: 2399,
     discountPercentage: (((2949 - 2399) / 2949) * 100).toFixed(1),
@@ -116,7 +116,7 @@ export const products = [
     ],
   },
   {
-    title: "MSI Cyborg 15 B2RWFKG",
+    title: "MSI Cyborg 15",
     price: 3398,
     discountedPrice: null,
     discountPercentage: null,

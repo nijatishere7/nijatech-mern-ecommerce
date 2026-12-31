@@ -180,6 +180,13 @@ describe("the sample catalog", () => {
       expect(new Set(list).size).toBe(30);
   });
 
+  // The code is in the specs, as "Model kodu".
+  it("has no model codes in the names of laptops", () => {
+    const names = products.filter(({ category }) => category === "Laptops").map(({ title }) => title);
+
+    expect(names.filter((name) => /\b(?=\S*\d)(?=\S*[a-z])\S{5,}/i.test(name))).toEqual([]);
+  });
+
   it("has a photo with a clear background for every product, and no other files", () => {
     const photos = products.flatMap(({ images }) => images);
 
