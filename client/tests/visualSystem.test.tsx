@@ -235,11 +235,26 @@ describe("the one product card", () => {
     expect(screen.getByText("Əlavə edildi").className).toBe("sr-only");
   });
 
+  it("has a round button with a cart on the home page", async () => {
+    const { ProductCard } = await import("@/components/shared");
+    await open(() => <ProductCard product={laptop} isCompact />);
+
+    const button = screen.getByRole("button", { name: "Səbətə at" });
+    expect(button.className).toContain("sm:size-12");
+    expect(button.className).not.toContain("lg:");
+    expect(button.querySelector("svg")!.classList).toContain("lucide-shopping-cart");
+
+    fireEvent.click(button);
+
+    expect(screen.getByRole("button", { name: "Əlavə edildi" }).querySelector("svg")!.classList).toContain("lucide-check");
+  });
+
   it("has a round cart button with a plus everywhere else", async () => {
     await openCard({});
 
     const button = screen.getByRole("button", { name: "Səbətə at" });
     expect(button.className).not.toContain("lg:");
+    expect(button.querySelector("svg")!.classList).toContain("lucide-plus");
     expect(button.querySelector("svg")!.classList).not.toContain("lg:hidden");
     expect(screen.getByText("Səbətə at").className).toBe("sr-only");
   });
