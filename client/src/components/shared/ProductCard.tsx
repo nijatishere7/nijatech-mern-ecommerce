@@ -10,7 +10,7 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 import type { RootState } from "@/redux/store";
 
 // Icons
-import { Check, Heart, Plus, ShoppingCart } from "lucide-react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
 
 // Utils
 import {
@@ -31,8 +31,8 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   onAddToCart?: (product: Product) => boolean; // false when it wasn't added
-  isCompact?: boolean; // shorter texts and a cart icon, for the narrow cards of the home page
-  hasTextButton?: boolean; // "Səbətə at" instead of the plus, for three cards in a row
+  isCompact?: boolean; // shorter texts, for the narrow cards of the home page
+  hasTextButton?: boolean; // "Səbətə at" instead of the icon, for three cards in a row
 };
 
 // How much of the room's width a photo and its shadow fill. The corners of a
@@ -160,10 +160,11 @@ export const ProductCard = ({
               >
                 {isAdded ? (
                   <Check size={20} />
-                ) : isCompact ? (
-                  <ShoppingCart size={20} />
                 ) : (
-                  <Plus size={20} className={hasTextButton ? "lg:hidden" : ""} />
+                  <ShoppingCart
+                    size={20}
+                    className={hasTextButton ? "lg:hidden" : ""}
+                  />
                 )}
                 <span
                   className={

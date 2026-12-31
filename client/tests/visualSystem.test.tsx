@@ -226,6 +226,7 @@ describe("the one product card", () => {
     const button = screen.getByRole("button", { name: "Səbətə at" });
     expect(button.closest(".rooms")!.className).toContain("lg:grid-cols-3");
     expect(button.className).toContain("lg:min-w-26");
+    expect(button.querySelector("svg")!.classList).toContain("lucide-shopping-cart");
     expect(button.querySelector("svg")!.classList).toContain("lg:hidden");
     expect(screen.getByText("Səbətə at").className).toBe("max-lg:sr-only whitespace-nowrap");
 
@@ -235,36 +236,26 @@ describe("the one product card", () => {
     expect(screen.getByText("Əlavə edildi").className).toBe("sr-only");
   });
 
-  it("has a round button with a cart on the home page", async () => {
+  it.each([true, false])("has a round button with a cart elsewhere (home page: %s)", async (isCompact) => {
     const { ProductCard } = await import("@/components/shared");
-    await open(() => <ProductCard product={laptop} isCompact />);
+    await open(() => <ProductCard product={laptop} isCompact={isCompact} />);
 
     const button = screen.getByRole("button", { name: "Səbətə at" });
     expect(button.className).toContain("sm:size-12");
     expect(button.className).not.toContain("lg:");
     expect(button.querySelector("svg")!.classList).toContain("lucide-shopping-cart");
-
-    fireEvent.click(button);
-
-    expect(screen.getByRole("button", { name: "Əlavə edildi" }).querySelector("svg")!.classList).toContain("lucide-check");
-  });
-
-  it("has a round cart button with a plus everywhere else", async () => {
-    await openCard({});
-
-    const button = screen.getByRole("button", { name: "Səbətə at" });
-    expect(button.className).not.toContain("lg:");
-    expect(button.querySelector("svg")!.classList).toContain("lucide-plus");
     expect(button.querySelector("svg")!.classList).not.toContain("lg:hidden");
     expect(screen.getByText("Səbətə at").className).toBe("sr-only");
   });
 
-  it("turns the plus into a tick after adding", async () => {
+  it("turns the cart into a tick after adding", async () => {
     await openCard({});
 
     fireEvent.click(screen.getByRole("button", { name: "Səbətə at" }));
 
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" }).disabled).toBe(true);
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" });
+    expect(button.disabled).toBe(true);
+    expect(button.querySelector("svg")!.classList).toContain("lucide-check");
   });
 
   it("keeps its room when the photo is missing", async () => {
