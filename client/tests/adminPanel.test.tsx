@@ -167,7 +167,7 @@ describe("dashboard", () => {
         "Noutbuklar6",
         "Monitorlar4",
         "Klaviaturalar4",
-        "Videokartlar3",
+        "Qrafik Kartlar3",
         "Digər aksesuarlar13",
       ]);
       expect(overview.getByText("30").parentElement!.textContent).toBe("30Məhsul");

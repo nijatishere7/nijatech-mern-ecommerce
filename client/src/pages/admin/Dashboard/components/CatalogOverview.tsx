@@ -8,13 +8,16 @@ import { useGetCategoryCountsQuery } from "@/redux/services/productApi";
 // Components
 import { ErrorMessage } from "@/components/shared";
 
+// Utils
+import { CATEGORY_LABELS } from "@/utils";
+
 // Each category keeps its colour, whatever its size. Neighbours stay apart for
 // colour-blind people too.
 const PARTS = [
-  { category: "Laptops", label: "Noutbuklar", color: "#8a4a83" },
-  { category: "Monitors", label: "Monitorlar", color: "#e0892b" },
-  { category: "Keyboards", label: "Klaviaturalar", color: "#1f9484" },
-  { category: "Graphics Cards", label: "Videokartlar", color: "#4f7bd9" },
+  { category: "Laptops", color: "#8a4a83" },
+  { category: "Monitors", color: "#e0892b" },
+  { category: "Keyboards", color: "#1f9484" },
+  { category: "Graphics Cards", color: "#4f7bd9" },
 ];
 const OTHER = { label: "Digər aksesuarlar", color: "#c3adbd" };
 
@@ -33,8 +36,9 @@ const CategoryDonut = ({ counts }: { counts: Record<string, number> }) => {
   const [active, setActive] = useState<string | null>(null);
 
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  const named = PARTS.map(({ category, ...part }) => ({
-    ...part,
+  const named = PARTS.map(({ category, color }) => ({
+    label: CATEGORY_LABELS[category],
+    color,
     count: counts[category] ?? 0,
   }));
   const namedTotal = named.reduce((sum, { count }) => sum + count, 0);
