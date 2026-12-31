@@ -182,13 +182,15 @@ describe("the product page", () => {
   });
 
   it.each([
-    [6.9, null],
-    [7.1, "-7%"],
-  ])("a discount of %s% has the badge %s", async (discountPercentage, badge) => {
-    await openWith({ price: 1200, discountedPrice: 1100, discountPercentage });
+    [1140, "-5%"],
+    [1125, "-6%"],
+    [960, "-20%"],
+    [null, null],
+  ])("a product of 1200 AZN for %s has the badge %s", async (discountedPrice, badge) => {
+    await openWith({ price: 1200, discountedPrice });
 
     expect(screen.queryByText(/^-.*%$/)?.textContent ?? null).toBe(badge);
-    expect(screen.getByText("1.200 AZN").className).toContain("line-through");
+    expect(document.querySelectorAll(".line-through")).toHaveLength(badge ? 1 : 0);
   });
 
   it.each([

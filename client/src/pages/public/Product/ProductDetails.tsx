@@ -34,8 +34,8 @@ import {
   MAX_QUANTITY,
   SHIPPING_FEE,
   formatPrice,
+  getDiscountPercent,
   getMaxQuantity,
-  hasBigDiscount,
 } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
 
@@ -143,6 +143,7 @@ export const ProductDetails = () => {
   const categoryName = CATEGORY_LABELS[product.category] ?? product.category;
 
   const price = product.discountedPrice || product.price;
+  const discount = getDiscountPercent(product);
 
   const specs = [
     { label: "Brend", value: product.brand },
@@ -218,9 +219,9 @@ export const ProductDetails = () => {
                   />
                 </div>
               </div>
-              {hasBigDiscount(product) && (
+              {discount > 0 && (
                 <div className="absolute z-20 top-5 left-5 lg:top-7 lg:left-7 bg-white text-ink font-semibold px-3 py-1 text-sm rounded-lg">
-                  -{Math.round(product.discountPercentage ?? 0)}%
+                  -{discount}%
                 </div>
               )}
             </div>

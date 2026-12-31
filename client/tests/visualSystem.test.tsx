@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Product, User } from "@/types";
+import { products as sampleCatalog } from "../../server/products.ts";
 
 const laptop = {
   _id: "p1",
@@ -93,15 +94,40 @@ describe("the one product card", () => {
   });
 
   it.each([
-    [6.9, null],
-    [7, "-7%"],
-    [7.1, "-7%"],
-    [10.1, "-10%"],
-  ])("a discount of %s% has the badge %s", async (discountPercentage, badge) => {
-    await openCard({ discountPercentage });
+    [1140, "-5%"],
+    [1125, "-6%"],
+    [960, "-20%"],
+    [null, null],
+  ])("a product of 1200 AZN for %s has the badge %s", async (discountedPrice, badge) => {
+    // The badge follows the two prices, also when the saved percentage is missing.
+    await openCard({ discountedPrice, discountPercentage: null });
 
     expect(screen.queryByText(/^-.*%$/)?.textContent ?? null).toBe(badge);
-    expect(screen.getByText("1.200 AZN")).toBeTruthy();
+    expect(document.querySelectorAll(".line-through")).toHaveLength(badge ? 1 : 0);
+  });
+
+  it("every product of the catalog with an old price has a badge", async () => {
+    const { ProductCard } = await import("@/components/shared");
+    const catalog = sampleCatalog.map((item, i) => ({ ...item, _id: `c${i}` }) as unknown as Product);
+    await open(() => catalog.map((item) => <ProductCard key={item._id} product={item} />));
+
+    const badges = [...document.querySelectorAll("article")].flatMap((card) =>
+      card.querySelector(".line-through")
+        ? [`${card.querySelector("h3")!.textContent} ${card.textContent!.match(/^-\d+%/)}`]
+        : [],
+    );
+    expect(badges).toEqual([
+      "Apple MacBook Air 13 M5 Midnight -17%",
+      "Asus ROG Strix G16 -10%",
+      "Lenovo Legion 5 -19%",
+      "HP OmniBook X Flip 14 -18%",
+      "Acer Nitro V 15 -19%",
+      "Samsung Odyssey G7 28 -18%",
+      "LG UltraGear 27GR75Q-B -16%",
+      "Logitech G PRO Mechanical -6%",
+      "Sony WH-1000XM6 -18%",
+      "SteelSeries Arctis Nova 7 -10%",
+    ]);
   });
 
   const none = { processor: null, ram: null, memory: null, screen: null, vram: null };

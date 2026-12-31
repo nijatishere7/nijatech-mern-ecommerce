@@ -7,6 +7,7 @@ import { Loading, ProductImage } from "@/components/shared";
 // Utils
 import {
   formatPrice,
+  getDiscountPercent,
   getShortDescription,
   hasBigDiscount,
   prefersReducedMotion,
@@ -92,7 +93,7 @@ export const HomePageHero = () => {
                 <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
-                      Endirim -{Math.round(product.discountPercentage ?? 0)}%
+                      Endirim -{getDiscountPercent(product)}%
                     </p>
                   )}
                   <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 pb-1.5">
