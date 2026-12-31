@@ -31,6 +31,8 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
   rating: { rating: -1, _id: -1 },
 };
 
+const SPEC_FIELDS = ["processor", "ram", "memory", "screen", "vram", "specs.value"];
+
 const PRODUCT_FIELDS = [
   "title",
   "price",
@@ -91,11 +93,15 @@ export const searchProducts: RequestHandler = async (req, res) => {
   if (discount) filter.discountedPrice = { $gt: 0 };
   if (search) {
     const text = containsText(search);
+    const categories = findByLabel(CATEGORY_LABELS, search);
+    // The name of a category doesn't look in the specs: "ssd" would find laptops.
+    const specs = categories.length > 0 ? [] : SPEC_FIELDS;
     filter.$or = [
       { title: text },
       { brand: text },
       { category: text },
-      { category: { $in: findByLabel(CATEGORY_LABELS, search) } },
+      { category: { $in: categories } },
+      ...specs.map((field) => ({ [field]: text })),
     ];
   }
 
