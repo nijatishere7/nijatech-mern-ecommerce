@@ -124,6 +124,7 @@ describe("the home page", () => {
       const title = slide.querySelector("h2")!;
       const offer = slide.querySelector(".btn-primary")!.parentElement!;
       expect(title.className).toContain("line-clamp-3");
+      expect(title.nextElementSibling!.className).toContain("line-clamp-3");
       expect(offer.parentElement!.className).toContain("md:justify-end");
       expect(offer.nextElementSibling).toBeNull();
       expect(offer.textContent).toContain("AZN");
@@ -135,35 +136,43 @@ describe("the home page", () => {
     return product(title, { ...found, ...extra });
   };
 
-  it("shortens the texts of the slider", async () => {
-    catalog = [
-      sample("Apple MacBook Air 13 M5 Midnight"),
-      sample("HP OmniBook X Flip 14-fm0025ci"),
-      sample("Asus ROG Strix G16 G614JV"),
-    ];
+  it("shows a laptop, a monitor and headphones in the slider, with short texts", async () => {
+    catalog = sampleCatalog.map(({ title }) =>
+      sample(title, {
+        discountPercentage: Number(sampleCatalog.find((item) => item.title === title)!.discountPercentage),
+      }),
+    );
     await openHome();
 
     expect(slideTitles()).toEqual([
-      "Apple MacBook Air 13 M5",
-      "HP OmniBook X Flip 14",
-      "Asus ROG Strix G16 G614JV",
+      "Apple MacBook Air 13 M5 Midnight",
+      "Samsung Odyssey G7 28",
+      "Sony WH-1000XM6",
     ]);
     expect(slides().map((slide) => slide.querySelector("h2 + p")!.textContent)).toEqual([
       "M5 çipli, 1.23 kq çəkisi olan nazik noutbuk.",
-      "Sensor ekranı arxaya qatlanan və planşet kimi də işlənən 1.38 kq-lıq noutbuk.",
-      "RTX 4060 qrafikalı və 240 Hz ekranlı oyun noutbuku.",
+      "4K təsviri və 144 Hz tezliyi birləşdirən 28 düymlük oyun monitoru.",
+      "Ətraf səs-küyünü aktiv azaldan, qatlanan simsiz qulaqlıq.",
     ]);
+    expect(slides().every((slide) => slide.textContent!.includes("Endirim"))).toBe(true);
+  });
+
+  it("fills the slider with other offers when a category has none", async () => {
+    catalog = [
+      product("p1", { discountedPrice: 900, discountPercentage: 10 }),
+      product("p2", { discountedPrice: 900, discountPercentage: 10 }),
+      product("m1", { category: "Monitors" }),
+      product("h1", { category: "Headphones", discountedPrice: 900, discountPercentage: 10 }),
+    ];
+    await openHome();
+
+    expect(slideTitles()).toEqual(["Laptop p1", "Laptop h1", "Laptop p2"]);
   });
 
   it("shortens the titles and the screens of the cards", async () => {
     catalog = [
       sample("Apple MacBook Air 13 M5 Midnight"),
-      // The name in the database until it gets the new catalog.
-      sample("Apple MacBook Air 13 M5 Midnight", {
-        _id: "old",
-        title: "Apple MacBook Air 13 M5 16/512 Midnight",
-      }),
-      sample("HP OmniBook X Flip 14-fm0025ci"),
+      sample("HP OmniBook X Flip 14"),
       sample("Samsung Odyssey G7 28"),
     ];
     await openHome();
@@ -173,7 +182,6 @@ describe("the home page", () => {
       within(card).getByText("Ekran").nextElementSibling!.textContent,
     ]);
     expect(cards).toEqual([
-      ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
       ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
       ["HP OmniBook X Flip 14", "14 düym, 60 Hz"],
       ["Samsung Odyssey G7 28", "28 düym, 144 Hz"],

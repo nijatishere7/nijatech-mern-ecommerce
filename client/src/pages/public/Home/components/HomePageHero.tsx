@@ -8,7 +8,6 @@ import { Loading, ProductImage } from "@/components/shared";
 import {
   formatPrice,
   getShortDescription,
-  getShortTitle,
   hasBigDiscount,
   prefersReducedMotion,
 } from "@/utils";
@@ -32,6 +31,9 @@ import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 
+// One slide for each, so that the banner doesn't show only laptops.
+const CATEGORIES = ["Laptops", "Monitors", "Headphones"];
+
 export const HomePageHero = () => {
   const [swiperInstance, setSwiperInstance] = useState<SwiperClass | null>(
     null,
@@ -40,10 +42,16 @@ export const HomePageHero = () => {
 
   const { data: products = [], isLoading, error } = useGetProductsQuery();
 
-  // The larger discounts first, then other products if there are fewer than three.
+  // The first offer of each category, then other offers, then other products.
+  const offers = products.filter(hasBigDiscount);
   const heroProducts = [
-    ...products.filter(hasBigDiscount),
-    ...products.filter((product) => !hasBigDiscount(product)),
+    ...new Set([
+      ...CATEGORIES.flatMap(
+        (name) => offers.find(({ category }) => category === name) ?? [],
+      ),
+      ...offers,
+      ...products,
+    ]),
   ].slice(0, 3);
 
   if (isLoading)
@@ -88,9 +96,9 @@ export const HomePageHero = () => {
                     </p>
                   )}
                   <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 pb-1.5">
-                    {getShortTitle(product.title)}
+                    {product.title}
                   </h2>
-                  <p className="text-base sm:text-lg max-w-sm line-clamp-2">
+                  <p className="text-base sm:text-lg max-w-sm line-clamp-3">
                     {getShortDescription(product.description)}
                   </p>
 
