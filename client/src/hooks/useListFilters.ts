@@ -44,7 +44,8 @@ export const useListFilters = (initialSearch = "") => {
   const reset = () => {
     clearTimeout(typingTimer.current);
     setSearchText("");
-    setFilters({ page: 1 });
+    // The order hides no rows, so it stays.
+    setFilters(({ sort }) => ({ sort, page: 1 }));
   };
 
   return {

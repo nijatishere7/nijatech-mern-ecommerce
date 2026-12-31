@@ -87,6 +87,7 @@ export type Stats = {
   users: number;
   products: number;
   soldOut: number;
+  discounted: number;
   thisMonth: { revenue: number; orders: number; users: number };
   sales: { year: number; month: number; total: number; orders: number }[];
 };
@@ -100,6 +101,7 @@ export type ListFilters = {
   days?: string;
   category?: string;
   role?: string;
+  sort?: string;
 };
 
 export type CartItem = Pick<Product, "_id" | "title" | "price" | "category" | "brand"> & {
