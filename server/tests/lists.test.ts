@@ -116,6 +116,55 @@ describe("GET /api/products/search", () => {
     expect(found.sort()).toEqual(expected);
   });
 
+  it.each([
+    ["geforce", ["Legion", "Ventus"]],
+    ["GeForce RTX 5060 Ti", ["Ventus"]],
+    ["G506T-8V2CP", ["Ventus"]],
+    ["ryzen", ["Legion"]],
+    ["32 gb", ["Legion"]],
+    ["165 hz", ["Legion"]],
+    ["gddr7", ["Ventus"]],
+    ["1 tb", ["Legion", "NV3"]],
+    ["ssd", ["NV3"]], // the name of a category, though the laptop has one inside
+    ["qrafika", []], // the name of a spec says nothing
+    [".*", []],
+  ])("finds products by their specs: %s", async (text, expected) => {
+    await createProduct({
+      title: "Legion",
+      brand: "Lenovo",
+      processor: "AMD Ryzen 7 7445HS",
+      ram: "32 GB",
+      memory: "1 TB SSD",
+      screen: "15.3 düym, 1920×1200, 165 Hz",
+      specs: [{ label: "Qrafika", value: "NVIDIA GeForce RTX 5060, 8 GB" }],
+    });
+    await createProduct({
+      title: "Ventus",
+      brand: "MSI",
+      category: "Graphics Cards",
+      vram: "8 GB GDDR7",
+      specs: [
+        { label: "Qrafik prosessor", value: "NVIDIA GeForce RTX 5060 Ti" },
+        { label: "Model kodu", value: "G506T-8V2CP" },
+      ],
+    });
+    await createProduct({ title: "NV3", brand: "Kingston", category: "SSD", memory: "1 TB" });
+
+    const body = await search(`?search=${encodeURIComponent(text)}`);
+
+    expect(body.products.map((p: ProductDocument) => p.title).sort()).toEqual(expected);
+    expect(body.total).toBe(expected.length);
+  });
+
+  it("looks in the specs only among the chosen filters", async () => {
+    const specs = [{ label: "Qrafika", value: "NVIDIA GeForce RTX 5060" }];
+    await createProduct({ title: "Legion", brand: "Lenovo", specs });
+    await createProduct({ title: "Cyborg", brand: "MSI", specs });
+
+    expect(await titles("?search=geforce&brand=msi")).toEqual(["Cyborg"]);
+    expect(await titles("?search=geforce&category=Monitors")).toEqual([]);
+  });
+
   it("looks for an Azerbaijani name only among the chosen filters", async () => {
     await seed();
 
