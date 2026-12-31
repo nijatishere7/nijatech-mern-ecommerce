@@ -137,9 +137,59 @@ describe("admin filters", () => {
   it("users by role", async () => {
     await openPage("users");
 
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "admin" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Rol" }), { target: { value: "admin" } });
 
     await waitFor(() => expect(last("/users/search").get("role")).toBe("admin"));
+  });
+
+  describe("users in an order", () => {
+    const sort = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Sırala" });
+
+    it("offers four orders, the newest first by default", async () => {
+      await openPage("users");
+
+      expect([...sort().options].map((option) => option.text)).toEqual([
+        "Ən yeni",
+        "Ən köhnə",
+        "Ad (A-Z)",
+        "Ad (Z-A)",
+      ]);
+      expect(sort().selectedOptions[0].text).toBe("Ən yeni");
+      expect(last("/users/search").has("sort")).toBe(false);
+    });
+
+    it("keeps the search and the role, and starts from the first page", async () => {
+      await openPage("users");
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "ays" } });
+      await waitFor(() => expect(last("/users/search").get("search")).toBe("ays"));
+      fireEvent.change(screen.getByRole("combobox", { name: "Rol" }), { target: { value: "user" } });
+      fireEvent.click(screen.getByRole("button", { name: "Növbəti" }));
+      await waitFor(() => expect(last("/users/search").get("page")).toBe("2"));
+
+      fireEvent.change(sort(), { target: { value: "name-asc" } });
+
+      await waitFor(() => expect(last("/users/search").get("sort")).toBe("name-asc"));
+      expect(Object.fromEntries(last("/users/search"))).toEqual({
+        search: "ays",
+        role: "user",
+        sort: "name-asc",
+        page: "1",
+      });
+    });
+
+    it("stays when the filters are cleared", async () => {
+      await openPage("users");
+      fireEvent.change(sort(), { target: { value: "oldest" } });
+      await waitFor(() => expect(last("/users/search").get("sort")).toBe("oldest"));
+      answers["/users/search"] = { ...answers["/users/search"], users: [] };
+      fireEvent.change(screen.getByRole("combobox", { name: "Rol" }), { target: { value: "admin" } });
+      await screen.findByText("Heç bir istifadəçi tapılmadı.");
+
+      fireEvent.click(screen.getByRole("button", { name: "Filtrləri təmizlə" }));
+
+      await screen.findByText("Person u1");
+      expect(sort().value).toBe("oldest");
+    });
   });
 
   it("products by category", async () => {

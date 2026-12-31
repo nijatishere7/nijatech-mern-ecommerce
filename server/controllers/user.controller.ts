@@ -30,6 +30,17 @@ import type { updateRoleSchema } from "../schemas/user.schema.ts";
 
 const PAGE_SIZE = 20;
 
+// The _id settles ties, so nobody is repeated or missed between pages.
+const SORTS: Record<string, Record<string, 1 | -1>> = {
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  "name-asc": { name: 1, _id: -1 },
+  "name-desc": { name: -1, _id: -1 },
+};
+
+// Azerbaijani alphabet: "Ç" comes after "C" and "Ə" after "E", not after "Z".
+const NAME_COLLATION = { locale: "az" };
+
 const FINAL_STATUSES = ORDER_STATUSES.filter(
   (status) => ORDER_TRANSITIONS[status].length === 0,
 );
@@ -50,7 +61,7 @@ export const removeAccount = async (user: UserDocument) => {
 };
 
 export const searchUsers: RequestHandler = async (req, res) => {
-  const { page, search, role } = userListSchema.parse(req.query);
+  const { page, search, role, sort } = userListSchema.parse(req.query);
 
   const filter: QueryFilter<UserData> = {};
   if (role) filter.role = role;
@@ -66,7 +77,8 @@ export const searchUsers: RequestHandler = async (req, res) => {
   const { skip, ...paging } = getPaging(total, page, PAGE_SIZE);
 
   const users = await User.find(filter)
-    .sort({ createdAt: -1, _id: -1 })
+    .sort(SORTS[sort])
+    .collation(NAME_COLLATION)
     .skip(skip)
     .limit(PAGE_SIZE)
     .lean();

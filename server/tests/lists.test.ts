@@ -324,4 +324,59 @@ describe("GET /api/users/search", () => {
     expect(await names("?search=aysel%40")).toEqual(["Aysel"]);
     expect(await names("?role=admin&search=murad")).toEqual([]);
   });
+
+  describe("sorting", () => {
+    // The admin who asks is the only one without "shop" in the email.
+    const names = async (query: string) =>
+      (await search(await createAdmin(), `?search=shop&${query}`)).users.map(
+        (user: UserDocument) => user.name,
+      );
+    const seed = async () => {
+      const people = [
+        ["Zaur", 2],
+        ["Çinarə", 5],
+        ["aysel", 1],
+        ["Əli", 4],
+        ["Cavid", 6],
+        ["Elvin", 3],
+      ] as const;
+      for (const [i, [name, days]] of people.entries()) {
+        await createUser({ name, email: `shop${i}@example.com`, createdAt: daysAgo(days) });
+      }
+    };
+
+    const NEWEST = ["aysel", "Zaur", "Elvin", "Əli", "Çinarə", "Cavid"];
+    const BY_NAME = ["aysel", "Cavid", "Çinarə", "Elvin", "Əli", "Zaur"];
+
+    it.each([
+      ["", NEWEST],
+      ["sort=nope", NEWEST],
+      ["sort=oldest", [...NEWEST].reverse()],
+      ["sort=name-asc", BY_NAME],
+      ["sort=name-desc", [...BY_NAME].reverse()],
+    ])("orders the found users by %s", async (query, expected) => {
+      await seed();
+
+      expect(await names(query)).toEqual(expected);
+    });
+
+    it("works together with the role filter", async () => {
+      await seed();
+      await createUser({ name: "Aida", email: "shop9@example.com", role: "admin" });
+      await createUser({ name: "Banu", email: "shop10@example.com", role: "admin" });
+
+      expect(await names("role=admin&sort=name-asc")).toEqual(["Aida", "Banu"]);
+    });
+
+    it("repeats and misses nobody between pages when names are equal", async () => {
+      const admin = await createAdmin();
+      for (let i = 0; i < 24; i++) await createUser({ name: "Aysel" });
+
+      const first = await search(admin, "?sort=name-asc");
+      const second = await search(admin, "?sort=name-asc&page=2");
+
+      const ids = [...first.users, ...second.users].map((user) => user._id);
+      expect(new Set(ids).size).toBe(25);
+    });
+  });
 });

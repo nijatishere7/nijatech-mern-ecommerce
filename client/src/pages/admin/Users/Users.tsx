@@ -155,6 +155,17 @@ export const UsersPage = () => {
             <option value="admin">Adminlər</option>
             <option value="user">İstifadəçilər</option>
           </select>
+          <select
+            aria-label="Sırala"
+            className="flex-1 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            value={filters.sort ?? ""}
+            onChange={(e) => setFilter("sort", e.target.value)}
+          >
+            <option value="">Ən yeni</option>
+            <option value="oldest">Ən köhnə</option>
+            <option value="name-asc">Ad (A-Z)</option>
+            <option value="name-desc">Ad (Z-A)</option>
+          </select>
         </div>
       </div>
 
@@ -207,17 +218,12 @@ export const UsersPage = () => {
                   </td>
                   <td data-label="Rol" className="px-6 py-4 text-center">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide ${
+                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         user.role === "admin"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
-                          : "bg-tint text-primary border border-tint"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-tint/60 text-primary"
                       }`}
                     >
-                      {user.role === "admin" ? (
-                        <ShieldCheck size={12} />
-                      ) : (
-                        <UserIcon size={12} />
-                      )}
                       {ROLE_LABELS[user.role]}
                     </span>
                   </td>

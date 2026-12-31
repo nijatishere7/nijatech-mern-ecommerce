@@ -100,6 +100,7 @@ export type ListFilters = {
   days?: string;
   category?: string;
   role?: string;
+  sort?: string;
 };
 
 export type CartItem = Pick<Product, "_id" | "title" | "price" | "category" | "brand"> & {

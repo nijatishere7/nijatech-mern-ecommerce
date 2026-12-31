@@ -36,4 +36,5 @@ export const userListSchema = z.object({
   page,
   search,
   role: z.enum(["user", "admin"]).optional().catch(undefined),
+  sort: z.enum(["newest", "oldest", "name-asc", "name-desc"]).catch("newest"),
 });
