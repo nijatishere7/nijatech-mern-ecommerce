@@ -10,7 +10,7 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 import type { RootState } from "@/redux/store";
 
 // Icons
-import { Check, Heart, Plus } from "lucide-react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
 
 // Utils
 import {
@@ -31,14 +31,15 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   onAddToCart?: (product: Product) => boolean; // false when it wasn't added
-  isCompact?: boolean; // shorter texts, for the narrow cards of the home page
+  isCompact?: boolean; // shorter texts, for the narrow cards where four stand in a row
+  hasTextButton?: boolean; // "Səbətə at" instead of the icon, for three cards in a row
 };
 
 // How much of the room's width a photo and its shadow fill. The corners of a
 // wider photo would stick out of the arch. SSDs and keyboards are long and flat,
 // so they look larger than other products of the same width.
 const PHOTO_WIDTHS: Record<string, string> = {
-  SSD: "[--photo:66%]",
+  SSD: "[--photo:78%]",
   Keyboards: "[--photo:76%]",
 };
 const PHOTO_WIDTH = "[--photo:88%]";
@@ -47,6 +48,7 @@ export const ProductCard = ({
   product,
   onAddToCart,
   isCompact,
+  hasTextButton,
 }: ProductCardProps) => {
   const dispatch = useDispatch();
 
@@ -153,11 +155,24 @@ export const ProductCard = ({
                 onClick={handleAddToCart}
                 disabled={isAdded}
                 className={`btn-primary size-11 sm:size-12 p-0 rounded-full disabled:opacity-100 ${
-                  isAdded ? "bg-green-700" : ""
-                }`}
+                  hasTextButton ? "lg:w-auto lg:min-w-26 lg:px-4 lg:text-sm" : ""
+                } ${isAdded ? "bg-green-700" : ""}`}
               >
-                {isAdded ? <Check size={20} /> : <Plus size={20} />}
-                <span className="sr-only">
+                {isAdded ? (
+                  <Check size={20} />
+                ) : (
+                  <ShoppingCart
+                    size={20}
+                    className={hasTextButton ? "lg:hidden" : ""}
+                  />
+                )}
+                <span
+                  className={
+                    hasTextButton && !isAdded
+                      ? "max-lg:sr-only whitespace-nowrap"
+                      : "sr-only"
+                  }
+                >
                   {isAdded ? "Əlavə edildi" : "Səbətə at"}
                 </span>
               </button>

@@ -187,6 +187,18 @@ describe("the sample catalog", () => {
     expect(names.filter((name) => /\b(?=\S*\d)(?=\S*[a-z])\S{5,}/i.test(name))).toEqual([]);
   });
 
+  // The rest is in the specs. One line of a card holds about 30 letters.
+  it("has short names with the chip for graphics cards", () => {
+    const names = products.filter(({ category }) => category === "Graphics Cards").map(({ title }) => title);
+
+    expect(names).toHaveLength(3);
+    for (const name of names) {
+      expect(name).toMatch(/ (RTX|RX) \d{4}/);
+      expect(name).not.toMatch(/GeForce|Radeon|Plus|\d+ ?GB?\b/);
+      expect(name.length).toBeLessThanOrEqual(30);
+    }
+  });
+
   it("has a photo with a clear background for every product, and no other files", () => {
     const photos = products.flatMap(({ images }) => images);
 

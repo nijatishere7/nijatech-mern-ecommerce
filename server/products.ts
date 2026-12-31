@@ -205,7 +205,7 @@ export const products = [
 
   // GRAPHICS CARDS
   {
-    title: "Asus Prime GeForce RTX 5070 OC 12GB",
+    title: "Asus Prime RTX 5070 OC",
     price: 2275,
     discountedPrice: null,
     discountPercentage: null,
@@ -227,7 +227,7 @@ export const products = [
     ],
   },
   {
-    title: "MSI GeForce RTX 5060 Ti 8G Ventus 2X OC Plus",
+    title: "MSI RTX 5060 Ti Ventus 2X",
     price: 1199,
     discountedPrice: null,
     discountPercentage: null,
@@ -248,7 +248,7 @@ export const products = [
     ],
   },
   {
-    title: "Gigabyte Radeon RX 9070 XT Gaming OC 16G",
+    title: "Gigabyte RX 9070 XT Gaming OC",
     price: 2199,
     discountedPrice: null,
     discountPercentage: null,

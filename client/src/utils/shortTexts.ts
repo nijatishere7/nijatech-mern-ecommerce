@@ -1,4 +1,5 @@
-// The home page has less room for texts than the lists and the product page.
+// The home page, the wishlist and the cart page have less room for texts than the
+// lists and the product page.
 
 // Leaves out the colour of the MacBook.
 export const getShortTitle = (title: string) => title.replace(/ Midnight$/, "");

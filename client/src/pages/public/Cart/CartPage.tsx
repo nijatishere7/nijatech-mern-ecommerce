@@ -273,7 +273,7 @@ export const CartPage = () => {
           <div className="rooms grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-x-5 sm:gap-y-6">
             {isLoading && <ProductSkeletons count={4} />}
             {recommendations.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <ProductCard key={product._id} product={product} isCompact />
             ))}
           </div>
         </div>

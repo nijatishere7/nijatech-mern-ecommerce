@@ -202,7 +202,7 @@ describe("the one product card", () => {
   });
 
   it.each([
-    ["SSD", 66],
+    ["SSD", 78],
     ["Keyboards", 76],
     ["Laptops", 88],
   ])("shows a photo of %s at %s%% of the room", async (category, percent) => {
@@ -213,12 +213,49 @@ describe("the one product card", () => {
     expect(photo.closest(".room")!.classList).toContain(`[--photo:${percent}%]`);
   });
 
-  it("turns the plus into a tick after adding", async () => {
+  // Three cards stand in a row from "lg" on; narrower cards have no room for it.
+  it("names the cart button only where three cards stand in a row", async () => {
+    const { ProductsPageProducts } = await import(
+      "@/pages/public/Products/components/ProductsPageProducts"
+    );
+    const none = () => {};
+    await open(() => (
+      <ProductsPageProducts products={[laptop]} page={1} pages={1} isFetching={false} onPage={none} onClear={none} />
+    ));
+
+    const button = screen.getByRole("button", { name: "Səbətə at" });
+    expect(button.closest(".rooms")!.className).toContain("lg:grid-cols-3");
+    expect(button.className).toContain("lg:min-w-26");
+    expect(button.querySelector("svg")!.classList).toContain("lucide-shopping-cart");
+    expect(button.querySelector("svg")!.classList).toContain("lg:hidden");
+    expect(screen.getByText("Səbətə at").className).toBe("max-lg:sr-only whitespace-nowrap");
+
+    fireEvent.click(button);
+
+    expect(screen.getByRole("button", { name: "Əlavə edildi" }).className).toContain("lg:min-w-26");
+    expect(screen.getByText("Əlavə edildi").className).toBe("sr-only");
+  });
+
+  it.each([true, false])("has a round button with a cart elsewhere (home page: %s)", async (isCompact) => {
+    const { ProductCard } = await import("@/components/shared");
+    await open(() => <ProductCard product={laptop} isCompact={isCompact} />);
+
+    const button = screen.getByRole("button", { name: "Səbətə at" });
+    expect(button.className).toContain("sm:size-12");
+    expect(button.className).not.toContain("lg:");
+    expect(button.querySelector("svg")!.classList).toContain("lucide-shopping-cart");
+    expect(button.querySelector("svg")!.classList).not.toContain("lg:hidden");
+    expect(screen.getByText("Səbətə at").className).toBe("sr-only");
+  });
+
+  it("turns the cart into a tick after adding", async () => {
     await openCard({});
 
     fireEvent.click(screen.getByRole("button", { name: "Səbətə at" }));
 
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" }).disabled).toBe(true);
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Əlavə edildi" });
+    expect(button.disabled).toBe(true);
+    expect(button.querySelector("svg")!.classList).toContain("lucide-check");
   });
 
   it("keeps its room when the photo is missing", async () => {
@@ -237,6 +274,54 @@ describe("the one product card", () => {
     await openWishlist();
 
     showsEverything();
+  });
+
+  // Four cards stand in a row there, as on the home page.
+  const macbook = {
+    ...laptop,
+    _id: "m1",
+    title: "Apple MacBook Air 13 M5 Midnight",
+    screen: "13.6 düym, 2560×1664, 60 Hz",
+  };
+  const showsShortTexts = (card: HTMLElement) => {
+    expect(card.querySelector("h3")!.textContent).toBe("Apple MacBook Air 13 M5");
+    expect(within(card).getByText("Ekran").nextElementSibling!.textContent).toBe("13.6 düym, 60 Hz");
+  };
+
+  it.each([
+    ["Qrafik prosessor", "NVIDIA GeForce RTX 5060 Ti", "RTX 5060 Ti"],
+    ["Qrafik prosessor", "AMD Radeon RX 9070 XT", "RX 9070 XT"],
+    ["Qoşulma", "Simsiz (2.4 GHz, Bluetooth)", "2.4 GHz, Bluetooth"],
+    ["Qoşulma", "Simsiz (2.4 GHz)", "Simsiz (2.4 GHz)"],
+    ["Prosessor", "AMD Ryzen 7 7445HS", "AMD Ryzen 7 7445HS"],
+  ])("shortens %s %s to %s on narrow cards only", async (label, value, short) => {
+    const { getCardSpecs } = await import("@/utils");
+    const product = { specs: [{ label, value }] } as Product;
+
+    expect(getCardSpecs(product, true)).toEqual([{ label, value: short }]);
+    expect(getCardSpecs(product)).toEqual([{ label, value }]);
+  });
+
+  it("has the short texts of the home page in the wishlist", async () => {
+    localStorage.setItem("wishlist", JSON.stringify([macbook]));
+    const { WishlistPage } = await import("@/pages/public/Wishlist");
+    await open(WishlistPage);
+
+    showsShortTexts(screen.getByRole("article"));
+  });
+
+  it("has them below the cart too, but the cart row keeps the full title", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json([macbook, { ...macbook, _id: "m2" }])),
+    );
+    localStorage.setItem("cart_guest", JSON.stringify([{ ...macbook, quantity: 1 }]));
+    const { CartPage } = await import("@/pages/public/Cart");
+    await open(CartPage);
+
+    const heading = await screen.findByRole("heading", { name: "Apple MacBook Air 13 M5" });
+    showsShortTexts(heading.closest("article")!);
+    expect(screen.getAllByText("Apple MacBook Air 13 M5 Midnight")).toHaveLength(1);
   });
 
   it("leaves the wishlist with its heart", async () => {
