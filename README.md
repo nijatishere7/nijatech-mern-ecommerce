@@ -4,7 +4,7 @@ Full-stack MERN e-commerce store for laptops, monitors and PC accessories, with 
 
 ## Project Overview
 
-**Nijatech** is a technology store where shoppers browse a catalog of 27 products, filter by category and specs, and place orders after signing in. Admins manage the catalog, orders and users from a separate dashboard with sales charts.
+**Nijatech** is a technology store where shoppers browse a catalog of 30 products, filter by category and specs, and place orders after signing in. Admins manage the catalog, orders and users from a separate dashboard with sales charts.
 
 This project was designed and developed end-to-end, including the frontend architecture, the REST API, the database models, JWT authentication, the password-reset email flow and deployment.
 

@@ -4,7 +4,7 @@ import { Link } from "react-router";
 // Utils
 import { getBrandLogo, showsBrandName } from "@/utils";
 
-const BRANDS = ["Acer", "Asus", "HP", "MSI", "Lenovo", "Logitech"];
+const BRANDS = ["Asus", "Samsung", "MSI", "Logitech", "Razer", "AMD"];
 
 export const HomePageBrands = () => {
   return (
