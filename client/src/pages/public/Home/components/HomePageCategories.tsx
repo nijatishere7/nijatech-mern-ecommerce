@@ -60,7 +60,7 @@ export const HomePageCategories = () => {
                     src={getCategoryImage(name)}
                     alt=""
                     loading="lazy"
-                    className="relative z-10 w-full h-15.5 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
+                    className="relative z-10 mx-auto w-full max-w-40 h-15.5 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
                   />
                 )}
               </span>

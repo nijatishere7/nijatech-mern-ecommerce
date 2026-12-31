@@ -186,6 +186,26 @@ describe("the one product card", () => {
     expect(document.querySelector("dl")!.className).toContain("sm:min-h-32");
   });
 
+  it("shows the full title and screen outside the home page", async () => {
+    const title = "Apple MacBook Air 13 M5 Midnight";
+    await openCard({ title, screen: "13.6 düym, 2560×1664, 60 Hz" });
+
+    expect(screen.getByRole("heading", { name: title })).toBeTruthy();
+    expect(screen.getByText("13.6 düym, 2560×1664, 60 Hz")).toBeTruthy();
+  });
+
+  it.each([
+    ["SSD", 66],
+    ["Keyboards", 76],
+    ["Laptops", 88],
+  ])("shows a photo of %s at %s%% of the room", async (category, percent) => {
+    await openCard({ category });
+
+    const photo = screen.getByRole("img", { name: "Laptop" });
+    expect(photo.classList).toContain("w-(--photo)");
+    expect(photo.closest(".room")!.classList).toContain(`[--photo:${percent}%]`);
+  });
+
   it("turns the plus into a tick after adding", async () => {
     await openCard({});
 

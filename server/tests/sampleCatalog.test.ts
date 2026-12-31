@@ -160,6 +160,15 @@ describe("the sample catalog", () => {
     }
   });
 
+  it("has discounts from 5% to 20%", () => {
+    const discounts = products.flatMap(({ title, price, discountedPrice }) =>
+      discountedPrice === null ? [] : [{ title, percent: (1 - discountedPrice / price) * 100 }],
+    );
+
+    expect(discounts).toHaveLength(10);
+    expect(discounts.filter(({ percent }) => percent < 5 || percent > 20)).toEqual([]);
+  });
+
   it("repeats no title, model code or photo", () => {
     const codes = products.map(({ specs }) => specs.at(-1)!.value);
 

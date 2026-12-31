@@ -252,10 +252,7 @@ export const ProductDetails = () => {
 
           <div className="relative z-10 min-w-0 lg:flex-1 max-lg:mt-3 lg:-ml-18 p-5.5 lg:p-9.5 bg-white rounded-panel space-y-4 lg:space-y-5">
             <div>
-              <p lang="en" className="text-sm text-muted">
-                {product.brand}
-              </p>
-              <h1 className="mt-1 mb-2.5 text-4xl xl:text-5xl font-medium tracking-tighter leading-none text-ink text-balance wrap-break-word">
+              <h1 className="mb-2.5 text-4xl xl:text-5xl font-medium tracking-tighter leading-none text-ink text-balance wrap-break-word">
                 {product.title}
               </h1>
               <p className="text-muted leading-relaxed">
