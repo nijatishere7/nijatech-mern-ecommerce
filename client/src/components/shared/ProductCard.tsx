@@ -17,6 +17,7 @@ import {
   formatPrice,
   getCardSpecs,
   getMaxQuantity,
+  getShortTitle,
   hasBigDiscount,
 } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
@@ -30,9 +31,23 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   onAddToCart?: (product: Product) => boolean; // false when it wasn't added
+  isCompact?: boolean; // shorter texts, for the narrow cards of the home page
 };
 
-export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
+// How much of the room's width a photo and its shadow fill. The corners of a
+// wider photo would stick out of the arch. SSDs and keyboards are long and flat,
+// so they look larger than other products of the same width.
+const PHOTO_WIDTHS: Record<string, string> = {
+  SSD: "[--photo:66%]",
+  Keyboards: "[--photo:76%]",
+};
+const PHOTO_WIDTH = "[--photo:88%]";
+
+export const ProductCard = ({
+  product,
+  onAddToCart,
+  isCompact,
+}: ProductCardProps) => {
   const dispatch = useDispatch();
 
   const addToCart = useAddToCart();
@@ -56,7 +71,11 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
     // On phones a white card with the photo on the left. On wider screens the
     // photo stands on top, in an arch.
     <article className="group relative flex max-sm:gap-3 max-sm:p-2.5 max-sm:pr-3 max-sm:rounded-2xl max-sm:bg-white sm:flex-col">
-      <div className="room room-arch shrink-0 max-sm:w-26.5 max-sm:min-h-42 px-1.5 pb-6 sm:h-67 sm:px-3.5 sm:pb-8">
+      <div
+        className={`room room-arch shrink-0 max-sm:w-26.5 max-sm:min-h-42 px-1.5 pb-6 sm:h-67 sm:px-3.5 sm:pb-8 ${
+          PHOTO_WIDTHS[product.category] ?? PHOTO_WIDTH
+        }`}
+      >
         {hasBigDiscount(product) && (
           <div className="absolute top-4.5 left-1/2 -translate-x-1/2 z-20 bg-white text-ink text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg">
             -{Math.round(product.discountPercentage ?? 0)}%
@@ -67,7 +86,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
           alt={product?.title}
           iconSize={48}
           loading="lazy"
-          className="relative z-10 w-full h-20 sm:h-41 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
+          className="relative z-10 mx-auto w-(--photo) h-20 sm:h-37 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
         />
       </div>
 
@@ -79,12 +98,12 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
             to={`/product/${product._id}`}
             className="after:absolute after:inset-0 after:z-20"
           >
-            {product?.title}
+            {isCompact ? getShortTitle(product.title) : product.title}
           </Link>
         </h3>
 
         <dl className="mt-1.5 sm:min-h-32 text-xs sm:text-sm">
-          {getCardSpecs(product).map(({ label, value }) => (
+          {getCardSpecs(product, isCompact).map(({ label, value }) => (
             <div
               key={label}
               className="flex justify-between gap-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg odd:bg-row"

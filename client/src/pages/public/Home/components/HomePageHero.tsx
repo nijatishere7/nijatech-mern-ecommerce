@@ -5,7 +5,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Loading, ProductImage } from "@/components/shared";
 
 // Utils
-import { formatPrice, hasBigDiscount, prefersReducedMotion } from "@/utils";
+import {
+  formatPrice,
+  getShortDescription,
+  getShortTitle,
+  hasBigDiscount,
+  prefersReducedMotion,
+} from "@/utils";
 
 //React Router
 import { Link } from "react-router";
@@ -44,7 +50,7 @@ export const HomePageHero = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* As high as the slider, so the page below doesn't jump. */}
-        <div className="stage max-md:[--floor-at:80%] h-160 md:h-130 content-center rounded-panel">
+        <div className="stage max-md:[--floor-at:80%] h-140 md:h-116 content-center rounded-panel">
           <Loading />
         </div>
       </div>
@@ -71,21 +77,21 @@ export const HomePageHero = () => {
             <SwiperSlide key={product._id}>
               <div
                 inert={index !== activeIndex}
-                className="relative h-full min-h-160 md:min-h-130 flex flex-col md:flex-row"
+                className="relative h-full min-h-140 md:min-h-116 flex flex-col md:flex-row"
               >
                 {/* The button and price stand on the floor, in the same place on
                     every slide. A long title grows upwards. */}
-                <div className="relative z-10 min-w-0 md:w-3/7 px-5.5 pt-7 md:pt-10 md:pb-18 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
+                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-18 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
                       Endirim -{Math.round(product.discountPercentage ?? 0)}%
                     </p>
                   )}
-                  <h2 className="max-w-full text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-none wrap-break-word md:line-clamp-3 md:pb-1.5">
-                    {product.title}
+                  <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 pb-1.5">
+                    {getShortTitle(product.title)}
                   </h2>
                   <p className="text-base sm:text-lg max-w-sm line-clamp-2">
-                    {product.description}
+                    {getShortDescription(product.description)}
                   </p>
 
                   <div className="md:mt-5 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
@@ -117,15 +123,15 @@ export const HomePageHero = () => {
                   aria-hidden
                   className="flex-1 min-w-0 md:relative flex flex-col justify-end px-4 pb-14 md:px-7.5"
                 >
-                  <div className="stage-arch w-65 h-55 md:w-85 md:h-72 lg:w-100 lg:h-84" />
-                  <div className="stand">
+                  <div className="stage-arch w-60 h-50 md:w-75 md:h-64 lg:w-88 lg:h-74" />
+                  <div className="stand [--photo:80%]">
                     <ProductImage
                       src={product.images[0]}
                       alt={product.title}
                       iconSize={96}
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "auto"}
-                      className="relative z-10 w-full h-59 md:h-80 lg:h-96 object-contain object-bottom"
+                      className="relative z-10 mx-auto w-(--photo) h-46 md:h-60 lg:h-72 object-contain object-bottom"
                     />
                   </div>
                 </Link>

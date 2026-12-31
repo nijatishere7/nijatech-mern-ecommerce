@@ -1,10 +1,10 @@
 export const products = [
   // LAPTOPS
   {
-    title: "Apple MacBook Air 13 M5 16/512 Midnight",
-    price: 3899,
+    title: "Apple MacBook Air 13 M5 Midnight",
+    price: 3599,
     discountedPrice: 2999,
-    discountPercentage: (((3899 - 2999) / 3899) * 100).toFixed(1),
+    discountPercentage: (((3599 - 2999) / 3599) * 100).toFixed(1),
     stock: 6,
     description:
       "M5 çipli, 1.23 kq çəkisi olan nazik noutbuk. Dərs, iş və səyahət üçün rahatdır.",
@@ -48,9 +48,9 @@ export const products = [
   },
   {
     title: "Lenovo Legion 5 15IRX10",
-    price: 5899,
+    price: 4799,
     discountedPrice: 3899,
-    discountPercentage: (((5899 - 3899) / 5899) * 100).toFixed(1),
+    discountPercentage: (((4799 - 3899) / 4799) * 100).toFixed(1),
     stock: 5,
     description:
       "RTX 5060 qrafikalı və 165 Hz ekranlı oyun noutbuku. Əməliyyat sistemi ayrıca quraşdırılır.",
@@ -71,9 +71,9 @@ export const products = [
   },
   {
     title: "HP OmniBook X Flip 14-fm0025ci",
-    price: 4199,
+    price: 3649,
     discountedPrice: 2999,
-    discountPercentage: (((4199 - 2999) / 4199) * 100).toFixed(1),
+    discountPercentage: (((3649 - 2999) / 3649) * 100).toFixed(1),
     stock: 5,
     description:
       "Sensor ekranı arxaya qatlanan və planşet kimi də işlənən 1.38 kq-lıq noutbuk.",
@@ -94,9 +94,9 @@ export const products = [
   },
   {
     title: "Acer Nitro V 15 ANV15-42",
-    price: 2999,
+    price: 2949,
     discountedPrice: 2399,
-    discountPercentage: (((2999 - 2399) / 2999) * 100).toFixed(1),
+    discountPercentage: (((2949 - 2399) / 2949) * 100).toFixed(1),
     stock: 8,
     description:
       "RTX 4050 qrafikalı, 1 TB yaddaşlı oyun noutbuku. Əməliyyat sistemi ayrıca quraşdırılır.",
@@ -142,9 +142,9 @@ export const products = [
   // MONITORS
   {
     title: "Samsung Odyssey G7 28",
-    price: 1199,
+    price: 979,
     discountedPrice: 799,
-    discountPercentage: (((1199 - 799) / 1199) * 100).toFixed(1),
+    discountPercentage: (((979 - 799) / 979) * 100).toFixed(1),
     stock: 7,
     description:
       "4K təsviri və 144 Hz tezliyi birləşdirən 28 düymlük oyun monitoru.",
@@ -604,9 +604,9 @@ export const products = [
   // HEADPHONES
   {
     title: "Sony WH-1000XM6",
-    price: 999,
+    price: 849,
     discountedPrice: 699,
-    discountPercentage: (((999 - 699) / 999) * 100).toFixed(1),
+    discountPercentage: (((849 - 699) / 849) * 100).toFixed(1),
     stock: 8,
     description: "Ətraf səs-küyünü aktiv azaldan, qatlanan simsiz qulaqlıq.",
     rating: 0,

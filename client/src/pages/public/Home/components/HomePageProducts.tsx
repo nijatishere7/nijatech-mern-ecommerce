@@ -71,7 +71,7 @@ export const HomePageProducts = () => {
             <ProductSkeletons count={8} />
           ) : filteredProducts.length > 0 ? (
             filteredProducts.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <ProductCard key={product._id} product={product} isCompact />
             ))
           ) : (
             <div className="col-span-full py-20 text-center text-muted">

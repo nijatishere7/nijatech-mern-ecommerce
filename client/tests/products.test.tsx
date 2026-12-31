@@ -154,6 +154,13 @@ describe("the product page", () => {
     ]);
   });
 
+  it("names the brand only in the table", async () => {
+    await openWith({});
+
+    expect(screen.getAllByText("Acer")).toHaveLength(1);
+    expect(screen.getByText("Acer").closest("table")).toBeTruthy();
+  });
+
   it("adds the product's own list of specs to the table", async () => {
     await openWith({ specs: [{ label: "Sensor", value: "HERO 25K" }] });
 

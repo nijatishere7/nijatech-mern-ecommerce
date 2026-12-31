@@ -123,11 +123,61 @@ describe("the home page", () => {
     slides().forEach((slide) => {
       const title = slide.querySelector("h2")!;
       const offer = slide.querySelector(".btn-primary")!.parentElement!;
-      expect(title.className).toContain("md:line-clamp-3");
+      expect(title.className).toContain("line-clamp-3");
       expect(offer.parentElement!.className).toContain("md:justify-end");
       expect(offer.nextElementSibling).toBeNull();
       expect(offer.textContent).toContain("AZN");
     });
+  });
+
+  const sample = (title: string, extra: object = {}) => {
+    const found = sampleCatalog.find((item) => item.title === title)!;
+    return product(title, { ...found, ...extra });
+  };
+
+  it("shortens the texts of the slider", async () => {
+    catalog = [
+      sample("Apple MacBook Air 13 M5 Midnight"),
+      sample("HP OmniBook X Flip 14-fm0025ci"),
+      sample("Asus ROG Strix G16 G614JV"),
+    ];
+    await openHome();
+
+    expect(slideTitles()).toEqual([
+      "Apple MacBook Air 13 M5",
+      "HP OmniBook X Flip 14",
+      "Asus ROG Strix G16 G614JV",
+    ]);
+    expect(slides().map((slide) => slide.querySelector("h2 + p")!.textContent)).toEqual([
+      "M5 çipli, 1.23 kq çəkisi olan nazik noutbuk.",
+      "Sensor ekranı arxaya qatlanan və planşet kimi də işlənən 1.38 kq-lıq noutbuk.",
+      "RTX 4060 qrafikalı və 240 Hz ekranlı oyun noutbuku.",
+    ]);
+  });
+
+  it("shortens the titles and the laptop screens of the cards", async () => {
+    catalog = [
+      sample("Apple MacBook Air 13 M5 Midnight"),
+      // The name in the database until it gets the new catalog.
+      sample("Apple MacBook Air 13 M5 Midnight", {
+        _id: "old",
+        title: "Apple MacBook Air 13 M5 16/512 Midnight",
+      }),
+      sample("HP OmniBook X Flip 14-fm0025ci"),
+      sample("Samsung Odyssey G7 28"),
+    ];
+    await openHome();
+
+    const cards = screen.getAllByRole("article").map((card) => [
+      card.querySelector("h3")!.textContent,
+      within(card).getByText("Ekran").nextElementSibling!.textContent,
+    ]);
+    expect(cards).toEqual([
+      ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
+      ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
+      ["HP OmniBook X Flip 14", "14 düym, 60 Hz"],
+      ["Samsung Odyssey G7 28", "28 düym, 3840×2160, 144 Hz"],
+    ]);
   });
 
   it("keeps the hidden slides out of the tab order", async () => {
