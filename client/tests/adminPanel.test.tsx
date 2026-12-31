@@ -417,6 +417,14 @@ describe("products page", () => {
 
     expect(name()).toBe("");
   });
+
+  it("starts a new product without a rating", async () => {
+    await openProducts();
+
+    fireEvent.click(screen.getByRole("button", { name: "Yeni Məhsul" }));
+
+    expect(screen.getByLabelText<HTMLInputElement>("Reytinq (0-5)").value).toBe("0");
+  });
 });
 
 it("the settings show the saved name and picture", async () => {
