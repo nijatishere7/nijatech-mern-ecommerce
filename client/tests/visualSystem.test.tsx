@@ -202,7 +202,7 @@ describe("the one product card", () => {
   });
 
   it.each([
-    ["SSD", 66],
+    ["SSD", 78],
     ["Keyboards", 76],
     ["Laptops", 88],
   ])("shows a photo of %s at %s%% of the room", async (category, percent) => {
@@ -211,6 +211,37 @@ describe("the one product card", () => {
     const photo = screen.getByRole("img", { name: "Laptop" });
     expect(photo.classList).toContain("w-(--photo)");
     expect(photo.closest(".room")!.classList).toContain(`[--photo:${percent}%]`);
+  });
+
+  // Three cards stand in a row from "lg" on; narrower cards have no room for it.
+  it("names the cart button only where three cards stand in a row", async () => {
+    const { ProductsPageProducts } = await import(
+      "@/pages/public/Products/components/ProductsPageProducts"
+    );
+    const none = () => {};
+    await open(() => (
+      <ProductsPageProducts products={[laptop]} page={1} pages={1} isFetching={false} onPage={none} onClear={none} />
+    ));
+
+    const button = screen.getByRole("button", { name: "Səbətə at" });
+    expect(button.closest(".rooms")!.className).toContain("lg:grid-cols-3");
+    expect(button.className).toContain("lg:min-w-26");
+    expect(button.querySelector("svg")!.classList).toContain("lg:hidden");
+    expect(screen.getByText("Səbətə at").className).toBe("max-lg:sr-only whitespace-nowrap");
+
+    fireEvent.click(button);
+
+    expect(screen.getByRole("button", { name: "Əlavə edildi" }).className).toContain("lg:min-w-26");
+    expect(screen.getByText("Əlavə edildi").className).toBe("sr-only");
+  });
+
+  it("has a round cart button with a plus everywhere else", async () => {
+    await openCard({});
+
+    const button = screen.getByRole("button", { name: "Səbətə at" });
+    expect(button.className).not.toContain("lg:");
+    expect(button.querySelector("svg")!.classList).not.toContain("lg:hidden");
+    expect(screen.getByText("Səbətə at").className).toBe("sr-only");
   });
 
   it("turns the plus into a tick after adding", async () => {

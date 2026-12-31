@@ -52,7 +52,7 @@ export const ProductsPageProducts = ({
         >
           {products ? (
             products.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <ProductCard key={product._id} product={product} hasTextButton />
             ))
           ) : (
             <ProductSkeletons count={6} />
