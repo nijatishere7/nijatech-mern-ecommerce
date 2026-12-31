@@ -126,6 +126,8 @@ describe("the home page", () => {
       expect(title.className).toContain("line-clamp-3");
       expect(title.nextElementSibling!.className).toContain("line-clamp-3");
       expect(offer.parentElement!.className).toContain("md:justify-end");
+      // Low enough to stand on the floor, high enough to clear the dots.
+      expect(offer.parentElement!.className).toContain("md:pb-14");
       expect(offer.nextElementSibling).toBeNull();
       expect(offer.textContent).toContain("AZN");
     });

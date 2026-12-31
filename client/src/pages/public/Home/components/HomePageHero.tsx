@@ -89,7 +89,7 @@ export const HomePageHero = () => {
               >
                 {/* The button and price stand on the floor, in the same place on
                     every slide. A long title grows upwards. */}
-                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-18 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
+                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
                       Endirim -{Math.round(product.discountPercentage ?? 0)}%
@@ -102,7 +102,7 @@ export const HomePageHero = () => {
                     {getShortDescription(product.description)}
                   </p>
 
-                  <div className="md:mt-5 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
+                  <div className="md:mt-9 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
                     <Link
                       to={`/product/${product._id}`}
                       className="btn-primary"
