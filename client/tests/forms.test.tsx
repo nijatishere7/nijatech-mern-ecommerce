@@ -351,3 +351,29 @@ it("at most two messages show at a time", async () => {
   expect(screen.getByText("two")).toBeTruthy();
   expect(screen.getByText("three")).toBeTruthy();
 });
+
+describe("the profile picture", () => {
+  it("is changed from the camera button, one upload at a time", async () => {
+    localStorage.setItem("userInfo", JSON.stringify(user));
+    let finish = () => {};
+    const { default: API } = await import("@/api/axios");
+    API.defaults.adapter = async (config) => {
+      const isUpload = config.url === "/auth/profile/avatar";
+      if (isUpload) await new Promise<void>((resolve) => (finish = resolve));
+      const data = isUpload ? { ...user, avatar: "/new.png" } : [];
+      return { data, status: 200, statusText: "OK", headers: {}, config };
+    };
+    const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
+    await open(ProfilePage, "/profile");
+
+    const input = screen.getByLabelText<HTMLInputElement>("Profil şəklini dəyiş");
+    expect(input.labels![0].querySelector(".lucide-camera")).toBeTruthy();
+
+    fireEvent.change(input, { target: { files: [new File(["x"], "a.png")] } });
+    await waitFor(() => expect(input.disabled).toBe(true));
+    await act(async () => finish());
+
+    expect((await screen.findByAltText("Profil şəkli")).getAttribute("src")).toBe("/new.png");
+    expect(input.disabled).toBe(false);
+  });
+});
