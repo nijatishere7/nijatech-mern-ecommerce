@@ -30,6 +30,7 @@ const order = {
 const user = { _id: "u1", name: "Aysel", email: "aysel@example.com", role: "user", createdAt: order.createdAt };
 
 let answers: Record<string, Record<string, unknown>>; // by path
+let failing: string[]; // paths that answer with an error
 let requests: {
   path: string;
   method: string;
@@ -40,6 +41,7 @@ let requests: {
 beforeEach(() => {
   localStorage.setItem("userInfo", JSON.stringify(admin));
   requests = [];
+  failing = [];
   answers = {
     "/admin/stats": {
       revenue: 1500.5,
@@ -90,6 +92,7 @@ beforeEach(() => {
         body: isJson ? await request.json() : undefined,
       });
       return new Response(JSON.stringify(answers[path] ?? {}), {
+        status: failing.includes(path) ? 500 : 200,
         headers: { "Content-Type": "application/json" },
       });
     }),
@@ -430,6 +433,93 @@ describe("settings", () => {
     await waitFor(() => expect(saves()).toBe(2));
     expect(fields()).toEqual(["name", "phone"]);
     append.mockRestore();
+  });
+
+  describe("removing the picture", () => {
+    const PATH = "/auth/profile/avatar";
+    const removeButton = () => screen.queryByRole("button", { name: "Şəkli sil" });
+    const picture = () => screen.queryByAltText("Profil şəkli");
+    const savedUser = () => JSON.parse(localStorage.getItem("userInfo")!);
+
+    // The settings below the panel's header, which shows the picture too.
+    const openSettings = async (avatar: string) => {
+      const { store } = await import("@/redux/store");
+      const { setCredentials } = await import("@/redux/slices/authSlice");
+      store.dispatch(setCredentials({ user: { ...admin, role: "admin", avatar } }));
+      answers[PATH] = { _id: admin._id, avatar: "" };
+      const { Header } = await import("@/components/layouts/AdminLayout/Header/Header");
+      const { SettingsPage } = await import("@/pages/admin/Settings/Settings");
+      await open(async () => ({ Page: () => <><Header /><SettingsPage /></> }), "Page");
+    };
+    const removals = () =>
+      requests.filter(({ path }) => path === PATH).map(({ method }) => method);
+    const headerPicture = () => screen.getByRole("button", { name: "Ayarlar" });
+
+    it("is offered only when there is one, else the first letter shows", async () => {
+      await openSettings("");
+
+      expect(removeButton()).toBeNull();
+      expect(picture()).toBeNull();
+      const input = screen.getByLabelText("Profil şəklini dəyiş");
+      expect(input.closest(".group")!.textContent).toMatch(/^A/);
+    });
+
+    it("brings back the first letter here and in the header, and keeps other edits", async () => {
+      await openSettings("/old.png");
+      expect(headerPicture().textContent).toBe("");
+      change(screen.getByLabelText("Telefon"), "+994501112233");
+
+      fireEvent.click(removeButton()!);
+      expect(await screen.findByText("Profil şəkli silinsin?")).toBeTruthy();
+      fireEvent.click(screen.getByText("Bəli, sil"));
+
+      await waitFor(() => expect(picture()).toBeNull());
+      expect(removals()).toEqual(["DELETE"]);
+      expect(paths()).not.toContain("/auth/profile"); // the form was not saved
+      expect(removeButton()).toBeNull();
+      expect(headerPicture().textContent).toBe("A");
+      expect(savedUser().avatar).toBe("");
+      expect(screen.getByDisplayValue("+994501112233")).toBeTruthy();
+    });
+
+    it("also drops a chosen picture that is not saved yet", async () => {
+      URL.createObjectURL = () => "blob:me";
+      await openSettings("/old.png");
+      fireEvent.change(screen.getByLabelText("Profil şəklini dəyiş"), {
+        target: { files: [new File(["x"], "me.png", { type: "image/png" })] },
+      });
+      expect(picture()!.getAttribute("src")).toBe("blob:me");
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Bəli, sil"));
+
+      await waitFor(() => expect(picture()).toBeNull());
+    });
+
+    it("does nothing when the question is refused", async () => {
+      await openSettings("/old.png");
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Xeyr"));
+
+      await waitFor(() => expect(document.querySelector(".swal2-container")).toBeNull());
+      expect(removals()).toEqual([]);
+      expect(picture()!.getAttribute("src")).toBe("/old.png");
+    });
+
+    it("keeps the picture and says why when it fails", async () => {
+      await openSettings("/old.png");
+      answers[PATH] = { message: "Server xətası" };
+      failing = [PATH];
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Bəli, sil"));
+
+      expect(await screen.findByText("Server xətası")).toBeTruthy();
+      expect(picture()!.getAttribute("src")).toBe("/old.png");
+      expect(savedUser().avatar).toBe("/old.png");
+      expect(removeButton()).toHaveProperty("disabled", false);
+    });
   });
 });
 

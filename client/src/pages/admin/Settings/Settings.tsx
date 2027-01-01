@@ -1,5 +1,6 @@
 // Hooks
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useRemoveAvatar } from "@/hooks/useRemoveAvatar";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 
 // Redux
@@ -23,6 +24,7 @@ import {
   Phone,
   Briefcase,
   Loader2,
+  Trash2,
 } from "lucide-react";
 
 export const SettingsPage = () => {
@@ -33,6 +35,8 @@ export const SettingsPage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+  const { removeAvatar, isRemoving } = useRemoveAvatar();
+  const isBusy = isLoading || isRemoving;
 
   const [formData, setFormData] = useState({
     name: user?.name || "",
@@ -54,11 +58,17 @@ export const SettingsPage = () => {
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      e.target.value = ""; // or choosing the same file again does nothing
       if (file.size > 2 * 1024 * 1024) {
         return toast.error("Şəkil ölçüsü 2MB-dan çox olmamalıdır!");
       }
       setNewAvatar({ file, url: URL.createObjectURL(file) });
     }
+  };
+
+  // Happens at once, unlike the other changes, so a chosen picture goes too.
+  const handleRemove = async () => {
+    if (await removeAvatar()) setNewAvatar(null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -105,8 +115,8 @@ export const SettingsPage = () => {
 
         <div className="p-6 space-y-8">
           <div className="flex items-center gap-6">
-            <div className="relative group">
-              <div className="size-24 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden">
+            <div className="relative group shrink-0">
+              <div className="portrait size-24 rounded-full flex items-center justify-center overflow-hidden">
                 {preview ? (
                   <img
                     src={preview}
@@ -114,15 +124,18 @@ export const SettingsPage = () => {
                     alt="Profil şəkli"
                   />
                 ) : (
-                  <User size={36} className="text-slate-500" />
+                  <span className="text-4xl font-medium text-ink">
+                    {user?.name?.charAt(0).toUpperCase()}
+                  </span>
                 )}
               </div>
-              <label className="absolute -bottom-2 -right-2 p-2.5 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
+              <label className="absolute -bottom-1 -right-1 p-2.5 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
                 <Camera size={16} />
                 <span className="sr-only">Profil şəklini dəyiş</span>
                 <input
                   type="file"
                   className="sr-only"
+                  disabled={isBusy}
                   onChange={handleImageChange}
                   accept="image/*"
                 />
@@ -133,6 +146,21 @@ export const SettingsPage = () => {
               <p className="text-xs text-slate-500 font-medium mt-1">
                 PNG, JPG və ya WebP, max 2MB.
               </p>
+              {user?.avatar && (
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  disabled={isBusy}
+                  className="-ml-3 mt-1 min-h-11 px-3 inline-flex items-center gap-2 rounded-xl text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                >
+                  {isRemoving ? (
+                    <Loader2 className="animate-spin" size={16} />
+                  ) : (
+                    <Trash2 size={16} />
+                  )}
+                  Şəkli sil
+                </button>
+              )}
             </div>
           </div>
 
@@ -231,7 +259,7 @@ export const SettingsPage = () => {
       <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isBusy}
           className="btn-primary text-sm"
         >
           {isLoading ? (
