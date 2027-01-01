@@ -109,6 +109,9 @@ const answer = async (choice: "confirm" | "cancel") => {
   await waitFor(() => expect(swal()).toBeNull());
 };
 
+const figure = (title: string) =>
+  within(screen.getByText(title, { selector: "p, p *" }).closest("div")!).getByRole("heading").textContent;
+
 describe("when the server fails", () => {
   it.each([
     ["users", "/users/search", "aysel@example.com", "Toplam İstifadəçi"],
@@ -121,8 +124,7 @@ describe("when the server fails", () => {
     await screen.findByRole("alert");
     expect(document.querySelector("table")).toBeNull();
     expect(screen.queryByText(/tapılmadı/)).toBeNull();
-    if (card)
-      expect(screen.getByText(card, { selector: "p" }).parentElement!.textContent).toBe(`${card}—`);
+    if (card) expect(figure(card)).toBe("—");
 
     failing = [];
     retry();
@@ -137,7 +139,7 @@ describe("when the server fails", () => {
     await screen.findByText("Laptop");
 
     for (const title of ["Toplam Məhsul", "Kateqoriyalar", "Brendlər"])
-      expect(screen.getByText(title).parentElement!.textContent).toBe(`${title}—`);
+      expect(figure(title)).toBe("—");
   });
 
   it("a search typed before the answer stays in its field", async () => {

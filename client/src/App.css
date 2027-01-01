@@ -169,12 +169,35 @@
   --swal2-cancel-button-border-radius: var(--radius-xl);
 }
 
+/* Smaller on phones, where its own sizes look larger than our headings. */
+@media (width < 48rem) {
+  .swal2-popup .swal2-icon {
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+  }
+
+  .swal2-popup .swal2-title {
+    font-size: 1.25rem;
+  }
+
+  .swal2-popup .swal2-html-container {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .swal2-popup .swal2-cancel {
+    border: 1px solid var(--color-line);
+    background-color: white;
+    color: var(--color-ink);
+  }
+}
+
 /* On phones each row of an admin table is a card, and each cell shows the name
-   of its column. Outside of the layers, so it wins over the classes of cells. */
+   of its column above its value. cell-end is for the last cell of a line.
+   Outside of the layers, so it wins over the classes of cells. */
 @media (width < 48rem) {
   .card-table,
-  .card-table tbody,
-  .card-table tr {
+  .card-table tbody {
     display: block;
   }
 
@@ -183,26 +206,36 @@
   }
 
   .card-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(
+        calc(var(--card-columns, 2) - 1),
+        auto
+      );
+    gap: 0.5rem 0.75rem;
     padding: 0.75rem 1rem;
   }
 
   .card-table td {
     display: flex;
-    justify-content: end;
-    align-items: center;
-    padding: 0.375rem 0;
+    flex-direction: column;
+    align-items: start;
+    padding: 0;
+    text-align: start;
+  }
+
+  .card-table .cell-end {
+    align-items: end;
     text-align: end;
   }
 
-  .card-table td:first-child {
-    justify-content: start;
-    text-align: start;
+  .card-table td:last-child {
+    flex-direction: row;
+    justify-content: end;
+    align-items: center;
   }
 
   .card-table td[data-label]::before {
     content: attr(data-label);
-    margin-inline-end: auto;
-    padding-inline-end: 1rem;
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--color-slate-500);

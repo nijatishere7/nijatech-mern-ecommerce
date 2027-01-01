@@ -15,12 +15,12 @@ export const describeNotification = ({
   ...(type === "order"
     ? {
         title: "Yeni sifariş",
-        desc: `${name ?? "Silinmiş hesab"} tərəfindən ${formatOrderCode(_id)} nömrəli sifariş`,
+        desc: `${name ?? "Silinmiş hesab"}, ${formatOrderCode(_id)}`,
         link: "/admin/orders",
       }
     : {
         title: "Yeni istifadəçi",
-        desc: `${name} (${email}) sistemə qoşuldu`,
+        desc: `${name} (${email})`,
         link: "/admin/users",
       }),
 });

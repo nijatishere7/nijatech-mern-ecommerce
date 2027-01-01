@@ -15,7 +15,7 @@ export const Dashboard = () => {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <h1 className="sr-only">İdarə paneli</h1>
+        <h1 className="text-xl font-bold tracking-wide md:sr-only">İdarə paneli</h1>
         <QuickStats />
         <div className="grid lg:grid-cols-12 gap-4 empty:hidden">
           <SalesPerformance />

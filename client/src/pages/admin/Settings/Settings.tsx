@@ -95,7 +95,7 @@ export const SettingsPage = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-10">
+    <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6 md:pb-10">
       <div className="flex flex-col gap-1">
         <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-wide">
           Hesab Ayarları
@@ -106,15 +106,15 @@ export const SettingsPage = () => {
       </div>
 
       <section className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
-        <div className="p-5 border-b border-slate-50 flex items-center gap-2 text-primary">
+        <div className="px-4 py-3 md:p-5 border-b border-slate-50 flex items-center gap-2 text-primary">
           <User size={18} />
-          <h2 className="text-sm font-bold text-slate-800 uppercase tracking-widest">
+          <h2 className="text-sm font-bold text-slate-800">
             Profil Məlumatları
           </h2>
         </div>
 
-        <div className="p-6 space-y-8">
-          <div className="flex items-center gap-6">
+        <div className="p-4 md:p-6 space-y-5 md:space-y-8">
+          <div className="flex items-center gap-4 md:gap-6">
             <div className="relative group shrink-0">
               <div className="portrait size-24 rounded-full flex items-center justify-center overflow-hidden">
                 {preview ? (
@@ -164,11 +164,11 @@ export const SettingsPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-name"
-                className="text-xs font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 ml-1"
               >
                 Tam Adınız
               </label>
@@ -190,7 +190,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-email"
-                className="text-xs font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 ml-1"
               >
                 E-poçt
               </label>
@@ -212,7 +212,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-phone"
-                className="text-xs font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 ml-1"
               >
                 Telefon
               </label>
@@ -234,7 +234,7 @@ export const SettingsPage = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="settings-role"
-                className="text-xs font-bold text-slate-500 uppercase ml-1"
+                className="text-xs font-bold text-slate-500 ml-1"
               >
                 Vəzifə
               </label>
@@ -256,11 +256,11 @@ export const SettingsPage = () => {
         </div>
       </section>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+      <div className="flex items-center justify-end gap-3 md:pt-4 md:border-t border-slate-100">
         <button
           type="submit"
           disabled={isBusy}
-          className="btn-primary text-sm"
+          className="btn-primary max-md:w-full text-sm"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={18} />

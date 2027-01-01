@@ -116,14 +116,18 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             value={searchText}
             onChange={(e) => handleSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40"
-            placeholder="Məhsul, istifadəçi və ya sifariş..."
+            placeholder={
+              window.innerWidth < 640
+                ? "Axtar..."
+                : "Məhsul, istifadəçi və ya sifariş..."
+            }
           />
 
           {isDropdownOpen && (hasResults || isSearched || hasFailed) && (
             <div className="fixed top-16 inset-x-4 sm:absolute sm:top-full sm:inset-x-auto sm:left-0 mt-2 sm:w-full bg-white border border-gray-100 rounded-xl shadow-2xl max-h-110 overflow-y-auto z-50 py-2">
               {products.length > 0 && (
                 <div className="mb-2">
-                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500">
                     Məhsullar
                   </div>
                   {products.slice(0, 5).map((p) => (
@@ -154,7 +158,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {users.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500">
                     İstifadəçilər
                   </div>
                   {users.slice(0, 5).map((u) => (
@@ -191,7 +195,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
 
               {orders.length > 0 && (
                 <div className="mb-2 border-t border-slate-50 pt-2">
-                  <div className="px-4 py-1 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="px-4 py-1 text-xs font-bold text-slate-500">
                     Sifarişlər
                   </div>
                   {orders.slice(0, 5).map((o) => (
@@ -207,7 +211,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                         <span className="text-sm font-medium text-slate-700">
                           Sifariş {formatOrderCode(o._id)}
                         </span>
-                        <span className="text-xs text-slate-500 font-bold uppercase">
+                        <span className="text-xs text-slate-500 font-bold">
                           {o.user?.name || "Silinmiş hesab"}
                         </span>
                       </div>
