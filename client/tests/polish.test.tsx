@@ -256,32 +256,44 @@ describe("the home page", () => {
     ]);
   });
 
-  const headphones = (id: string, extra: object = {}) =>
-    product(id, { category: "Headphones", discountedPrice: 900, discountPercentage: 10, ...extra });
-
-  it("offers two available headphones with a discount", async () => {
-    catalog = [
-      ...products,
-      headphones("h1", { stock: 0 }),
-      headphones("h2"),
-      headphones("h3", { discountedPrice: null, discountPercentage: null }),
-      headphones("h4"),
-      headphones("h5"),
-    ];
+  it("keeps the last of the eight discounts for headphones", async () => {
+    catalog = sampleCatalog.map(({ title }) => sample(title));
     await openHome();
 
-    const offer = within(screen.getByRole("region", { name: "Endirimli qulaqlıqlar" }));
-    const links = offer.getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/product/h2", "/product/h4"]);
-    expect(links[0].textContent).toContain("900 AZN");
-    expect(screen.queryByText("Masa üçün")).toBeNull();
+    const titles = screen.getAllByRole("article").map((card) => card.querySelector("h3")!.textContent);
+    expect(titles).toHaveLength(8);
+    expect(titles.slice(4)).toEqual([
+      "Acer Nitro V 15",
+      "Samsung Odyssey G7 28",
+      "LG UltraGear 27GR75Q-B",
+      "Sony WH-1000XM6",
+    ]);
   });
 
-  it("hides that offer when no headphones have a discount", async () => {
-    catalog = [...products, headphones("h1", { discountedPrice: null, discountPercentage: null })];
+  const desk = [
+    product("m1", { category: "Monitors", stock: 0 }),
+    product("m2", { category: "Monitors" }),
+    product("k1", { category: "Keyboards" }),
+    product("s1", { category: "Mouses" }),
+  ];
+
+  it("offers the first available monitor, keyboard and mouse", async () => {
+    catalog = [...products, ...desk];
     await openHome();
 
-    expect(screen.queryByRole("region", { name: "Endirimli qulaqlıqlar" })).toBeNull();
+    const links = within(screen.getByRole("region", { name: "Masa üçün" })).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/product/m2",
+      "/product/k1",
+      "/product/s1",
+    ]);
+  });
+
+  it("hides that offer when one of the three is missing", async () => {
+    catalog = [...products, ...desk.slice(0, 3)];
+    await openHome();
+
+    expect(screen.queryByRole("region", { name: "Masa üçün" })).toBeNull();
   });
 
   it("ends with four facts about buying here", async () => {

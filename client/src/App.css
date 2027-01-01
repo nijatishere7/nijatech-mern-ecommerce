@@ -75,6 +75,11 @@
     background: linear-gradient(#d5cbe0, #ebd6d3);
   }
 
+  /* The wall and the table of the desk set. */
+  .desk {
+    background: linear-gradient(#d3dde6, #e6e4e8 62%, #c6a990 62%, #d8bfa8);
+  }
+
   /* A list whose items get five colours in turn. Hidden texts don't count, so
      the colours stay when the products replace their placeholders. */
   .rooms > :nth-child(5n + 1 of :not(.sr-only)) {
