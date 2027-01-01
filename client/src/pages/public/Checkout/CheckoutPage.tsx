@@ -150,12 +150,12 @@ export const CheckoutPage = () => {
   }
 
   return (
-    <div className="pt-2 lg:pt-4 pb-14">
+    <div className="sm:pt-2 lg:pt-4 pb-10 sm:pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="sr-only">Sifarişin rəsmiləşdirilməsi</h1>
         <button
           onClick={() => navigate("/cart")}
-          className="py-2.5 flex items-center gap-2 text-muted hover:text-primary transition-colors mb-4 group"
+          className="py-2.5 flex items-center gap-2 text-muted hover:text-primary transition-colors max-sm:-mt-2 mb-1 sm:mb-4 group"
         >
           <ChevronLeft
             size={20}
@@ -167,7 +167,7 @@ export const CheckoutPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5">
           <div className="lg:col-span-8 space-y-3 lg:space-y-5">
             <section className="bg-white p-5 sm:p-8 rounded-panel">
-              <div className="mb-6">
+              <div className="mb-4 sm:mb-6">
                 <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
                   Çatdırılma Məlumatları
                 </h2>
@@ -177,9 +177,9 @@ export const CheckoutPage = () => {
                 id="checkout-form"
                 onSubmit={handleOrderSubmit}
                 {...formProps}
-                className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 max-sm:[&_input]:mb-0"
               >
-                <div className="space-y-2">
+                <div className="space-y-1.5 sm:space-y-2">
                   <label
                     htmlFor="checkout-name"
                     className="block text-sm font-semibold text-ink"
@@ -201,7 +201,7 @@ export const CheckoutPage = () => {
                     error={errors["checkout-name"]}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5 sm:space-y-2">
                   <label
                     htmlFor="checkout-phone"
                     className="block text-sm font-semibold text-ink"
@@ -223,7 +223,7 @@ export const CheckoutPage = () => {
                     error={errors["checkout-phone"]}
                   />
                 </div>
-                <div className="md:col-span-2 space-y-2">
+                <div className="md:col-span-2 space-y-1.5 sm:space-y-2">
                   <label
                     htmlFor="checkout-address"
                     className="block text-sm font-semibold text-ink"
@@ -239,7 +239,7 @@ export const CheckoutPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, address: e.target.value })
                     }
-                    className="w-full px-4 py-3 rounded-xl placeholder:font-medium border border-line focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 resize-none"
+                    className="w-full max-sm:block max-sm:h-18.5 px-4 max-sm:px-4.5 py-3 rounded-xl placeholder:font-medium border border-line focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 resize-none"
                   ></textarea>
                   <FieldNote
                     id="checkout-address"
@@ -250,13 +250,13 @@ export const CheckoutPage = () => {
             </section>
 
             <section className="bg-white p-5 sm:p-8 rounded-panel">
-              <div className="mb-6">
+              <div className="mb-4 sm:mb-6">
                 <h2 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink">
                   Ödəniş Metodu
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
                 <label className="relative flex items-center p-4 border-2 border-primary rounded-xl cursor-pointer transition-all">
                   <input
                     type="radio"
@@ -291,7 +291,7 @@ export const CheckoutPage = () => {
                 </label>
               </div>
 
-              <p id="online-card-note" className="mt-4 text-sm text-muted">
+              <p id="online-card-note" className="mt-3 sm:mt-4 text-sm text-muted">
                 Onlayn kart ödənişi hələ aktiv deyil. Hazırda yalnız sifarişi
                 təhvil alanda nağd və ya kartla ödəyə bilərsiniz.
               </p>
@@ -300,14 +300,14 @@ export const CheckoutPage = () => {
 
           <div className="lg:col-span-4">
             <div className="bg-white p-5 sm:p-8 rounded-panel sticky top-28">
-              <h3 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink mb-6 text-center">
+              <h3 className="text-2xl lg:text-3xl font-medium tracking-tighter text-ink mb-4 sm:mb-6 sm:text-center">
                 Sifariş Xülasəsi
               </h3>
 
-              <ul className="max-h-60 overflow-y-auto mb-6 pr-2 custom-scrollbar">
+              <ul className="max-h-60 overflow-y-auto mb-4 sm:mb-6 sm:pr-2 custom-scrollbar">
                 {cartItems.map((item) => (
-                  <li key={item._id} className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 bg-page rounded-xl overflow-hidden shrink-0">
+                  <li key={item._id} className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 max-sm:last:mb-0">
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 bg-page rounded-xl overflow-hidden shrink-0">
                       <ProductImage
                         src={item.image}
                         alt=""
@@ -334,7 +334,7 @@ export const CheckoutPage = () => {
                 ))}
               </ul>
 
-              <div className="space-y-3 pt-6 border-t border-line">
+              <div className="space-y-2 sm:space-y-3 pt-4 sm:pt-6 max-sm:text-sm border-t border-line">
                 <div className="flex justify-between text-muted">
                   <span>Məhsullar:</span>
                   <span className="font-semibold">{formatPrice(subtotal)} AZN</span>
@@ -345,7 +345,7 @@ export const CheckoutPage = () => {
                     {shipping === 0 ? "Pulsuz" : `${shipping} AZN`}
                   </span>
                 </div>
-                <div className="flex justify-between flex-wrap items-baseline text-2xl font-semibold tracking-tight text-ink pt-3">
+                <div className="flex justify-between flex-wrap items-baseline text-xl sm:text-2xl font-semibold tracking-tight text-ink pt-1 sm:pt-3">
                   <span>Toplam:</span>
                   <span>{formatPrice(total)} AZN</span>
                 </div>
@@ -354,7 +354,7 @@ export const CheckoutPage = () => {
               {refusal && (
                 <div
                   role="alert"
-                  className="mt-6 px-4 py-3 rounded-xl bg-red-50 text-sm font-medium text-red-700"
+                  className="mt-4 sm:mt-6 px-4 py-3 rounded-xl bg-red-50 text-sm font-medium text-red-700"
                 >
                   {refusal.message}
                   {refusal.isAboutCart && (
@@ -372,12 +372,12 @@ export const CheckoutPage = () => {
                 type="submit"
                 form="checkout-form"
                 disabled={submitting}
-                className="btn-primary w-full text-lg mt-8"
+                className="btn-primary w-full sm:text-lg mt-5 sm:mt-8"
               >
                 {submitting ? "Göndərilir..." : "Sifarişi Təsdiqlə"}
               </button>
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-muted">
+              <div className="mt-3.5 sm:mt-6 flex items-center justify-center gap-2 text-muted">
                 <ShieldCheck size={18} className="text-green-700" />
                 <span className="text-xs">256-bit SSL ilə qorunur</span>
               </div>

@@ -28,7 +28,7 @@ import { PROFILE_TABS } from "./profileTabs";
 import type { Order, User } from "@/types";
 
 const PILL =
-  "min-h-11 px-4 lg:px-5.5 inline-flex items-center gap-2 rounded-xl text-sm font-medium transition-colors";
+  "min-h-11 px-2 min-[22.5rem]:px-3 md:px-4 lg:px-5.5 inline-flex items-center justify-center gap-2 max-md:grow rounded-xl text-sm font-medium transition-colors";
 
 type ProfileHeaderProps = {
   user: User;
@@ -154,14 +154,15 @@ export const ProfileHeader = ({
 
       <nav
         aria-label="Profil"
-        className="mt-3.5 lg:mt-4.5 mb-7 lg:mb-9 flex flex-wrap gap-2"
+        className="mt-3.5 lg:mt-4.5 mb-5 sm:mb-7 lg:mb-9 flex flex-wrap gap-2"
       >
-        {PROFILE_TABS.map(({ id, name }) => (
+        {PROFILE_TABS.map(({ id, name }, index) => (
           <button
             key={id}
             onClick={() => onSelect(id)}
             aria-current={activeTab === id ? "page" : undefined}
-            className={`${PILL} ${
+            // On phones the first two fill one row and the rest the next one.
+            className={`${PILL} ${index < 2 ? "max-md:basis-[45%]" : ""} ${
               activeTab === id
                 ? "bg-primary text-white font-semibold"
                 : "bg-white text-ink hover:text-primary"
@@ -173,7 +174,7 @@ export const ProfileHeader = ({
 
         {user.role === "admin" && (
           <Link to="/admin" className={`${PILL} bg-white text-ink hover:text-primary`}>
-            <ShieldCheck size={18} /> Admin panel
+            <ShieldCheck size={18} className="max-md:hidden" /> Admin panel
           </Link>
         )}
 
@@ -181,7 +182,7 @@ export const ProfileHeader = ({
           onClick={handleLogout}
           className={`${PILL} bg-white text-ink hover:text-red-700`}
         >
-          <LogOut size={18} /> Çıxış
+          <LogOut size={18} className="max-md:hidden" /> Çıxış
         </button>
       </nav>
     </>

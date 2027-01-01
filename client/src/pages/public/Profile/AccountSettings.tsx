@@ -110,7 +110,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
   return (
     <div className="space-y-3 lg:space-y-5">
       <div className="bg-white rounded-panel p-5 sm:p-8">
-        <div className="flex items-center gap-3.5 mb-7">
+        <div className="flex items-center gap-3.5 mb-5 sm:mb-7">
           <div className="bg-tint p-3 rounded-lg text-primary">
             <Lock size={22} />
           </div>
@@ -128,9 +128,9 @@ export const AccountSettings = ({ user }: { user: User }) => {
         <form
           onSubmit={handleChangePassword}
           {...formProps}
-          className="max-w-md space-y-5"
+          className="max-w-md space-y-3.5 sm:space-y-5 max-sm:[&_input]:mb-0"
         >
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             <label
               htmlFor="profile-current-password"
               className="block text-sm font-semibold text-ink"
@@ -157,8 +157,8 @@ export const AccountSettings = ({ user }: { user: User }) => {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+            <div className="space-y-1.5 sm:space-y-2 max-sm:[&>p.text-muted]:hidden">
               <label
                 htmlFor="profile-new-password"
                 className="block text-sm font-semibold text-ink"
@@ -185,7 +185,7 @@ export const AccountSettings = ({ user }: { user: User }) => {
                 hint={PASSWORD_HINT}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               <label
                 htmlFor="profile-confirm-password"
                 className="block text-sm font-semibold text-ink"
@@ -226,17 +226,23 @@ export const AccountSettings = ({ user }: { user: User }) => {
       </div>
 
       <div className="bg-red-50 rounded-panel p-5 sm:p-8">
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-2.5 sm:mb-4">
           <Trash2 className="text-red-700" size={22} />
           <h2 className="text-2xl font-medium tracking-tighter text-red-700">
             Təhlükəli Zona
           </h2>
         </div>
-        <p className="text-red-700 text-sm font-medium mb-6 max-w-xl">
-          Hesabınızı sildikdə fərdi məlumatlarınız həmişəlik silinir. Bitmiş
-          sifarişlər yalnız satış uçotu üçün, şəxsi məlumatlar olmadan
-          saxlanılır. Tamamlanmamış sifarişiniz varsa, hesab silinmir. Bu
-          əməliyyat geri qaytarıla bilməz.
+        <p className="text-red-700 text-sm font-medium mb-4 sm:mb-6 max-w-xl">
+          Hesabınızı sildikdə fərdi məlumatlarınız həmişəlik silinir.{" "}
+          <span className="max-sm:hidden">
+            Bitmiş sifarişlər yalnız satış uçotu üçün, şəxsi məlumatlar olmadan
+            saxlanılır.{" "}
+          </span>
+          Tamamlanmamış sifarişiniz varsa, hesab silinmir.
+          <span className="max-sm:hidden">
+            {" "}
+            Bu əməliyyat geri qaytarıla bilməz.
+          </span>
         </p>
         <button
           onClick={handleDeleteAccount}
