@@ -458,6 +458,18 @@ describe("contacts and links", () => {
     expect(screen.getByText("Hər gün: 09:00 - 21:00").closest("footer")).toBeTruthy();
   });
 
+  it.each([
+    ["/auth", true],
+    ["/auth/", true],
+    ["/faq", false],
+  ])("the footer on phones: %s, hidden %s", async (path, isHidden) => {
+    const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
+    await open(MainLayout, path);
+
+    const layout = document.querySelector("footer")!.parentElement!;
+    expect(layout.className.includes("max-sm:[&>footer]:hidden")).toBe(isHidden);
+  });
+
   it("the footer has links to pages, not buttons", async () => {
     const { Footer } = await import("@/components/layouts/MainLayout/Footer/Footer");
     await open(Footer);
