@@ -2,7 +2,7 @@
 import { useState, type ChangeEvent } from "react";
 
 // Icons
-import { Edit3, LogOut, ShieldCheck } from "lucide-react";
+import { Camera, LogOut, ShieldCheck } from "lucide-react";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
@@ -94,12 +94,12 @@ export const ProfileHeader = ({
     <>
       <div className="stage [--floor-at:82%] rounded-panel text-ink px-4.5 py-6.5 sm:p-8 lg:px-13 lg:py-12 flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-x-8 gap-y-5.5">
         <div className="min-w-0 flex items-center gap-3.5 lg:gap-6">
-          <div className="portrait tile-arch relative group w-16 h-19 lg:w-23 lg:h-28 shrink-0 overflow-hidden flex items-center justify-center">
+          <div className="portrait relative group size-19 lg:size-28 shrink-0 rounded-full flex items-center justify-center">
             {user.avatar ? (
               <img
                 src={user.avatar}
                 alt="Profil şəkli"
-                className="w-full h-full object-cover"
+                className="w-full h-full rounded-full object-cover"
               />
             ) : (
               <span className="text-3xl lg:text-5xl font-medium">
@@ -109,9 +109,11 @@ export const ProfileHeader = ({
 
             <label
               htmlFor="avatar-upload"
-              className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all cursor-pointer"
+              className="absolute inset-0 rounded-full group-hover:bg-primary/15 transition-colors cursor-pointer"
             >
-              <Edit3 className="text-white" size={24} />
+              <span className="absolute z-10 -right-0.5 -bottom-0.5 lg:right-0 lg:bottom-0 size-7 lg:size-8 flex items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-sm group-hover:scale-110 group-has-focus-visible:ring-2 group-has-focus-visible:ring-primary transition-transform">
+                <Camera className="size-3.5 lg:size-4" />
+              </span>
               <span className="sr-only">Profil şəklini dəyiş</span>
             </label>
 
@@ -119,18 +121,19 @@ export const ProfileHeader = ({
               id="avatar-upload"
               type="file"
               className="sr-only"
+              disabled={uploading}
               onChange={handleAvatarChange}
               accept="image/*"
             />
 
             {uploading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+              <div className="absolute inset-0 rounded-full flex items-center justify-center bg-white/60">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word">
               {user.name}
             </h1>
             <p className="mt-2 wrap-break-word">{user.email}</p>
