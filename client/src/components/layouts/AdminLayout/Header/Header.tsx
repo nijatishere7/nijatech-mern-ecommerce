@@ -11,7 +11,7 @@ import type { RootState } from "@/redux/store";
 import { useListFilters } from "@/hooks/useListFilters";
 
 // React Router
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 // Icons
 import {
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 // Components
-import { ProductImage } from "@/components/shared";
+import { ProductImage, UserPhoto } from "@/components/shared";
 
 // Utils
 import {
@@ -37,6 +37,7 @@ import {
 // The children are shown at the start, before the search.
 export const Header = ({ children }: { children?: ReactNode }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const searchRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
 
@@ -57,6 +58,19 @@ export const Header = ({ children }: { children?: ReactNode }) => {
       ...notification,
       ...describeNotification(notification),
     }));
+
+  // The dot shows only for entries that came after the last look at the list.
+  const seenKey = `notificationsSeen_${currentUser?._id}`;
+  const newest = notifications[0]?.createdAt;
+  const isLooking = isBellOpen || pathname === "/admin/notifications";
+  const hasNew =
+    !isLooking &&
+    newest !== undefined &&
+    newest > (localStorage.getItem(seenKey) ?? "");
+
+  useEffect(() => {
+    if (isLooking && newest) localStorage.setItem(seenKey, newest);
+  }, [isLooking, newest, seenKey]);
 
   const isTooShort = (filters.search ?? "").trim().length < 2;
 
@@ -168,17 +182,14 @@ export const Header = ({ children }: { children?: ReactNode }) => {
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 text-left transition-colors"
                     >
                       <div className="size-10 rounded-full bg-tint overflow-hidden shrink-0 flex items-center justify-center">
-                        {u.avatar ? (
-                          <img
-                            src={u.avatar}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-xs font-bold text-ink">
-                            {u.name?.charAt(0).toUpperCase()}
-                          </span>
-                        )}
+                        <UserPhoto
+                          src={u.avatar}
+                          fallback={
+                            <span className="text-xs font-bold text-ink">
+                              {u.name?.charAt(0).toUpperCase()}
+                            </span>
+                          }
+                        />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-medium text-slate-700 truncate">
@@ -240,25 +251,22 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             onClick={() => setIsBellOpen(!isBellOpen)}
             aria-label="Bildirişlər"
             aria-expanded={isBellOpen}
-            className={`p-2 rounded-lg transition-colors relative group ${isBellOpen ? "bg-gray-100" : "hover:bg-gray-100"}`}
+            className={`p-2 max-md:p-2.5 rounded-lg transition-colors relative group ${isBellOpen ? "bg-gray-100" : "hover:bg-gray-100"}`}
           >
             <Bell
               className={`${isBellOpen ? "text-primary" : "text-slate-500"} group-hover:text-primary transition-colors`}
               size={24}
             />
-            {notifications.length > 0 && (
-              <span className="absolute top-2 right-2 size-2 bg-red-500 rounded-full border-2 border-white"></span>
+            {hasNew && (
+              <span className="absolute top-2 right-2 max-md:top-2.5 max-md:right-2.5 size-2 bg-red-500 rounded-full border-2 border-white"></span>
             )}
           </button>
 
           {isBellOpen && (
             <div className="absolute top-full inset-x-4 sm:left-auto sm:right-0 mt-2 sm:w-80 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-50 flex justify-between items-center bg-slate-50/50">
+              <div className="px-4 py-3 border-b border-gray-50 bg-slate-50/50">
                 <span className="text-sm font-bold text-slate-700">
                   Bildirişlər
-                </span>
-                <span className="text-xs bg-tint text-primary px-2 py-0.5 rounded-full font-bold">
-                  {notifications.length} Aktiv
                 </span>
               </div>
               <div className="max-h-80 overflow-y-auto">
@@ -360,7 +368,7 @@ export const Header = ({ children }: { children?: ReactNode }) => {
           to="/profile"
           aria-label="Admin paneldən çıx"
           title="Admin paneldən çıx"
-          className="p-2.5 hover:text-primary transition-colors"
+          className="p-2.5 max-md:p-3 hover:text-primary transition-colors"
         >
           <LogOut size={22} />
         </Link>

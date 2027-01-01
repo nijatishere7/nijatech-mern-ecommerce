@@ -114,7 +114,7 @@ const figure = (title: string) =>
 
 describe("when the server fails", () => {
   it.each([
-    ["users", "/users/search", "aysel@example.com", "Toplam İstifadəçi"],
+    ["users", "/users/search", "aysel@example.com", "Cəmi İstifadəçi"],
     ["orders", "/orders/search", "Aysel", "Hazırlanır"],
     ["products", "/products/search", "Laptop", null],
   ] as const)("the %s list says so instead of being empty, and can retry", async (page, path, row, card) => {
@@ -138,7 +138,7 @@ describe("when the server fails", () => {
     await pages.products();
     await screen.findByText("Laptop");
 
-    for (const title of ["Toplam Məhsul", "Kateqoriyalar", "Brendlər"])
+    for (const title of ["Cəmi Məhsul", "Kateqoriyalar", "Brendlər"])
       expect(figure(title)).toBe("—");
   });
 

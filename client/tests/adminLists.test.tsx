@@ -212,14 +212,14 @@ describe("admin totals count everything, not one page", () => {
   it("users", async () => {
     await openPage("users");
 
-    expect(card("Toplam İstifadəçi")).toBe("45");
+    expect(card("Cəmi İstifadəçi")).toBe("45");
     expect(card("Adminlər")).toBe("2");
   });
 
   it("products", async () => {
     await openPage("products");
 
-    await waitFor(() => expect(card("Toplam Məhsul")).toBe("27"));
+    await waitFor(() => expect(card("Cəmi Məhsul")).toBe("27"));
     expect(card("Kateqoriyalar")).toBe("2");
     expect(card("Brendlər")).toBe("2");
   });

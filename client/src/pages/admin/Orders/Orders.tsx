@@ -20,7 +20,6 @@ import {
   Eye,
   CheckCircle2,
   Calendar,
-  Trash2,
   XCircle,
 } from "lucide-react";
 
@@ -276,7 +275,7 @@ export const OrdersPage = () => {
                             setIsModalOpen(true);
                           }}
                           aria-label="Sifarişə bax"
-                          className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
+                          className="p-3.5 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
                         >
                           <Eye size={18} />
                         </button>
@@ -284,9 +283,9 @@ export const OrdersPage = () => {
                           <button
                             onClick={() => handleDelete(order._id)}
                             aria-label="Sifarişi ləğv et"
-                            className="p-3 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                            className="p-3.5 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                           >
-                            <Trash2 size={18} />
+                            <XCircle size={18} />
                           </button>
                         )}
                       </div>

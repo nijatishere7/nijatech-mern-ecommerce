@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const admin = { _id: "a1", name: "Nicat", email: "admin@example.com", role: "admin" };
 const createdAt = "2026-03-05T10:00:00Z";
@@ -12,6 +12,7 @@ const order = {
   orderItems: [{ product: "p1", name: "Mouse", image: "/m.png", price: 1250.5, qty: 1 }],
   totalPrice: 1250.5, status: "processing", createdAt,
 };
+const customer = { _id: "u1", name: "Aysel", email: "aysel@example.com", role: "user", createdAt };
 const product = {
   _id: "p1", title: "Laptop", price: 1500, discountedPrice: 1250.5, description: "x", rating: 4,
   images: ["/l.png"], brand: "Acer", category: "Laptops", stock: 3,
@@ -25,7 +26,7 @@ const answers: Record<string, unknown> = {
   "/admin/notifications": { notifications: [], total: 0, page: 1, pages: 1 },
   "/orders/search": { orders: [order], ...paging, counts: { processing: 1, shipped: 0, delivered: 0, cancelled: 0 } },
   "/users/search": {
-    users: [{ _id: "u1", name: "Aysel", email: "aysel@example.com", role: "user", createdAt }, { ...admin, createdAt }],
+    users: [customer, { ...admin, createdAt }],
     ...paging, counts: { user: 1, admin: 1 },
   },
   "/products/search": { products: [product], ...paging },
@@ -43,11 +44,11 @@ beforeEach(() => {
   );
 });
 
-const show = async (page: ReactNode) => {
+const show = async (page: ReactNode, path = "/admin") => {
   const { store } = await import("@/redux/store");
   render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/admin"]}>{page}</MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>{page}</MemoryRouter>
     </Provider>,
   );
 };
@@ -270,6 +271,110 @@ describe("the sales chart", () => {
 
     expect(screen.queryByText(/^Fev \d+: /)).toBeNull();
   });
+});
+
+describe("the dot of the bell", () => {
+  const notifications = answers["/admin/notifications"] as { notifications: object[] };
+  const arrive = (day: string) =>
+    (notifications.notifications = [{ _id: `n${day}`, type: "user", name: "Aysel", email: "aysel@example.com", createdAt: `2026-03-${day}T10:00:00Z` }]);
+  const bell = () => screen.findByRole("button", { name: "Bildirişlər" });
+  const dot = async () => (await bell()).querySelector(".bg-red-500");
+  // A new visit: the page and its requests start afresh.
+  const visit = async (path = "/admin") => {
+    cleanup();
+    vi.resetModules();
+    const { AdminLayout } = await import("@/components/layouts/AdminLayout/AdminLayout");
+    await show(
+      <Routes>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="notifications" element={<p>Siyahı</p>} />
+        </Route>
+      </Routes>,
+      path,
+    );
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await act(async () => {});
+  };
+
+  beforeEach(() => localStorage.removeItem("notificationsSeen_a1"));
+  afterAll(() => void (notifications.notifications = []));
+
+  it("shows until the bell is opened, and comes back with a newer entry", async () => {
+    arrive("05");
+    await visit();
+    await waitFor(async () => expect(await dot()).toBeTruthy());
+
+    fireEvent.click(await bell());
+    expect(await dot()).toBeNull();
+    fireEvent.click(await bell());
+    expect(await dot()).toBeNull();
+
+    await visit();
+    fireEvent.click(await bell());
+    expect(await screen.findByText("Aysel (aysel@example.com)")).toBeTruthy();
+    fireEvent.click(await bell());
+    expect(await dot()).toBeNull();
+
+    arrive("06");
+    await visit();
+    await waitFor(async () => expect(await dot()).toBeTruthy());
+  });
+
+  it("goes away on the page of the notifications", async () => {
+    arrive("05");
+    await visit("/admin/notifications");
+    await waitFor(() => expect(localStorage.getItem("notificationsSeen_a1")).toBe("2026-03-05T10:00:00Z"));
+
+    expect(await dot()).toBeNull();
+  });
+
+  it("has no count beside it that only counts the shown entries", async () => {
+    arrive("05");
+    await visit();
+    fireEvent.click(await bell());
+
+    expect(await screen.findByText("Aysel (aysel@example.com)")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Aktiv");
+  });
+});
+
+describe("the lists", () => {
+  it.each(["orders", "dashboard"] as const)("cancel an order on the %s page without a bin", async (name) => {
+    await open(name);
+    const icon = screen.getByRole("button", { name: "Sifarişi ləğv et" }).querySelector("svg")!;
+
+    expect(icon.classList).toContain("lucide-circle-x");
+  });
+
+  it("show the dash of a product without a rating in grey", async () => {
+    product.rating = 0;
+    const table = within(await open("products"));
+    product.rating = 4;
+
+    expect(table.getByText("—").className).toContain("text-slate-500");
+    expect(table.getByText("—").closest('[class*="amber"]')).toBeNull();
+  });
+
+  it("show the person icon when the photo of a user is missing", async () => {
+    Object.assign(customer, { avatar: "https://example.com/gone.jpg" });
+    const row = (await open("users")).querySelector("tbody tr")!;
+    delete (customer as { avatar?: string }).avatar;
+    fireEvent.error(row.querySelector("img")!);
+
+    expect(row.querySelector("img")).toBeNull();
+    expect(row.querySelector(".lucide-user")).toBeTruthy();
+  });
+});
+
+it("the panel has no Turkish words", async () => {
+  await open("users");
+  expect(document.body.textContent).not.toContain("Toplam");
+  cleanup();
+
+  await open("products");
+  fireEvent.click(screen.getByRole("button", { name: "Redaktə et" }));
+  expect(screen.getByText("Texniki Xüsusiyyətlər")).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/Toplam|Özəllik/);
 });
 
 describe("only the heads of tables are in capitals", () => {

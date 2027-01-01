@@ -29,9 +29,9 @@ export const HelpCenterPage = () => {
   ];
 
   return (
-    <div className="max-w-4xl mt-20 mx-auto space-y-8 pb-10">
+    <div className="max-w-4xl mt-4 md:mt-20 mx-auto space-y-8 pb-10">
       <div className="text-center space-y-2">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900">
           Sizə necə kömək edə bilərik?
         </h1>
 

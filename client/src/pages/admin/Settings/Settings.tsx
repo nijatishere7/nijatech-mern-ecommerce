@@ -129,7 +129,7 @@ export const SettingsPage = () => {
                   </span>
                 )}
               </div>
-              <label className="absolute -bottom-1 -right-1 p-2.5 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
+              <label className="absolute -bottom-1 -right-1 p-2.5 max-md:p-3 bg-primary text-white rounded-xl shadow-lg hover:scale-110 transition-all cursor-pointer border-2 border-white focus-within:ring-2 focus-within:ring-primary">
                 <Camera size={16} />
                 <span className="sr-only">Profil şəklini dəyiş</span>
                 <input
@@ -175,7 +175,7 @@ export const SettingsPage = () => {
               <div className="relative">
                 <User
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   id="settings-name"
@@ -197,7 +197,7 @@ export const SettingsPage = () => {
               <div className="relative">
                 <Mail
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   id="settings-email"
@@ -219,7 +219,7 @@ export const SettingsPage = () => {
               <div className="relative">
                 <Phone
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   id="settings-phone"
@@ -241,7 +241,7 @@ export const SettingsPage = () => {
               <div className="relative">
                 <Briefcase
                   size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                 />
                 <input
                   id="settings-role"

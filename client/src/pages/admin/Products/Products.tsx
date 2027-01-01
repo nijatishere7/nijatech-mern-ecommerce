@@ -111,7 +111,7 @@ export const ProductsPage = () => {
       <h1 className="text-xl font-bold tracking-wide md:sr-only">Məhsullar</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
-          title={<PhoneText short="Cəmi">Toplam Məhsul</PhoneText>}
+          title={<PhoneText short="Cəmi">Cəmi Məhsul</PhoneText>}
           value={
             counts &&
             Object.values(counts).reduce((sum, count) => sum + count, 0)
@@ -164,7 +164,7 @@ export const ProductsPage = () => {
           <button
             onClick={handleAddNew}
             aria-label="Yeni Məhsul"
-            className="btn-primary max-sm:px-4 min-h-10 text-sm shrink-0"
+            className="btn-primary max-sm:px-4 min-h-10 max-md:min-h-11 text-sm shrink-0"
           >
             <Plus size={18} />
             <span className="sm:hidden">Yeni</span>
@@ -257,28 +257,28 @@ export const ProductsPage = () => {
                   </td>
                   <td
                     data-label="Reytinq"
-                    className="px-6 py-4 text-amber-700 font-bold"
+                    className="px-6 py-4 font-bold"
                   >
                     {product.rating > 0 ? (
-                      <span className="inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 text-amber-700">
                         <Star size={14} fill="currentColor" /> {product.rating}
                       </span>
                     ) : (
-                      "—"
+                      <span className="text-slate-500">—</span>
                     )}
                   </td>
                   <td className="max-md:col-span-2 px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <button
                       onClick={() => handleEdit(product)}
                       aria-label="Redaktə et"
-                      className="p-3 md:p-2 hover:bg-tint text-slate-500 hover:text-primary rounded-lg transition-all"
+                      className="p-3.5 md:p-2 hover:bg-tint text-slate-500 hover:text-primary rounded-lg transition-all"
                     >
                       <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDelete(product._id)}
                       aria-label="Sil"
-                      className="p-3 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
+                      className="p-3.5 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                     >
                       <Trash2 size={16} />
                     </button>

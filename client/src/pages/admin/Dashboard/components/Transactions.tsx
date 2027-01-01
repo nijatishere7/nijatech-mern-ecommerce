@@ -8,7 +8,7 @@ import {
 } from "@/redux/services/orderApi";
 
 // Icons
-import { ExternalLink, Eye, Trash2, Package } from "lucide-react";
+import { ExternalLink, Eye, Package, XCircle } from "lucide-react";
 
 // Toast
 import toast from "react-hot-toast";
@@ -83,7 +83,7 @@ export const Transactions = () => {
         </div>
         <button
           onClick={() => navigate("/admin/orders")}
-          className="flex items-center gap-2 text-primary hover:bg-tint min-h-10 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
+          className="flex items-center gap-2 text-primary hover:bg-tint min-h-10 max-md:min-h-11 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition-all underline-offset-4 hover:underline"
         >
           Bütün siyahı <ExternalLink size={14} />
         </button>
@@ -143,7 +143,7 @@ export const Transactions = () => {
                         setIsModalOpen(true);
                       }}
                       aria-label="Sifarişə bax"
-                      className="p-3 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
+                      className="p-3.5 md:p-2 text-slate-500 hover:text-primary hover:bg-tint rounded-lg transition-all"
                     >
                       <Eye size={18} />
                     </button>
@@ -151,9 +151,9 @@ export const Transactions = () => {
                       <button
                         onClick={() => handleDelete(order._id)}
                         aria-label="Sifarişi ləğv et"
-                        className="p-3 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                        className="p-3.5 md:p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                       >
-                        <Trash2 size={18} />
+                        <XCircle size={18} />
                       </button>
                     )}
                   </div>

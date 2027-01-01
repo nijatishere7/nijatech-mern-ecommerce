@@ -18,7 +18,7 @@ export const AdminLayout = () => {
   const { key, pathname, search } = useLocation();
 
   return (
-    <div className="flex min-h-screen relative">
+    <div className="admin-panel flex min-h-screen relative">
       <SkipLink />
       <Toasts position="top-right" top={72} />
 
@@ -37,7 +37,7 @@ export const AdminLayout = () => {
             onClick={() => setIsSidebarOpen(true)}
             aria-label="Menyunu aç"
             aria-expanded={isSidebarOpen}
-            className="lg:hidden -ml-2 p-2 text-slate-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="lg:hidden -ml-2.5 p-2.5 text-slate-600 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <Menu size={24} />
           </button>
