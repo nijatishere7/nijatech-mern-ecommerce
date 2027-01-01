@@ -8,9 +8,9 @@ export const ProductSkeletons = ({ count }: { count: number }) => (
     {Array.from({ length: count }, (_, index) => (
       <div
         key={index}
-        className="flex max-sm:gap-3 max-sm:p-2.5 max-sm:pr-3 max-sm:rounded-2xl max-sm:bg-white sm:flex-col animate-pulse"
+        className="flex max-sm:gap-2 max-sm:p-2.5 max-sm:rounded-2xl max-sm:bg-white sm:flex-col animate-pulse"
       >
-        <div className="room-arch shrink-0 max-sm:w-26.5 max-sm:min-h-42 sm:h-67 bg-(--wall)" />
+        <div className="room-arch shrink-0 max-sm:w-28 max-sm:min-h-42 sm:h-67 bg-(--wall)" />
         <div className="flex-1 min-w-0 space-y-2 max-sm:py-1.5 sm:px-5.5 sm:pt-4.5 sm:pb-3.5 sm:bg-white sm:rounded-b-2xl">
           <div className="h-5 sm:h-6 sm:mb-8 w-2/3 rounded-lg bg-tint" />
           <div className="h-24 sm:h-31 rounded-lg bg-row" />

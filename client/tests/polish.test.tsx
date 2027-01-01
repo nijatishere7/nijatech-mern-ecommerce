@@ -129,6 +129,11 @@ describe("the home page", () => {
       // Low enough to stand on the floor, high enough to clear the dots.
       expect(offer.parentElement!.className).toContain("md:pb-14");
       expect(offer.nextElementSibling).toBeNull();
+      // Phones: at the end of a block with room for the longest text.
+      expect(offer.className).toContain("mt-auto");
+      expect(offer.parentElement!.className).toContain("min-h-71");
+      for (const text of [title, title.nextElementSibling!])
+        expect(text.className).toContain("max-md:line-clamp-2");
       expect(offer.textContent).toContain("AZN");
     });
   });
@@ -179,9 +184,11 @@ describe("the home page", () => {
     ];
     await openHome();
 
+    const wide = (cell: Element) =>
+      (cell.querySelector(".max-sm\\:hidden") ?? cell).textContent;
     const cards = screen.getAllByRole("article").map((card) => [
       card.querySelector("h3")!.textContent,
-      within(card).getByText("Ekran").nextElementSibling!.textContent,
+      wide(within(card).getByText("Ekran").nextElementSibling!),
     ]);
     expect(cards).toEqual([
       ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
@@ -249,30 +256,32 @@ describe("the home page", () => {
     ]);
   });
 
-  const desk = [
-    product("m1", { category: "Monitors", stock: 0 }),
-    product("m2", { category: "Monitors" }),
-    product("k1", { category: "Keyboards" }),
-    product("s1", { category: "Mouses" }),
-  ];
+  const headphones = (id: string, extra: object = {}) =>
+    product(id, { category: "Headphones", discountedPrice: 900, discountPercentage: 10, ...extra });
 
-  it("offers the first available monitor, keyboard and mouse", async () => {
-    catalog = [...products, ...desk];
+  it("offers two available headphones with a discount", async () => {
+    catalog = [
+      ...products,
+      headphones("h1", { stock: 0 }),
+      headphones("h2"),
+      headphones("h3", { discountedPrice: null, discountPercentage: null }),
+      headphones("h4"),
+      headphones("h5"),
+    ];
     await openHome();
 
-    const links = within(screen.getByRole("region", { name: "Masa üçün" })).getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/product/m2",
-      "/product/k1",
-      "/product/s1",
-    ]);
+    const offer = within(screen.getByRole("region", { name: "Endirimli qulaqlıqlar" }));
+    const links = offer.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/product/h2", "/product/h4"]);
+    expect(links[0].textContent).toContain("900 AZN");
+    expect(screen.queryByText("Masa üçün")).toBeNull();
   });
 
-  it("hides that offer when one of the three is missing", async () => {
-    catalog = [...products, ...desk.slice(0, 3)];
+  it("hides that offer when no headphones have a discount", async () => {
+    catalog = [...products, headphones("h1", { discountedPrice: null, discountPercentage: null })];
     await openHome();
 
-    expect(screen.queryByRole("region", { name: "Masa üçün" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Endirimli qulaqlıqlar" })).toBeNull();
   });
 
   it("ends with four facts about buying here", async () => {
@@ -345,6 +354,17 @@ describe("the brands page", () => {
     const logo = link.querySelector("img");
     expect(logo?.getAttribute("src")).toBe(src);
     expect(logo?.getAttribute("alt")).toBe(alt);
+  });
+
+  it("shows the letters on phones only while one is chosen", async () => {
+    await openBrands();
+    const letter = await screen.findByRole("button", { name: "A" });
+    const all = screen.getByRole("button", { name: "Hamısı" });
+    expect(all.parentElement!.className).toContain("max-md:hidden");
+
+    fireEvent.click(letter);
+
+    expect(all.parentElement!.className).not.toContain("max-md:hidden");
   });
 
   it("repeats the name only below a logo without it", async () => {

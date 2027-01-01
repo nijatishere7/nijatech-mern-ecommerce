@@ -251,12 +251,12 @@ export const ProductDetails = () => {
             )}
           </div>
 
-          <div className="relative z-10 min-w-0 lg:flex-1 max-lg:mt-3 lg:-ml-18 p-5.5 lg:p-9.5 bg-white rounded-panel space-y-4 lg:space-y-5">
+          <div className="relative z-10 min-w-0 lg:flex-1 max-lg:mt-3 lg:-ml-18 p-4.5 sm:p-5.5 lg:p-9.5 bg-white rounded-panel space-y-3 sm:space-y-4 lg:space-y-5">
             <div>
-              <h1 className="mb-2.5 text-4xl xl:text-5xl font-medium tracking-tighter leading-none text-ink text-balance wrap-break-word">
+              <h1 className="mb-1.5 sm:mb-2.5 text-2xl sm:text-4xl xl:text-5xl font-medium tracking-tighter leading-none text-ink text-balance wrap-break-word">
                 {product.title}
               </h1>
-              <p className="text-muted leading-relaxed">
+              <p className="max-sm:text-sm text-muted leading-normal sm:leading-relaxed">
                 {product.description}
               </p>
             </div>
@@ -264,11 +264,11 @@ export const ProductDetails = () => {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <p className="flex flex-col text-ink whitespace-nowrap">
                 {product?.discountedPrice && (
-                  <span className="text-muted line-through">
+                  <span className="max-sm:text-sm text-muted line-through">
                     {formatPrice(product.price)} AZN
                   </span>
                 )}
-                <span className="text-3xl lg:text-4xl font-semibold tracking-tighter">
+                <span className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tighter">
                   {formatPrice(price)} AZN
                 </span>
               </p>
@@ -328,21 +328,21 @@ export const ProductDetails = () => {
         </div>
 
         <div className="mt-3 lg:mt-5 grid lg:grid-cols-3 gap-3 lg:gap-5">
-          <div className="min-w-0 lg:col-span-2 px-5.5 pt-5.5 pb-2.5 lg:px-11 lg:pt-9.5 lg:pb-5.5 bg-white rounded-panel">
+          <div className="min-w-0 lg:col-span-2 px-4.5 pt-4.5 pb-2 sm:px-5.5 sm:pt-5.5 sm:pb-2.5 lg:px-11 lg:pt-9.5 lg:pb-5.5 bg-white rounded-panel">
             <h2
               id="specs-title"
-              className="mb-3 text-3xl lg:text-4xl font-medium tracking-tighter text-ink wrap-break-word"
+              className="mb-1.5 sm:mb-3 text-xl sm:text-3xl lg:text-4xl font-medium tracking-tighter text-ink wrap-break-word"
             >
               Texniki xüsusiyyətlər
             </h2>
-            <table aria-labelledby="specs-title" className="w-full text-left">
+            <table aria-labelledby="specs-title" className="w-full text-left max-sm:text-sm">
               <tbody className="divide-y divide-line">
                 {specs.map(({ label, value }) => (
                   <tr key={label}>
-                    <th scope="row" className="w-2/5 py-3.5 pr-3 font-normal text-muted">
+                    <th scope="row" className="w-2/5 py-2 sm:py-3.5 pr-3 font-normal text-muted">
                       {label}
                     </th>
-                    <td className="py-3.5 font-semibold text-ink wrap-break-word">
+                    <td className="py-2 sm:py-3.5 max-sm:text-balance font-semibold text-ink wrap-break-word">
                       {value}
                     </td>
                   </tr>
@@ -351,13 +351,13 @@ export const ProductDetails = () => {
             </table>
           </div>
 
-          <ul className="rooms min-w-0 flex flex-col gap-3 lg:gap-4">
+          <ul className="rooms min-w-0 flex flex-col gap-2 sm:gap-3 lg:gap-4">
             {facts.map(({ Icon, title, text }) => (
               <li
                 key={title}
-                className="flex-1 p-4.5 lg:p-6 flex items-start lg:items-center gap-3.5 rounded-2xl bg-(--wall) text-ink"
+                className="flex-1 px-4 py-2.5 sm:p-4.5 lg:p-6 flex items-center sm:items-start lg:items-center gap-3 sm:gap-3.5 rounded-2xl bg-(--wall) text-ink max-sm:text-sm"
               >
-                <Icon size={26} className="shrink-0" aria-hidden />
+                <Icon size={26} className="shrink-0 max-sm:size-5.5" aria-hidden />
                 <div className="min-w-0">
                   <p className="font-semibold">{title}</p>
                   <p>{text}</p>

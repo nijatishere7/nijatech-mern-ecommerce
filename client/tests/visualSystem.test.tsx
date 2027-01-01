@@ -49,10 +49,13 @@ beforeEach(() => {
 });
 
 describe("the one product card", () => {
-  const rows = () =>
-    [...document.querySelectorAll("dl > div")].map((row) =>
-      [...row.children].map((cell) => cell.textContent),
-    );
+  // A cell can hold a second, shorter text for phones.
+  const wideText = (cell: Element) =>
+    (cell.querySelector(".max-sm\\:hidden") ?? cell).textContent;
+  const phoneText = (cell: Element) =>
+    (cell.querySelector(".sm\\:hidden") ?? cell).textContent;
+  const rows = (text = wideText) =>
+    [...document.querySelectorAll("dl > div")].map((row) => [...row.children].map(text));
 
   const showsEverything = () => {
     expect(rows()).toEqual([
@@ -311,8 +314,27 @@ describe("the one product card", () => {
   };
   const showsShortTexts = (card: HTMLElement) => {
     expect(card.querySelector("h3")!.textContent).toBe("Apple MacBook Air 13 M5");
-    expect(within(card).getByText("Ekran").nextElementSibling!.textContent).toBe("13.6 düym, 60 Hz");
+    expect(wideText(within(card).getByText("Ekran").nextElementSibling!)).toBe("13.6 düym, 60 Hz");
   };
+
+  // At 390px a longer value would need a second line.
+  it.each([
+    ["Laptops", { processor: "Intel Core i7-13650HX" }, "Prosessor", "i7-13650HX"],
+    ["Laptops", { processor: "Intel Core Ultra 7 256V" }, "Prosessor", "Ultra 7 256V"],
+    ["Laptops", { processor: "Intel Core 7 240H" }, "Prosessor", "Core 7 240H"],
+    ["Processors", { processor: "AMD Ryzen 7 9800X3D" }, "Prosessor", "Ryzen 7 9800X3D"],
+    ["Laptops", { screen: "15.6 düym, 1920×1080, 165 Hz" }, "Ekran", "15.6″, 165 Hz"],
+    ["Monitors", { screen: "26.5 düym, 2560×1440, 240 Hz" }, "Ekran", "26.5″, QHD, 240 Hz"],
+    ["Monitors", { screen: "34 düym, 3440×1440, 165 Hz" }, "Ekran", "34″, 3440×1440, 165 Hz"],
+    ["Monitors", { specs: [{ label: "Girişlər", value: "2 × HDMI 2.1, 1 × DisplayPort 1.4" }] }, "Girişlər", "2 × HDMI, 1 × DP"],
+    ["Graphics Cards", { specs: [{ label: "Qrafik prosessor", value: "NVIDIA GeForce RTX 5060 Ti" }] }, "Qrafik çip", "RTX 5060 Ti"],
+    ["Headphones", { specs: [{ label: "Qoşulma", value: "Simsiz (Bluetooth)" }] }, "Qoşulma", "Bluetooth"],
+  ])("has a short text for phones: %s %o", async (category, extra, label, value) => {
+    await openCard({ processor: null, ram: null, memory: null, screen: null, category, ...extra });
+
+    expect(rows(phoneText)[0]).toEqual([label, value]);
+    expect(document.querySelector("dd")!.className).toContain("max-sm:truncate");
+  });
 
   it.each([
     ["Qrafik prosessor", "NVIDIA GeForce RTX 5060 Ti", "RTX 5060 Ti"],
