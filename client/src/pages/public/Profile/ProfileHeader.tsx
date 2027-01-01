@@ -133,7 +133,7 @@ export const ProfileHeader = ({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word">
               {user.name}
             </h1>
             <p className="mt-2 wrap-break-word">{user.email}</p>
