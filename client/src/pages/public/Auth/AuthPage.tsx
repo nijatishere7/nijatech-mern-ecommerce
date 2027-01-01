@@ -17,7 +17,6 @@ import API from "@/api/axios";
 
 // Utils
 import {
-  PASSWORD_HINT,
   getEmailError,
   getErrorMessage,
   getNewPasswordError,
@@ -132,33 +131,33 @@ export const AuthPage = () => {
   if (isAuthenticated) return null;
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-white p-6 sm:p-10 rounded-panel">
-        <div className="flex bg-page p-1.5 rounded-2xl mb-8">
+    <div className="sm:min-h-[85vh] flex items-center justify-center px-4 pt-10 pb-14 sm:py-12">
+      <div className="max-w-md w-full space-y-3.5 sm:space-y-8 bg-white p-5 sm:p-10 rounded-panel">
+        <div className="flex bg-page p-1 sm:p-1.5 rounded-2xl mb-3.5 sm:mb-8">
           <button
             onClick={() => switchForm(true)}
             aria-pressed={isLogin}
-            className={`flex-1 min-h-11 text-sm font-semibold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
+            className={`flex-1 min-h-10 sm:min-h-11 text-sm font-semibold rounded-xl transition-all ${isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
           >
             Daxil Ol
           </button>
           <button
             onClick={() => switchForm(false)}
             aria-pressed={!isLogin}
-            className={`flex-1 min-h-11 text-sm font-semibold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
+            className={`flex-1 min-h-10 sm:min-h-11 text-sm font-semibold rounded-xl transition-all ${!isLogin ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"}`}
           >
             Qeydiyyat
           </button>
         </div>
 
         <div className="text-center">
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-tighter leading-tight text-ink">
+          <h1 className="text-2xl sm:text-4xl font-medium tracking-tighter leading-tight text-ink">
             {isLogin ? "Yenidən xoş gördük!" : "Hesab Yaradın"}
           </h1>
         </div>
 
         <form
-          className="mt-8 space-y-4"
+          className="sm:mt-8 space-y-3 sm:space-y-4 max-sm:[&>div>p]:mt-1.5"
           onSubmit={handleSubmit}
           {...formProps}
         >
@@ -166,7 +165,7 @@ export const AuthPage = () => {
             <div className="relative group">
               <label
                 htmlFor="auth-name"
-                className="text-sm font-semibold text-muted ml-1 mb-2 block"
+                className="text-sm font-semibold text-muted ml-1 mb-1.5 sm:mb-2 block"
               >
                 Ad Soyad
               </label>
@@ -178,7 +177,7 @@ export const AuthPage = () => {
                   {...getFieldProps("auth-name")}
                   type="text"
                   autoComplete="name"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 h-12 sm:h-auto py-2 sm:py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="Nicat Allahverdiyev"
                   value={formData.name}
                   onChange={(e) =>
@@ -196,7 +195,7 @@ export const AuthPage = () => {
           <div className="relative group">
             <label
               htmlFor="auth-email"
-              className="text-sm font-semibold text-muted ml-1 mb-2 block"
+              className="text-sm font-semibold text-muted ml-1 mb-1.5 sm:mb-2 block"
             >
               Email
             </label>
@@ -208,7 +207,7 @@ export const AuthPage = () => {
                 {...getFieldProps("auth-email")}
                 type="email"
                 autoComplete="email"
-                className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-4 h-12 sm:h-auto py-2 sm:py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="example@mail.com"
                 value={formData.email}
                 onChange={(e) =>
@@ -223,7 +222,7 @@ export const AuthPage = () => {
           </div>
 
           <div className="relative group">
-            <div className="flex justify-between items-center mb-2">
+            <div className="flex justify-between items-center mb-1.5 sm:mb-2">
               <label
                 htmlFor="auth-password"
                 className="text-sm font-semibold text-muted ml-1 block"
@@ -247,7 +246,7 @@ export const AuthPage = () => {
                 {...getFieldProps("auth-password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete={isLogin ? "current-password" : "new-password"}
-                className="block w-full pl-12 pr-12 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                className="block w-full pl-12 pr-12 h-12 sm:h-auto py-2 sm:py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) =>
@@ -266,7 +265,6 @@ export const AuthPage = () => {
             <FieldNote
               id="auth-password"
               error={errors["auth-password"]}
-              hint={isLogin ? undefined : PASSWORD_HINT}
             />
           </div>
 
@@ -274,7 +272,7 @@ export const AuthPage = () => {
             <div className="relative group">
               <label
                 htmlFor="auth-confirm"
-                className="text-sm font-semibold text-muted ml-1 mb-2 block"
+                className="text-sm font-semibold text-muted ml-1 mb-1.5 sm:mb-2 block"
               >
                 Şifrə Təkrarı
               </label>
@@ -286,7 +284,7 @@ export const AuthPage = () => {
                   {...getFieldProps("auth-confirm")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  className="block w-full pl-12 pr-4 py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
+                  className="block w-full pl-12 pr-4 h-12 sm:h-auto py-2 sm:py-4 text-base sm:text-sm bg-page border border-transparent rounded-xl focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all aria-invalid:border-red-500 font-medium"
                   placeholder="••••••••"
                   value={formData.confirmPassword}
                   onChange={(e) =>
@@ -309,7 +307,7 @@ export const AuthPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary w-full group"
+            className="btn-primary w-full max-sm:mt-1.5 group"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={20} />

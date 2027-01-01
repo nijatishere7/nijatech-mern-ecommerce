@@ -62,7 +62,13 @@ export const BrandsPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="flex flex-wrap justify-center gap-2">
+            {/* Phones have only the search, unless a letter was chosen before the
+                phone was turned. */}
+            <div
+              className={`flex flex-wrap justify-center gap-2 ${
+                activeLetter === "Hamısı" ? "max-md:hidden" : ""
+              }`}
+            >
               {alphabet.map((letter) => (
                 <button
                   key={letter}

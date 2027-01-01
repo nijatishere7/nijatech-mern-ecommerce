@@ -18,6 +18,7 @@ import {
   getCardSpecs,
   getDiscountPercent,
   getMaxQuantity,
+  getPhoneSpecs,
   getShortTitle,
 } from "@/utils";
 import { useAddToCart } from "@/hooks/useAddToCart";
@@ -44,6 +45,17 @@ const PHOTO_WIDTHS: Record<string, string> = {
 };
 const PHOTO_WIDTH = "[--photo:88%]";
 
+// Two texts, of which phones show the short one.
+const PhoneText = ({ text, short }: { text: string; short: string }) =>
+  text === short ? (
+    text
+  ) : (
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="max-sm:hidden">{text}</span>
+    </>
+  );
+
 export const ProductCard = ({
   product,
   onAddToCart,
@@ -55,6 +67,7 @@ export const ProductCard = ({
   const addToCart = useAddToCart();
 
   const discount = getDiscountPercent(product);
+  const phoneSpecs = getPhoneSpecs(product);
   const isSoldOut = getMaxQuantity(product) === 0;
 
   const [isAdded, setIsAdded] = useState(false);
@@ -73,14 +86,14 @@ export const ProductCard = ({
   return (
     // On phones a white card with the photo on the left. On wider screens the
     // photo stands on top, in an arch.
-    <article className="group relative flex max-sm:gap-3 max-sm:p-2.5 max-sm:pr-3 max-sm:rounded-2xl max-sm:bg-white sm:flex-col">
+    <article className="group relative flex max-sm:gap-2 max-sm:p-2.5 max-sm:rounded-2xl max-sm:bg-white sm:flex-col">
       <div
-        className={`room room-arch shrink-0 max-sm:w-26.5 max-sm:min-h-42 px-1.5 pb-6 sm:h-67 sm:px-3.5 sm:pb-8 ${
+        className={`room room-arch shrink-0 max-sm:w-28 max-sm:min-h-42 px-1.5 pb-8 sm:h-67 sm:px-3.5 ${
           PHOTO_WIDTHS[product.category] ?? PHOTO_WIDTH
         }`}
       >
         {discount > 0 && (
-          <div className="absolute top-4.5 left-1/2 -translate-x-1/2 z-20 bg-white text-ink text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg">
+          <div className="absolute top-3 sm:top-4.5 left-1/2 -translate-x-1/2 z-20 bg-white text-ink text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg">
             -{discount}%
           </div>
         )}
@@ -89,7 +102,7 @@ export const ProductCard = ({
           alt={product?.title}
           iconSize={48}
           loading="lazy"
-          className="relative z-10 mx-auto w-(--photo) h-20 sm:h-37 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
+          className="relative z-10 mx-auto w-(--photo) max-sm:w-full h-24 sm:h-37 object-contain object-bottom group-hover:scale-105 origin-bottom transition-transform duration-300"
         />
       </div>
 
@@ -106,21 +119,23 @@ export const ProductCard = ({
         </h3>
 
         <dl className="mt-1.5 sm:min-h-32 text-xs sm:text-sm">
-          {getCardSpecs(product, isCompact).map(({ label, value }) => (
+          {getCardSpecs(product, isCompact).map(({ label, value }, index) => (
             <div
               key={label}
               className="flex justify-between gap-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg odd:bg-row"
             >
-              <dt className="shrink-0 text-muted">{label}</dt>
-              <dd className="min-w-0 wrap-break-word text-right font-semibold text-ink">
-                {value}
+              <dt className="shrink-0 text-muted">
+                <PhoneText text={label} short={phoneSpecs[index].label} />
+              </dt>
+              <dd className="min-w-0 max-sm:truncate max-sm:tracking-tight wrap-break-word text-right font-semibold text-ink">
+                <PhoneText text={value} short={phoneSpecs[index].value} />
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-auto pt-2 sm:pt-3 pl-2 sm:pl-2.5 flex flex-wrap items-end justify-between gap-1.5">
-          <p className="flex flex-col whitespace-nowrap tracking-tight">
+        <div className="mt-auto pt-2 sm:pt-3 pl-2 sm:pl-2.5 flex flex-wrap items-end justify-between sm:gap-1.5">
+          <p className="flex flex-col whitespace-nowrap tracking-tighter sm:tracking-tight">
             {product?.discountedPrice && (
               <span className="text-xs sm:text-sm text-muted line-through">
                 {formatPrice(product.price)} AZN
@@ -131,7 +146,7 @@ export const ProductCard = ({
             </span>
           </p>
 
-          <div className="relative z-30 ml-auto flex items-center gap-1">
+          <div className="relative z-30 ml-auto flex items-center sm:gap-1">
             <button
               onClick={() => dispatch(toggleWishlist(product))}
               aria-label={`${product.title}: istək siyahısına əlavə et`}

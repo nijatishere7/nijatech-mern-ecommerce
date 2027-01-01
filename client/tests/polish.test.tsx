@@ -129,6 +129,11 @@ describe("the home page", () => {
       // Low enough to stand on the floor, high enough to clear the dots.
       expect(offer.parentElement!.className).toContain("md:pb-14");
       expect(offer.nextElementSibling).toBeNull();
+      // Phones: at the end of a block with room for the longest text.
+      expect(offer.className).toContain("mt-auto");
+      expect(offer.parentElement!.className).toContain("min-h-71");
+      for (const text of [title, title.nextElementSibling!])
+        expect(text.className).toContain("max-md:line-clamp-2");
       expect(offer.textContent).toContain("AZN");
     });
   });
@@ -179,9 +184,11 @@ describe("the home page", () => {
     ];
     await openHome();
 
+    const wide = (cell: Element) =>
+      (cell.querySelector(".max-sm\\:hidden") ?? cell).textContent;
     const cards = screen.getAllByRole("article").map((card) => [
       card.querySelector("h3")!.textContent,
-      within(card).getByText("Ekran").nextElementSibling!.textContent,
+      wide(within(card).getByText("Ekran").nextElementSibling!),
     ]);
     expect(cards).toEqual([
       ["Apple MacBook Air 13 M5", "13.6 düym, 60 Hz"],
@@ -246,6 +253,20 @@ describe("the home page", () => {
     expect([...tabs.children].map((tab) => tab.textContent)).toEqual([
       "Endirimlər",
       "Yeni məhsullar",
+    ]);
+  });
+
+  it("keeps the last of the eight discounts for headphones", async () => {
+    catalog = sampleCatalog.map(({ title }) => sample(title));
+    await openHome();
+
+    const titles = screen.getAllByRole("article").map((card) => card.querySelector("h3")!.textContent);
+    expect(titles).toHaveLength(8);
+    expect(titles.slice(4)).toEqual([
+      "Acer Nitro V 15",
+      "Samsung Odyssey G7 28",
+      "LG UltraGear 27GR75Q-B",
+      "Sony WH-1000XM6",
     ]);
   });
 
@@ -345,6 +366,17 @@ describe("the brands page", () => {
     const logo = link.querySelector("img");
     expect(logo?.getAttribute("src")).toBe(src);
     expect(logo?.getAttribute("alt")).toBe(alt);
+  });
+
+  it("shows the letters on phones only while one is chosen", async () => {
+    await openBrands();
+    const letter = await screen.findByRole("button", { name: "A" });
+    const all = screen.getByRole("button", { name: "Hamısı" });
+    expect(all.parentElement!.className).toContain("max-md:hidden");
+
+    fireEvent.click(letter);
+
+    expect(all.parentElement!.className).not.toContain("max-md:hidden");
   });
 
   it("repeats the name only below a logo without it", async () => {

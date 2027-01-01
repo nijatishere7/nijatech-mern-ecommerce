@@ -19,8 +19,14 @@ export const HomePageProducts = () => {
     if (!products.length) return [];
 
     switch (activeTab) {
-      case "discount":
-        return products.filter((p) => p.discountedPrice).slice(0, 8);
+      case "discount": {
+        // The last card is for headphones, so that not only laptops and
+        // monitors fill the list.
+        const offers = products.filter((p) => p.discountedPrice);
+        const last = offers.find((p) => p.category === "Headphones");
+        if (!last) return offers.slice(0, 8);
+        return [...offers.filter((p) => p !== last).slice(0, 7), last];
+      }
       case "new":
         return [...products].reverse().slice(0, 8);
       default:

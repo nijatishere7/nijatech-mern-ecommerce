@@ -89,28 +89,30 @@ export const HomePageHero = () => {
                 className="relative h-full min-h-140 md:min-h-116 flex flex-col md:flex-row"
               >
                 {/* The button and price stand on the floor, in the same place on
-                    every slide. A long title grows upwards. */}
-                <div className="relative z-10 min-w-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
+                    every slide. A long title grows upwards. On phones they stand
+                    at the end of a block that has room for two title lines and two
+                    lines of text. */}
+                <div className="relative z-10 min-w-0 min-h-71 sm:min-h-80 md:min-h-0 md:w-1/2 px-5.5 pt-7 md:pt-10 md:pb-14 md:pl-10 md:pr-0 lg:pl-15 flex flex-col items-start gap-4 md:gap-5 md:justify-end">
                   {product.discountedPrice && (
                     <p className="bg-ink text-white px-3 py-1 rounded-lg text-sm font-semibold">
                       Endirim -{getDiscountPercent(product)}%
                     </p>
                   )}
-                  <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 pb-1.5">
+                  <h2 className="max-w-full text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-medium tracking-tighter leading-none wrap-break-word line-clamp-3 max-md:line-clamp-2 pb-1.5">
                     {product.title}
                   </h2>
-                  <p className="text-base sm:text-lg max-w-sm line-clamp-3">
+                  <p className="text-base sm:text-lg max-w-sm line-clamp-3 max-md:line-clamp-2">
                     {getShortDescription(product.description)}
                   </p>
 
-                  <div className="md:mt-9 flex flex-wrap items-center md:items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
+                  <div className="mt-auto md:mt-9 flex flex-wrap items-end gap-x-5 md:max-lg:gap-x-4 gap-y-3">
                     <Link
                       to={`/product/${product._id}`}
                       className="btn-primary"
                     >
                       Məhsula bax
                     </Link>
-                    <p className="flex items-baseline gap-2 md:flex-col-reverse md:items-start md:gap-0 whitespace-nowrap">
+                    <p className="flex flex-col-reverse items-start whitespace-nowrap">
                       <span className="text-xl sm:text-2xl md:max-lg:text-xl font-semibold tracking-tight">
                         {formatPrice(product.discountedPrice || product.price)}{" "}
                         AZN

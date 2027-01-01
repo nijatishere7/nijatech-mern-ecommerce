@@ -192,13 +192,13 @@ describe("the login page", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("explains the password rules of a new account", async () => {
+  it("explains the password rules of a new account only when they are broken", async () => {
     const sent = await stubApi(() => [201, user]);
     await openAuth();
     submit();
     fireEvent.click(screen.getByRole("button", { name: "Qeydiyyat" }));
     expect(isWrong("Email")).toBe(false);
-    expect(note("Şifrə")).toBe("Ən az 6 simvol");
+    expect(screen.queryByText("Ən az 6 simvol")).toBeNull();
 
     type("Ad Soyad", "Aysel");
     type("Email", "a@example.com");
@@ -207,6 +207,7 @@ describe("the login page", () => {
     submit();
 
     expect(isWrong("Şifrə")).toBe(true);
+    expect(note("Şifrə")).toMatch(/ən az 6 simvol/);
     expect(note("Şifrə Təkrarı")).toMatch(/düşmür/);
     expect(sent).toHaveLength(0);
   });
