@@ -376,4 +376,103 @@ describe("the profile picture", () => {
     expect((await screen.findByAltText("Profil şəkli")).getAttribute("src")).toBe("/new.png");
     expect(input.disabled).toBe(false);
   });
+
+  describe("removal", () => {
+    const removeButton = () => screen.queryByRole("button", { name: "Şəkli sil" });
+    const savedUser = () => JSON.parse(localStorage.getItem("userInfo")!);
+
+    // Opens the profile of someone with or without a picture.
+    const openProfile = async (avatar: string, status = 200) => {
+      localStorage.setItem("userInfo", JSON.stringify({ ...user, avatar }));
+      vi.resetModules();
+      const sent: string[] = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async ({ method, url }: Request) => {
+          sent.push(`${method} ${new URL(url).pathname}`);
+          const body = status < 400 ? { _id: user._id, avatar: "" } : { message: "Server xətası" };
+          return new Response(JSON.stringify(body), {
+            status,
+            headers: { "Content-Type": "application/json" },
+          });
+        }),
+      );
+      const { default: API } = await import("@/api/axios");
+      API.defaults.adapter = async (config) => ({
+        data: [],
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      });
+      const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
+      await open(ProfilePage, "/profile");
+      return sent;
+    };
+
+    it("is offered only when there is a picture", async () => {
+      await openProfile("");
+
+      expect(removeButton()).toBeNull();
+      expect(screen.getByLabelText("Profil şəklini dəyiş")).toBeTruthy();
+    });
+
+    it("brings back the first letter of the name, also after a reload", async () => {
+      const sent = await openProfile("/old.png");
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Bəli, sil"));
+
+      await waitFor(() => expect(screen.queryByAltText("Profil şəkli")).toBeNull());
+      expect(sent).toEqual(["DELETE /api/auth/profile/avatar"]);
+      expect(screen.getByText("A")).toBeTruthy();
+      expect(removeButton()).toBeNull();
+      expect(savedUser()).toEqual({ ...user, avatar: "" });
+      // The camera button stays and works again.
+      expect(field("Profil şəklini dəyiş").disabled).toBe(false);
+    });
+
+    it("sends nothing when the question is refused", async () => {
+      const sent = await openProfile("/old.png");
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Xeyr"));
+
+      await waitFor(() => expect(document.querySelector(".swal2-container")).toBeNull());
+      expect(sent).toEqual([]);
+      expect(screen.getByAltText("Profil şəkli")).toBeTruthy();
+    });
+
+    it("keeps the picture and says why when it fails", async () => {
+      await openProfile("/old.png", 500);
+
+      fireEvent.click(removeButton()!);
+      fireEvent.click(await screen.findByText("Bəli, sil"));
+
+      expect(await screen.findByText("Server xətası")).toBeTruthy();
+      expect(screen.getByAltText("Profil şəkli").getAttribute("src")).toBe("/old.png");
+      expect(savedUser().avatar).toBe("/old.png");
+      expect(removeButton()).toHaveProperty("disabled", false);
+    });
+  });
+
+  it("can be the same file again, which needs an empty file field", async () => {
+    localStorage.setItem("userInfo", JSON.stringify(user));
+    const { default: API } = await import("@/api/axios");
+    API.defaults.adapter = async (config) => ({
+      data: [],
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+    });
+    const { ProfilePage } = await import("@/pages/public/Profile/ProfilePage");
+    await open(ProfilePage, "/profile");
+
+    const input = field("Profil şəklini dəyiş");
+    const setValue = vi.spyOn(input, "value", "set");
+    fireEvent.change(input, { target: { files: [new File(["x"], "a.png")] } });
+
+    await waitFor(() => expect(setValue).toHaveBeenCalledWith(""));
+  });
 });

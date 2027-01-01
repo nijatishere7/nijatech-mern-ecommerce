@@ -2,13 +2,14 @@
 import { useState, type ChangeEvent } from "react";
 
 // Icons
-import { Camera, LogOut, ShieldCheck } from "lucide-react";
+import { Camera, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "@/redux/store";
 import { setUser } from "@/redux/slices/authSlice";
 import { clearCart } from "@/redux/slices/cartSlice";
+import { useRemoveAvatarMutation } from "@/redux/services/userApi";
 
 // Axios
 import API from "@/api/axios";
@@ -22,6 +23,7 @@ import { Link, useNavigate } from "react-router";
 
 // Utils
 import { formatPrice, getErrorMessage, getOrdersTotal } from "@/utils";
+import { confirmAction } from "@/utils/confirm";
 import { PROFILE_TABS } from "./profileTabs";
 
 // Types
@@ -49,10 +51,13 @@ export const ProfileHeader = ({
   const cartItems = useSelector((state: RootState) => state.cart.items);
 
   const [uploading, setUploading] = useState(false);
+  const [removeAvatar, { isLoading: isRemoving }] = useRemoveAvatarMutation();
+  const isBusy = uploading || isRemoving;
 
   const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = ""; // or choosing the same file again does nothing
 
     const formData = new FormData();
     formData.append("image", file);
@@ -71,6 +76,23 @@ export const ProfileHeader = ({
       );
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    const isConfirmed = await confirmAction({
+      title: "Profil şəkli silinsin?",
+      text: "Yerində adınızın baş hərfi görünəcək.",
+      confirmText: "Bəli, sil",
+      isDanger: true,
+    });
+    if (!isConfirmed) return;
+
+    try {
+      dispatch(setUser(await removeAvatar().unwrap()));
+      toast.success("Profil şəkli silindi");
+    } catch (error) {
+      toast.error(getErrorMessage(error) || "Şəkil silinərkən xəta baş verdi");
     }
   };
 
@@ -121,12 +143,12 @@ export const ProfileHeader = ({
               id="avatar-upload"
               type="file"
               className="sr-only"
-              disabled={uploading}
+              disabled={isBusy}
               onChange={handleAvatarChange}
               accept="image/*"
             />
 
-            {uploading && (
+            {isBusy && (
               <div className="absolute inset-0 rounded-full flex items-center justify-center bg-white/60">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
@@ -137,6 +159,15 @@ export const ProfileHeader = ({
               {user.name}
             </h1>
             <p className="mt-2 wrap-break-word">{user.email}</p>
+            {user.avatar && (
+              <button
+                onClick={handleAvatarRemove}
+                disabled={isBusy}
+                className="-mb-2 min-h-9 inline-flex items-center gap-1.5 text-sm font-medium hover:text-red-700 disabled:opacity-50 transition-colors"
+              >
+                <Trash2 size={15} /> Şəkli sil
+              </button>
+            )}
           </div>
         </div>
 

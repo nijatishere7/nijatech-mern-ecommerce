@@ -28,6 +28,10 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["User"],
     }),
+    removeAvatar: builder.mutation<Pick<User, "_id" | "avatar">, void>({
+      query: () => ({ url: "/auth/profile/avatar", method: "DELETE" }),
+      invalidatesTags: ["User"],
+    }),
     updateUserRole: builder.mutation<User, { id: string; role: Role }>({
       query: ({ id, role }) => ({
         url: `/users/${id}`,
@@ -42,6 +46,7 @@ export const userApi = baseApi.injectEndpoints({
 export const {
   useSearchUsersQuery,
   useDeleteUserMutation,
+  useRemoveAvatarMutation,
   useUpdateUserRoleMutation,
   useUpdateProfileMutation,
 } = userApi;

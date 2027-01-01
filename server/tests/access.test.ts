@@ -22,6 +22,7 @@ const signedInRoutes: [Method, string][] = [
   ["put", "/api/auth/profile"],
   ["delete", "/api/auth/profile"],
   ["put", "/api/auth/profile/avatar"],
+  ["delete", "/api/auth/profile/avatar"],
   ["post", "/api/orders"],
   ["get", "/api/orders/myorders"],
   ["delete", `/api/orders/${ID}`],

@@ -258,3 +258,15 @@ export const updateAvatar: RequestHandler = async (req, res) => {
     res.status(404).json({ message: "İstifadəçi tapılmadı" });
   }
 };
+
+export const removeAvatar: RequestHandler = async (req, res) => {
+  // Answers with the user from before the change, so with the old picture.
+  const user = await User.findByIdAndUpdate(req.user._id, { avatar: "" });
+
+  if (user) {
+    await deleteImage(user.avatar);
+    res.json({ _id: user._id, avatar: "" });
+  } else {
+    res.status(404).json({ message: "İstifadəçi tapılmadı" });
+  }
+};

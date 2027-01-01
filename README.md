@@ -49,7 +49,7 @@ This project was designed and developed end-to-end, including the frontend archi
 ### Accounts & Security
 - Register and login with JWT (7 days, in an httpOnly cookie), passwords hashed with bcrypt
 - Profile edit; a password change requires the current password
-- Avatar upload to Cloudinary
+- Avatar upload to Cloudinary, and removal
 - Forgot password by email: SHA-256-hashed reset token, valid for 1 hour
 - Route guards on the API (`protect`, `isAdmin`) and the client (`/admin` is admin-only)
 

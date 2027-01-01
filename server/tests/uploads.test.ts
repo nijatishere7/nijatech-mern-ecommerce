@@ -198,3 +198,38 @@ describe("replaced avatars", () => {
     expect((await User.findById(user._id))!.avatar).toBe(res.body.avatar);
   });
 });
+
+describe("removing the avatar", () => {
+  const remove = (user: UserDocument) =>
+    api().delete("/api/auth/profile/avatar").set(sessionOf(user));
+
+  it("clears it and deletes the picture from Cloudinary", async () => {
+    const user = await createUser({ avatar: `${FOLDER_URL}/avatar-old.jpg`, phone: "123" });
+    const other = await createUser({ avatar: `${FOLDER_URL}/avatar-other.jpg` });
+
+    const res = await remove(user);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ _id: user.id, avatar: "" });
+    expect(await User.findById(user._id)).toMatchObject({ avatar: "", phone: "123" });
+    expect((await User.findById(other._id))!.avatar).toBe(other.avatar);
+    expect(destroy.mock.calls.map(([id]) => id)).toEqual(["nijatech_uploads/avatar-old"]);
+  });
+
+  it("is fine when there is no picture", async () => {
+    const res = await remove(await createUser());
+
+    expect(res.status).toBe(200);
+    expect(res.body.avatar).toBe("");
+    expect(destroy).not.toHaveBeenCalled();
+  });
+
+  it("still clears it when Cloudinary fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    destroy.mockRejectedValue(new Error("Cloudinary is down"));
+    const user = await createUser({ avatar: `${FOLDER_URL}/avatar-old.jpg` });
+
+    expect((await remove(user)).status).toBe(200);
+    expect((await User.findById(user._id))!.avatar).toBe("");
+  });
+});
