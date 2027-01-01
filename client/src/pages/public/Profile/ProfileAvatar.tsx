@@ -23,7 +23,7 @@ import { confirmAction } from "@/utils/confirm";
 import type { User } from "@/types";
 
 const CHOICE =
-  "w-full min-h-11 px-4 flex items-center gap-3 text-left text-sm font-medium hover:bg-page transition-colors";
+  "min-h-11 lg:min-h-10 px-2.5 lg:px-4 flex items-center gap-2 rounded-xl text-sm font-medium whitespace-nowrap hover:bg-page transition-colors";
 
 const CameraBadge = () => (
   <span className="absolute z-10 -right-0.5 -bottom-0.5 lg:right-0 lg:bottom-0 size-7 lg:size-8 flex items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-sm group-hover:scale-110 group-has-focus-visible:ring-2 group-has-focus-visible:ring-primary transition-transform">
@@ -164,8 +164,15 @@ export const ProfileAvatar = ({ user }: { user: User }) => {
         )}
       </div>
 
-      {isMenuOpen && (
-        <div className="absolute z-20 left-0 top-full mt-2 w-44 py-1.5 bg-white rounded-2xl shadow-md">
+      {/* On phones it is as wide as the card below it. On large screens it is a
+          row, which fits above the tabs. */}
+      {user.avatar && (
+        <div
+          hidden={!isMenuOpen}
+          className={`absolute z-20 left-0 top-full mt-2 w-37 lg:w-max p-1.5 lg:p-1 flex flex-col lg:flex-row bg-white rounded-2xl shadow-md origin-top-left transition-[opacity,scale,translate,display] transition-discrete duration-150 ease-out starting:opacity-0 starting:scale-95 starting:-translate-y-1 ${
+            isMenuOpen ? "" : "opacity-0 scale-95 -translate-y-1 pointer-events-none"
+          }`}
+        >
           <button
             onClick={() => {
               closeMenu();

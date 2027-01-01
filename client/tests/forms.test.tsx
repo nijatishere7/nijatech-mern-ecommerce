@@ -456,6 +456,18 @@ describe("the profile picture", () => {
       expect(menuButton()!.getAttribute("aria-expanded")).toBe("false");
     });
 
+    it("stays in the page while closed, so it can fade out", async () => {
+      await openProfile("/old.png");
+      fireEvent.click(menuButton()!);
+      const menu = choice("Şəkli sil")!.parentElement!;
+      expect(menu.hidden).toBe(false);
+
+      fireEvent.click(menuButton()!);
+
+      expect(menu.isConnected).toBe(true);
+      expect(menu.hidden).toBe(true);
+    });
+
     it("gives the focus back to its button after Escape", async () => {
       await openProfile("/old.png");
       fireEvent.click(menuButton()!);
