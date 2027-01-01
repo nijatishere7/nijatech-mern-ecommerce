@@ -377,8 +377,9 @@ describe("the profile picture", () => {
     expect(input.disabled).toBe(false);
   });
 
-  describe("removal", () => {
-    const removeButton = () => screen.queryByRole("button", { name: "Şəkli sil" });
+  describe("menu", () => {
+    const choice = (name: string) => screen.queryByRole("button", { name });
+    const menuButton = () => choice("Profil şəkli");
     const savedUser = () => JSON.parse(localStorage.getItem("userInfo")!);
 
     // Opens the profile of someone with or without a picture.
@@ -410,23 +411,72 @@ describe("the profile picture", () => {
       return sent;
     };
 
-    it("is offered only when there is a picture", async () => {
+    it("is there only when there is a picture, else the file window opens at once", async () => {
       await openProfile("");
 
-      expect(removeButton()).toBeNull();
-      expect(screen.getByLabelText("Profil şəklini dəyiş")).toBeTruthy();
+      expect(menuButton()).toBeNull();
+      const input = field("Profil şəklini dəyiş");
+      const openWindow = vi.fn();
+      input.addEventListener("click", openWindow);
+      fireEvent.click(document.querySelector(".lucide-camera")!);
+      expect(openWindow).toHaveBeenCalledOnce();
+    });
+
+    it("opens from the camera and offers to change or remove the picture", async () => {
+      await openProfile("/old.png");
+      expect(choice("Şəkli dəyiş")).toBeNull();
+      expect(choice("Şəkli sil")).toBeNull();
+
+      fireEvent.click(document.querySelector(".lucide-camera")!);
+
+      expect(menuButton()!.getAttribute("aria-expanded")).toBe("true");
+      expect(choice("Şəkli sil")).toBeTruthy();
+      const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+      const openWindow = vi.fn();
+      input.addEventListener("click", openWindow);
+      fireEvent.click(choice("Şəkli dəyiş")!);
+      expect(openWindow).toHaveBeenCalledOnce();
+      expect(choice("Şəkli dəyiş")).toBeNull();
+    });
+
+    it.each<[string, () => void]>([
+      ["Escape", () => fireEvent.keyDown(document.activeElement!, { key: "Escape" })],
+      ["a click elsewhere", () => fireEvent.pointerDown(document.body)],
+      ["a second click", () => fireEvent.click(menuButton()!)],
+      ["moving on with Tab", () => act(() => screen.getByText("Çıxış").focus())],
+    ])("closes with %s", async (_name, close) => {
+      await openProfile("/old.png");
+      menuButton()!.focus();
+      fireEvent.click(menuButton()!);
+      act(() => choice("Şəkli sil")!.focus());
+
+      close();
+
+      expect(choice("Şəkli sil")).toBeNull();
+      expect(menuButton()!.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("gives the focus back to its button after Escape", async () => {
+      await openProfile("/old.png");
+      fireEvent.click(menuButton()!);
+      act(() => choice("Şəkli sil")!.focus());
+
+      fireEvent.keyDown(choice("Şəkli sil")!, { key: "Escape" });
+
+      expect(document.activeElement).toBe(menuButton());
     });
 
     it("brings back the first letter of the name, also after a reload", async () => {
       const sent = await openProfile("/old.png");
 
-      fireEvent.click(removeButton()!);
+      fireEvent.click(menuButton()!);
+      fireEvent.click(choice("Şəkli sil")!);
       fireEvent.click(await screen.findByText("Bəli, sil"));
 
       await waitFor(() => expect(screen.queryByAltText("Profil şəkli")).toBeNull());
       expect(sent).toEqual(["DELETE /api/auth/profile/avatar"]);
       expect(screen.getByText("A")).toBeTruthy();
-      expect(removeButton()).toBeNull();
+      expect(menuButton()).toBeNull();
       expect(savedUser()).toEqual({ ...user, avatar: "" });
       // The camera button stays and works again.
       expect(field("Profil şəklini dəyiş").disabled).toBe(false);
@@ -435,7 +485,8 @@ describe("the profile picture", () => {
     it("sends nothing when the question is refused", async () => {
       const sent = await openProfile("/old.png");
 
-      fireEvent.click(removeButton()!);
+      fireEvent.click(menuButton()!);
+      fireEvent.click(choice("Şəkli sil")!);
       fireEvent.click(await screen.findByText("Xeyr"));
 
       await waitFor(() => expect(document.querySelector(".swal2-container")).toBeNull());
@@ -446,13 +497,14 @@ describe("the profile picture", () => {
     it("keeps the picture and says why when it fails", async () => {
       await openProfile("/old.png", 500);
 
-      fireEvent.click(removeButton()!);
+      fireEvent.click(menuButton()!);
+      fireEvent.click(choice("Şəkli sil")!);
       fireEvent.click(await screen.findByText("Bəli, sil"));
 
       expect(await screen.findByText("Server xətası")).toBeTruthy();
       expect(screen.getByAltText("Profil şəkli").getAttribute("src")).toBe("/old.png");
       expect(savedUser().avatar).toBe("/old.png");
-      expect(removeButton()).toHaveProperty("disabled", false);
+      expect(menuButton()).toHaveProperty("disabled", false);
     });
   });
 
