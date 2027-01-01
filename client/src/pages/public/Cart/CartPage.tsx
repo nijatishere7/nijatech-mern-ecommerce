@@ -223,7 +223,7 @@ export const CartPage = () => {
                     </span>
                   </div>
                   <div className="border-t border-ink/20 pt-4 flex flex-wrap items-baseline justify-between font-semibold">
-                    <span className="text-lg">Toplam:</span>
+                    <span className="sm:text-lg">Ümumi məbləğ:</span>
                     <span className="text-3xl tracking-tighter whitespace-nowrap">
                       {formatPrice(total)} AZN
                     </span>

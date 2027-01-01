@@ -115,6 +115,36 @@ describe("adding to the cart", () => {
   });
 });
 
+describe("the amount to pay is named in Azerbaijani", () => {
+  const TOTAL = /^Ümumi məbləğ:\s*210 AZN$/;
+
+  it("in the cart", async () => {
+    fillCart("cart_guest");
+    const { CartPage } = await import("@/pages/public/Cart");
+    await renderAt("/cart", <Route path="/cart" element={<CartPage />} />);
+
+    expect(screen.getByText("Ümumi məbləğ:").parentElement!.textContent).toMatch(TOTAL);
+    expect(document.body.textContent).not.toContain("Toplam");
+  });
+
+  it("in the checkout and its question", async () => {
+    signIn();
+    fillCart("cart_u1");
+    await openCheckout();
+    expect(screen.getByText("Ümumi məbləğ:").parentElement!.textContent).toMatch(TOTAL);
+
+    fireEvent.change(screen.getByLabelText("Tam ünvan"), { target: { value: HOME } });
+    fireEvent.submit(document.querySelector("#checkout-form")!);
+
+    expect((await screen.findByRole("dialog")).textContent).toContain("Ümumi məbləğ: 210 AZN");
+    expect(document.body.textContent).not.toContain("Toplam");
+
+    // Or the next test would find this question.
+    fireEvent.click(screen.getByText("Geri"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
 describe("who can open the checkout", () => {
   it("a guest logs in first, then comes back with the same cart", async () => {
     fillCart("cart_guest");

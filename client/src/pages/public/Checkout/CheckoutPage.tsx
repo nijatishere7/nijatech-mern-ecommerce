@@ -99,7 +99,7 @@ export const CheckoutPage = () => {
 
     const isConfirmed = await confirmAction({
       title: "Sifariş rəsmiləşdirilsin?",
-      text: `Toplam ödəniş: ${formatPrice(total)} AZN`,
+      text: `Ümumi məbləğ: ${formatPrice(total)} AZN`,
       confirmText: "Bəli, sifariş et",
       cancelText: "Geri",
     });
@@ -346,7 +346,7 @@ export const CheckoutPage = () => {
                   </span>
                 </div>
                 <div className="flex justify-between flex-wrap items-baseline text-xl sm:text-2xl font-semibold tracking-tight text-ink pt-1 sm:pt-3">
-                  <span>Toplam:</span>
+                  <span>Ümumi məbləğ:</span>
                   <span>{formatPrice(total)} AZN</span>
                 </div>
               </div>
