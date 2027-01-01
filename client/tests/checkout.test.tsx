@@ -123,7 +123,8 @@ describe("the amount to pay is named in Azerbaijani", () => {
     const { CartPage } = await import("@/pages/public/Cart");
     await renderAt("/cart", <Route path="/cart" element={<CartPage />} />);
 
-    expect(screen.getByText("Ümumi məbləğ:").parentElement!.textContent).toMatch(TOTAL);
+    expect(screen.getByText("Cəmi:").parentElement!.textContent).toBe("Cəmi:200 AZN");
+    expect(screen.getByText("Ümumi:").parentElement!.textContent).toBe("Ümumi:210 AZN");
     expect(document.body.textContent).not.toContain("Toplam");
   });
 
