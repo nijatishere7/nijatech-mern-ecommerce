@@ -462,12 +462,11 @@ describe("contacts and links", () => {
     ["/auth", true],
     ["/auth/", true],
     ["/faq", false],
-  ])("the footer on phones: %s, hidden %s", async (path, isHidden) => {
+  ])("the footer on %s, hidden %s", async (path, isHidden) => {
     const { MainLayout } = await import("@/components/layouts/MainLayout/MainLayout");
     await open(MainLayout, path);
 
-    const layout = document.querySelector("footer")!.parentElement!;
-    expect(layout.className.includes("max-sm:[&>footer]:hidden")).toBe(isHidden);
+    expect(document.querySelector("footer") === null).toBe(isHidden);
   });
 
   it("the footer has links to pages, not buttons", async () => {

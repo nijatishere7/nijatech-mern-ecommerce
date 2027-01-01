@@ -10,15 +10,15 @@ import { Footer } from "./Footer/Footer";
 import { Loading, SkipLink, Toasts } from "@/components/shared";
 
 export const MainLayout = () => {
-  // On phones the login page has no footer and fills just the visible screen,
-  // so the browser's bottom bar never covers half of the footer.
+  // The login page has no footer and fills just the visible screen, so no part
+  // of a footer shows at the bottom.
   const isAuth = useMatch("/auth");
 
   return (
     // The page takes the space that is left, so the footer never floats above
     // the bottom of the screen.
     <div
-      className={`min-h-screen flex flex-col ${isAuth ? "max-sm:min-h-dvh max-sm:[&>footer]:hidden" : ""}`}
+      className={`flex flex-col ${isAuth ? "min-h-dvh" : "min-h-screen"}`}
     >
       <SkipLink />
       <Toasts position="top-center" top={88} />
@@ -26,12 +26,12 @@ export const MainLayout = () => {
       <main
         id="main"
         tabIndex={-1}
-        className={`flex-1 outline-none ${isAuth ? "max-sm:grid" : ""}`}
+        className={`flex-1 outline-none ${isAuth ? "grid" : ""}`}
       >
         <Suspense
           fallback={
             // As high as the screen, so the footer doesn't jump.
-            <div className="min-h-screen">
+            <div className={isAuth ? "" : "min-h-screen"}>
               <Loading />
             </div>
           }
@@ -39,7 +39,7 @@ export const MainLayout = () => {
           <Outlet />
         </Suspense>
       </main>
-      <Footer />
+      {!isAuth && <Footer />}
     </div>
   );
 };
