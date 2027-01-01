@@ -87,7 +87,7 @@ export const OrderDetailsModal = ({
           <button
             onClick={onClose}
             aria-label="Bağla"
-            className="p-2 hover:bg-slate-200 rounded-full transition-colors"
+            className="p-2 max-md:p-3 max-md:-mr-2 hover:bg-slate-200 rounded-full transition-colors"
           >
             <X size={20} className="text-slate-500" />
           </button>
@@ -105,7 +105,7 @@ export const OrderDetailsModal = ({
               <p className="text-sm font-bold text-slate-800">
                 {order.user?.name || "Silinmiş hesab"}
               </p>
-              <p className="text-xs text-slate-500 mb-2">{order.user?.email}</p>
+              <p className="text-xs text-slate-600 mb-2">{order.user?.email}</p>
 
               <div className="flex items-center gap-2 text-slate-700 mt-2 pt-2 border-t border-line">
                 <Phone size={14} className="text-primary" />

@@ -248,6 +248,15 @@
   }
 }
 
+/* On phones every button and field of the admin panel is tall enough to press. */
+@layer base {
+  @media (width < 48rem) {
+    .admin-panel :is(button, select, textarea, input:not([type="file"])) {
+      min-height: 2.75rem;
+    }
+  }
+}
+
 /* Body */
 body {
   background-color: var(--color-page);

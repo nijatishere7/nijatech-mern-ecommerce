@@ -32,7 +32,7 @@ import {
 import { StatCard } from "../StatCard";
 import { EmptyList } from "../EmptyList";
 import { PhoneText } from "../PhoneText";
-import { ErrorMessage, Loading, Pagination } from "@/components/shared";
+import { ErrorMessage, Loading, Pagination, UserPhoto } from "@/components/shared";
 
 // Utils
 import { ROLE_LABELS, formatDate, getErrorMessage } from "@/utils";
@@ -113,7 +113,7 @@ export const UsersPage = () => {
       <h1 className="text-xl font-bold tracking-wide md:sr-only">İstifadəçilər</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
-          title={<PhoneText short="Cəmi">Toplam İstifadəçi</PhoneText>}
+          title={<PhoneText short="Cəmi">Cəmi İstifadəçi</PhoneText>}
           value={counts && counts.user + counts.admin}
           icon={<Users />}
         />
@@ -200,15 +200,12 @@ export const UsersPage = () => {
                   <td className="max-md:row-start-1 max-md:col-span-full px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="size-10 shrink-0 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
-                        {user.avatar ? (
-                          <img
-                            src={user.avatar}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <UserIcon className="text-slate-500" size={20} />
-                        )}
+                        <UserPhoto
+                          src={user.avatar}
+                          fallback={
+                            <UserIcon className="text-slate-500" size={20} />
+                          }
+                        />
                       </div>
                       <div className="min-w-0 max-md:wrap-anywhere">
                         <p className="max-md:pr-20 font-bold text-slate-800">
@@ -255,7 +252,7 @@ export const UsersPage = () => {
                       <button
                         onClick={() => handleDelete(user._id)}
                         aria-label="Sil"
-                        className="p-3 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
+                        className="p-3.5 md:p-2 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-all"
                       >
                         <Trash2 size={16} />
                       </button>

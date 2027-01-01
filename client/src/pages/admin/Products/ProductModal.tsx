@@ -143,7 +143,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
           <button
             onClick={handleClose}
             aria-label="Bağla"
-            className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+            className="p-2 max-md:p-3 max-md:-mr-2 hover:bg-slate-100 rounded-full transition-colors"
           >
             <X size={20} />
           </button>
@@ -312,7 +312,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
 
             <section className="space-y-4">
               <h3 className="text-sm font-bold text-slate-800">
-                Texniki Özəlliklər
+                Texniki Xüsusiyyətlər
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {SPECS.map(({ name, label }) => (

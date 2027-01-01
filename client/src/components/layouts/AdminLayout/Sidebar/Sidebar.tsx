@@ -49,7 +49,7 @@ const SidebarLink = ({ to, name, icon: Icon, onClose }: SidebarLinkProps) => (
     end
     onClick={() => window.innerWidth < 1024 && onClose()} // Mobildə linkə basanda menyunu bağla
     className={({ isActive }) =>
-      `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
+      `flex items-center gap-3 px-3 py-2.5 max-md:min-h-11 rounded-lg transition-colors group ${
         isActive
           ? "bg-primary/10 text-primary"
           : "text-slate-500 hover:bg-gray-100"
@@ -106,7 +106,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           <button
             onClick={onClose}
             aria-label="Menyunu bağla"
-            className="lg:hidden p-2.5 -mr-2.5 text-slate-500 hover:text-slate-600 transition-colors"
+            className="lg:hidden p-3 -mr-3 text-slate-500 hover:text-slate-600 transition-colors"
           >
             <X size={20} />
           </button>

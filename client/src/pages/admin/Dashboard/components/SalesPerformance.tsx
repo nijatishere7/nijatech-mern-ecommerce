@@ -55,7 +55,7 @@ export const SalesPerformance = () => {
 
   return (
     <div className="lg:col-span-8 min-w-0 flex flex-col bg-white p-4 md:p-6 rounded-xl border border-slate-100 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 md:mb-8">
+      <div className="flex items-start sm:items-center justify-between gap-4 mb-4 md:mb-8">
         <div>
           <h4 className="text-base md:text-lg font-bold text-slate-900 tracking-wide">
             Aylıq Satış Performansı
@@ -71,7 +71,7 @@ export const SalesPerformance = () => {
             setSelectedYear(Number(e.target.value));
             setPressedMonth(null);
           }}
-          className="bg-slate-50 border-none rounded-lg text-base sm:text-xs font-bold px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
+          className="bg-slate-50 border-none max-md:border-solid max-md:border-r-12 max-md:border-transparent rounded-lg text-base sm:text-xs font-bold px-3 max-md:pr-0 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 cursor-pointer"
         >
           {years.map((year) => (
             <option key={year} value={year}>

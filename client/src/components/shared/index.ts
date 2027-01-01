@@ -11,3 +11,4 @@ export * from "./ErrorBoundary";
 export * from "./OrderStatusBadge";
 export * from "./ProductSkeletons";
 export * from "./SkipLink";
+export * from "./UserPhoto";
