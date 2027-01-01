@@ -1,5 +1,6 @@
 // Hooks
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRemoveAvatar } from "@/hooks/useRemoveAvatar";
 
 // Icons
 import { Camera, Trash2 } from "lucide-react";
@@ -7,7 +8,6 @@ import { Camera, Trash2 } from "lucide-react";
 // Redux
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/slices/authSlice";
-import { useRemoveAvatarMutation } from "@/redux/services/userApi";
 
 // Axios
 import API from "@/api/axios";
@@ -17,7 +17,6 @@ import toast from "react-hot-toast";
 
 // Utils
 import { getErrorMessage } from "@/utils";
-import { confirmAction } from "@/utils/confirm";
 
 // Types
 import type { User } from "@/types";
@@ -42,7 +41,7 @@ export const ProfileAvatar = ({ user }: { user: User }) => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [removeAvatar, { isLoading: isRemoving }] = useRemoveAvatarMutation();
+  const { removeAvatar, isRemoving } = useRemoveAvatar();
   const isBusy = uploading || isRemoving;
 
   useEffect(() => {
@@ -90,22 +89,9 @@ export const ProfileAvatar = ({ user }: { user: User }) => {
     }
   };
 
-  const handleRemove = async () => {
+  const handleRemove = () => {
     closeMenu();
-    const isConfirmed = await confirmAction({
-      title: "Profil şəkli silinsin?",
-      text: "Yerində adınızın baş hərfi görünəcək.",
-      confirmText: "Bəli, sil",
-      isDanger: true,
-    });
-    if (!isConfirmed) return;
-
-    try {
-      dispatch(setUser(await removeAvatar().unwrap()));
-      toast.success("Profil şəkli silindi");
-    } catch (error) {
-      toast.error(getErrorMessage(error) || "Şəkil silinərkən xəta baş verdi");
-    }
+    removeAvatar();
   };
 
   return (
