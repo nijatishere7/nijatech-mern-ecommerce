@@ -117,7 +117,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             <SidebarLink key={link.to} {...link} onClose={onClose} />
           ))}
 
-          <div className="mt-8 mb-2 px-3 text-xs uppercase tracking-widest font-bold text-slate-500">
+          <div className="mt-8 mb-2 px-3 text-xs font-bold text-slate-500">
             Sistem
           </div>
 

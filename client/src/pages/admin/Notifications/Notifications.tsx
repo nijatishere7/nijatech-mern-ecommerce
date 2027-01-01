@@ -47,12 +47,12 @@ export const NotificationsPage = () => {
 
   return (
     <div className="md:p-8 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between gap-4 mb-6 md:mb-8">
+      <div className="flex items-center justify-between gap-4 mb-4 md:mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+          <h1 className="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2">
             <Bell className="text-primary" /> Bildirişlər
           </h1>
-          <p className="text-slate-600 text-sm mt-1">
+          <p className="max-md:hidden text-slate-600 text-sm mt-1">
             Sistemdə baş verən ən son yeniliklər və fəaliyyətlər.
           </p>
         </div>
@@ -61,17 +61,17 @@ export const NotificationsPage = () => {
         </span>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-2 md:space-y-4">
         {notifications.length > 0 ? (
           notifications.map((n) => (
             <Link
               key={n._id}
               to={n.link}
-              className="group bg-white border border-line p-4 rounded-xl hover:border-primary transition-all cursor-pointer flex items-center justify-between"
+              className="group bg-white border border-line p-3 md:p-4 rounded-xl hover:border-primary transition-all cursor-pointer flex items-center justify-between gap-3"
             >
-              <div className="min-w-0 flex items-center gap-4">
+              <div className="min-w-0 flex items-center gap-3 md:gap-4">
                 <div
-                  className="size-12 rounded-full shrink-0 flex items-center justify-center bg-tint text-ink"
+                  className="size-10 md:size-12 rounded-full shrink-0 flex items-center justify-center bg-tint text-ink"
                 >
                   {n.type === "order" ? (
                     <ShoppingCart size={20} />
@@ -84,14 +84,14 @@ export const NotificationsPage = () => {
                     {n.title}
                   </h3>
                   <p className="text-sm text-slate-500 mt-0.5">{n.desc}</p>
-                  <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-4 mt-1 md:mt-2">
                     <span className="flex items-center gap-1 text-xs font-medium text-slate-500 tracking-wider">
                       <Clock size={12} /> {n.time}
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="text-slate-300 group-hover:text-primary transition-colors">
+              <div className="shrink-0 text-slate-300 group-hover:text-primary transition-colors">
                 <ArrowRight size={20} />
               </div>
             </Link>

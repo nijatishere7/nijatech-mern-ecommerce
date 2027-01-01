@@ -130,13 +130,13 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
   };
 
   return (
-    <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/40 md:p-4">
       <div
         {...dialog}
         aria-label={title}
-        className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto outline-none rounded-2xl shadow-2xl"
+        className="flex flex-col bg-white w-full md:max-w-4xl max-md:h-dvh md:max-h-[90dvh] overflow-hidden outline-none md:rounded-2xl shadow-2xl"
       >
-        <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center z-10">
+        <div className="px-4 md:px-6 py-3 md:py-4 border-b border-slate-100 flex justify-between items-center">
           <h2 className="text-xl font-bold text-slate-800 tracking-wide">
             {title}
           </h2>
@@ -149,218 +149,225 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-8">
-          <section className="space-y-4">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-widest">
-              Ümumi Məlumatlar
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label
-                  htmlFor="product-title"
-                  className="text-xs font-bold text-slate-500 ml-1"
-                >
-                  Məhsulun Adı
-                </label>
-                <input
-                  id="product-title"
-                  required
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
+        {/* The buttons stay in place while the fields scroll. */}
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 space-y-8">
+            <section className="space-y-4">
+              <h3 className="text-sm font-bold text-slate-800">
+                Ümumi Məlumatlar
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label
-                    htmlFor="product-brand"
+                    htmlFor="product-title"
                     className="text-xs font-bold text-slate-500 ml-1"
                   >
-                    Brend
+                    Məhsulun Adı
                   </label>
                   <input
-                    id="product-brand"
+                    id="product-title"
                     required
-                    name="brand"
-                    value={formData.brand}
+                    name="title"
+                    value={formData.title}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="product-brand"
+                      className="text-xs font-bold text-slate-500 ml-1"
+                    >
+                      Brend
+                    </label>
+                    <input
+                      id="product-brand"
+                      required
+                      name="brand"
+                      value={formData.brand}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="product-category"
+                      className="text-xs font-bold text-slate-500 ml-1"
+                    >
+                      Kateqoriya
+                    </label>
+                    <select
+                      id="product-category"
+                      required
+                      name="category"
+                      value={formData.category}
+                      onChange={handleChange}
+                      className="w-full pl-4 py-2 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                    >
+                      <option value="">Seçin</option>
+                      {Object.entries(CATEGORY_LABELS).map(([category, label]) => (
+                        <option key={category} value={category}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="product-price"
+                    className="text-xs font-bold text-slate-500 ml-1"
+                  >
+                    Qiymət (AZN)
+                  </label>
+                  <input
+                    id="product-price"
+                    required
+                    type="number"
+                    step="0.01"
+                    inputMode="decimal"
+                    name="price"
+                    value={formData.price}
                     onChange={handleChange}
                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                   />
                 </div>
                 <div className="space-y-1">
                   <label
-                    htmlFor="product-category"
+                    htmlFor="product-discountedPrice"
                     className="text-xs font-bold text-slate-500 ml-1"
                   >
-                    Kateqoriya
-                  </label>
-                  <select
-                    id="product-category"
-                    required
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    className="w-full pl-4 py-2 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                  >
-                    <option value="">Seçin</option>
-                    {Object.entries(CATEGORY_LABELS).map(([category, label]) => (
-                      <option key={category} value={category}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="space-y-1">
-                <label
-                  htmlFor="product-price"
-                  className="text-xs font-bold text-slate-500 ml-1"
-                >
-                  Qiymət (AZN)
-                </label>
-                <input
-                  id="product-price"
-                  required
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="product-discountedPrice"
-                  className="text-xs font-bold text-slate-500 ml-1"
-                >
-                  Endirimli Qiymət
-                </label>
-                <input
-                  id="product-discountedPrice"
-                  type="number"
-                  name="discountedPrice"
-                  value={formData.discountedPrice ?? ""}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="product-stock"
-                  className="text-xs font-bold text-slate-500 ml-1"
-                >
-                  Stok (ədəd)
-                </label>
-                <input
-                  id="product-stock"
-                  type="number"
-                  min="0"
-                  step="1"
-                  name="stock"
-                  placeholder="Limitsiz"
-                  value={formData.stock ?? ""}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="product-rating"
-                  className="text-xs font-bold text-slate-500 ml-1"
-                >
-                  Reytinq (0-5)
-                </label>
-                <input
-                  id="product-rating"
-                  type="number"
-                  step="0.1"
-                  name="rating"
-                  value={formData.rating}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="product-description"
-                className="text-xs font-bold text-slate-500 ml-1"
-              >
-                Təsvir
-              </label>
-              <textarea
-                id="product-description"
-                required
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                rows={3}
-                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none resize-none"
-                placeholder="Məhsul haqqında ətraflı məlumat..."
-              ></textarea>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-              Texniki Özəlliklər
-            </h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {SPECS.map(({ name, label }) => (
-                <div key={name} className="space-y-1">
-                  <label
-                    htmlFor={`product-${name}`}
-                    className="text-xs font-bold text-slate-500 uppercase ml-1"
-                  >
-                    {label}
+                    Endirimli Qiymət
                   </label>
                   <input
-                    id={`product-${name}`}
-                    name={name}
-                    value={formData[name] ?? ""}
+                    id="product-discountedPrice"
+                    type="number"
+                    step="0.01"
+                    inputMode="decimal"
+                    name="discountedPrice"
+                    value={formData.discountedPrice ?? ""}
                     onChange={handleChange}
-                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
                   />
                 </div>
-              ))}
-            </div>
-          </section>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="product-stock"
+                    className="text-xs font-bold text-slate-500 ml-1"
+                  >
+                    Stok (ədəd)
+                  </label>
+                  <input
+                    id="product-stock"
+                    type="number"
+                    min="0"
+                    step="1"
+                    name="stock"
+                    placeholder="Limitsiz"
+                    value={formData.stock ?? ""}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="product-rating"
+                    className="text-xs font-bold text-slate-500 ml-1"
+                  >
+                    Reytinq (0-5)
+                  </label>
+                  <input
+                    id="product-rating"
+                    type="number"
+                    step="0.1"
+                    name="rating"
+                    value={formData.rating}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="product-description"
+                  className="text-xs font-bold text-slate-500 ml-1"
+                >
+                  Təsvir
+                </label>
+                <textarea
+                  id="product-description"
+                  required
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  rows={3}
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary/40 outline-none resize-none"
+                  placeholder="Məhsul haqqında ətraflı məlumat..."
+                ></textarea>
+              </div>
+            </section>
 
-          <section className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-widest">
-                Məhsul Şəkilləri (URL)
+            <section className="space-y-4">
+              <h3 className="text-sm font-bold text-slate-800">
+                Texniki Özəlliklər
               </h3>
-              <button
-                type="button"
-                onClick={addImageField}
-                className="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full hover:bg-emerald-100"
-              >
-                + Yeni URL
-              </button>
-            </div>
-            <div className="space-y-2">
-              {formData.images.map((url, idx) => (
-                <input
-                  key={idx}
-                  value={url}
-                  onChange={(e) => handleImageUrlChange(idx, e.target.value)}
-                  placeholder={`Şəkil URL ${idx + 1}`}
-                  aria-label={`Şəkil URL ${idx + 1}`}
-                  aria-describedby="product-images-note"
-                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs outline-none focus:ring-1 focus:ring-emerald-200"
-                />
-              ))}
-            </div>
-            <p id="product-images-note" className="ml-1 text-xs text-slate-600">
-              Şəffaf fonlu şəkil (PNG və ya WebP) istifadə edin
-            </p>
-          </section>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {SPECS.map(({ name, label }) => (
+                  <div key={name} className="space-y-1">
+                    <label
+                      htmlFor={`product-${name}`}
+                      className="text-xs font-bold text-slate-500 ml-1"
+                    >
+                      {label}
+                    </label>
+                    <input
+                      id={`product-${name}`}
+                      name={name}
+                      value={formData[name] ?? ""}
+                      onChange={handleChange}
+                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg text-base sm:text-xs outline-none focus:border-primary"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
+            <section className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="text-sm font-bold text-slate-800">
+                  Məhsul Şəkilləri (URL)
+                </h3>
+                <button
+                  type="button"
+                  onClick={addImageField}
+                  className="max-md:min-h-11 max-md:px-4 whitespace-nowrap text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full hover:bg-emerald-100"
+                >
+                  + Yeni URL
+                </button>
+              </div>
+              <div className="space-y-2">
+                {formData.images.map((url, idx) => (
+                  <input
+                    key={idx}
+                    value={url}
+                    onChange={(e) => handleImageUrlChange(idx, e.target.value)}
+                    placeholder={`Şəkil URL ${idx + 1}`}
+                    aria-label={`Şəkil URL ${idx + 1}`}
+                    aria-describedby="product-images-note"
+                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs outline-none focus:ring-1 focus:ring-emerald-200"
+                  />
+                ))}
+              </div>
+              <p id="product-images-note" className="ml-1 text-xs text-slate-600">
+                Şəffaf fonlu şəkil (PNG və ya WebP) istifadə edin
+              </p>
+            </section>
+          </div>
+
+          <div className="flex justify-end gap-3 px-4 md:px-6 py-3 md:py-4 border-t border-slate-100">
             <button
               type="button"
               onClick={handleClose}
@@ -371,7 +378,7 @@ export const ProductModal = ({ onClose, editData }: ProductModalProps) => {
             <button
               disabled={isSaving}
               type="submit"
-              className="btn-primary text-sm"
+              className="btn-primary max-md:flex-1 max-md:px-4 whitespace-nowrap text-sm"
             >
               {isSaving ? (
                 "Yadda saxlanılır..."

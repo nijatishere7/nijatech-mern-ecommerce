@@ -24,7 +24,7 @@ export const AdminLayout = () => {
 
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-black/50 z-55 lg:hidden transition-opacity"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}

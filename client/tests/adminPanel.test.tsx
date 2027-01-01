@@ -119,7 +119,7 @@ const change = (element: Element, value: string) => fireEvent.change(element, { 
 
 describe("dashboard", () => {
   const openDashboard = () => open(() => import("@/pages/admin/Dashboard/Dashboard"), "Dashboard");
-  const card = async (title: string) => (await screen.findByText(title)).parentElement!.textContent;
+  const card = async (title: string) => (await screen.findByText(title)).closest("div")!.textContent;
 
   it("shows the server's figures and nothing invented", async () => {
     await openDashboard();
@@ -242,8 +242,8 @@ describe("header", () => {
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
     fireEvent.click(document.querySelector(".lucide-bell")!.closest("button")!);
 
-    expect(await screen.findByText(/Aysel tərəfindən #0ABCDE/)).toBeTruthy();
-    expect(screen.getByText(/Murad \(murad@example.com\) sistemə qoşuldu/)).toBeTruthy();
+    expect(await screen.findByText("Aysel, #0ABCDE")).toBeTruthy();
+    expect(screen.getByText("Murad (murad@example.com)")).toBeTruthy();
     expect(screen.queryByText(/Leyla/)).toBeNull();
     expect(screen.getAllByText(/^05\.03\.2026, \d\d:\d\d$/)).toHaveLength(3);
   });
@@ -294,7 +294,7 @@ describe("notifications page", () => {
     expect(await screen.findByText("Cəmi 34 bildiriş")).toBeTruthy();
     expect(screen.getAllByText(/^05\.03\.2026, \d\d:\d\d$/)).toHaveLength(4);
     expect(document.body.textContent).not.toContain("Bu gün");
-    expect(screen.getByText(/Silinmiş hesab tərəfindən #0FFFFF/)).toBeTruthy();
+    expect(screen.getByText("Silinmiş hesab, #0FFFFF")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Növbəti" }));
     await waitFor(() => expect(requests.at(-1)!.params.get("page")).toBe("2"));

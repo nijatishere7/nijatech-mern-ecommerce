@@ -89,7 +89,7 @@ const openPage = async (name: string) => {
 };
 const last = (path: string) => requests.filter((request) => request.path === path).at(-1)!.params;
 const card = (title: string) =>
-  within(screen.getByText(title, { selector: "p" }).parentElement!).getByRole("heading").textContent;
+  within(screen.getByText(title, { selector: "p, p *" }).closest("div")!).getByRole("heading").textContent;
 
 describe.each(Object.keys(pages))("admin %s list", (name) => {
   const path = `/${name}/search`;

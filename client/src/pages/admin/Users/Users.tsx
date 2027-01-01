@@ -31,6 +31,7 @@ import {
 // Components
 import { StatCard } from "../StatCard";
 import { EmptyList } from "../EmptyList";
+import { PhoneText } from "../PhoneText";
 import { ErrorMessage, Loading, Pagination } from "@/components/shared";
 
 // Utils
@@ -108,11 +109,11 @@ export const UsersPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="sr-only">İstifadəçilər</h1>
+    <div className="space-y-4 md:space-y-6">
+      <h1 className="text-xl font-bold tracking-wide md:sr-only">İstifadəçilər</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
-          title="Toplam İstifadəçi"
+          title={<PhoneText short="Cəmi">Toplam İstifadəçi</PhoneText>}
           value={counts && counts.user + counts.admin}
           icon={<Users />}
         />
@@ -122,13 +123,13 @@ export const UsersPage = () => {
           icon={<ShieldCheck />}
         />
         <StatCard
-          title="Adi İstifadəçilər"
+          title={<PhoneText short="Adi">Adi İstifadəçilər</PhoneText>}
           value={counts?.user}
           icon={<UserIcon />}
         />
       </div>
 
-      <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-4">
+      <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-3 md:gap-4">
         <div className="relative flex-1 w-full">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
@@ -147,7 +148,7 @@ export const UsersPage = () => {
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
             aria-label="Rol"
-            className="flex-1 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            className="flex-1 min-w-0 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-medium md:font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             value={filters.role ?? ""}
             onChange={(e) => setFilter("role", e.target.value)}
           >
@@ -157,7 +158,7 @@ export const UsersPage = () => {
           </select>
           <select
             aria-label="Sırala"
-            className="flex-1 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            className="flex-1 min-w-0 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-medium md:font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             value={filters.sort ?? ""}
             onChange={(e) => setFilter("sort", e.target.value)}
           >
@@ -189,13 +190,14 @@ export const UsersPage = () => {
                 <th className="px-6 py-4 text-right">Fəaliyyət</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 text-sm">
+            <tbody className="divide-y divide-slate-50 max-md:divide-line text-sm">
               {data?.users.map((user) => (
                 <tr
                   key={user._id}
                   className="hover:bg-slate-50/50 transition-colors group"
                 >
-                  <td className="px-6 py-4">
+                  {/* On phones the role stands beside the name, above the email. */}
+                  <td className="max-md:row-start-1 max-md:col-span-full px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="size-10 shrink-0 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
                         {user.avatar ? (
@@ -208,15 +210,20 @@ export const UsersPage = () => {
                           <UserIcon className="text-slate-500" size={20} />
                         )}
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-800">{user.name}</p>
+                      <div className="min-w-0 max-md:wrap-anywhere">
+                        <p className="max-md:pr-20 font-bold text-slate-800">
+                          {user.name}
+                        </p>
                         <p className="text-xs text-slate-500 flex items-center gap-1">
-                          <Mail size={10} /> {user.email}
+                          <Mail size={10} className="shrink-0" /> {user.email}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td data-label="Rol" className="px-6 py-4 text-center">
+                  <td
+                    data-label="Rol"
+                    className="cell-end max-md:row-start-1 max-md:col-start-2 max-md:self-start max-md:before:hidden px-6 py-4 text-center"
+                  >
                     <span
                       className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         user.role === "admin"

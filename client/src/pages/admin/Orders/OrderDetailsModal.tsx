@@ -75,7 +75,7 @@ export const OrderDetailsModal = ({
         aria-label="Sifariş Detalları"
         className="bg-white w-full max-w-2xl outline-none rounded-2xl shadow-2xl overflow-hidden"
       >
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <div className="px-4 md:px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
           <div>
             <h2 className="text-lg font-bold text-slate-800">
               Sifariş Detalları
@@ -93,12 +93,12 @@ export const OrderDetailsModal = ({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[75vh] space-y-6">
+        <div className="p-4 md:p-6 overflow-y-auto max-h-[75dvh] flex flex-col gap-4 md:gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-page border border-line">
               <div className="flex items-center gap-2 mb-3 text-primary">
                 <User size={16} />{" "}
-                <span className="text-xs font-bold uppercase tracking-tight">
+                <span className="text-xs font-bold">
                   Müştəri Məlumatı
                 </span>
               </div>
@@ -122,7 +122,7 @@ export const OrderDetailsModal = ({
             <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
               <div className="flex items-center gap-2 mb-3 text-emerald-700">
                 <MapPin size={16} />{" "}
-                <span className="text-xs font-bold uppercase tracking-tight">
+                <span className="text-xs font-bold">
                   Çatdırılma Ünvanı
                 </span>
               </div>
@@ -140,7 +140,7 @@ export const OrderDetailsModal = ({
           <div>
             <div className="flex items-center gap-2 mb-3 text-slate-500">
               <Package size={16} />{" "}
-              <span className="text-xs font-bold uppercase tracking-widest">
+              <span className="text-xs font-bold">
                 Sifariş Olunan Məhsullar
               </span>
             </div>
@@ -176,9 +176,10 @@ export const OrderDetailsModal = ({
             </div>
           </div>
 
-          <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          {/* On phones the status stands first and the total last. */}
+          <div className="max-md:contents md:pt-5 md:border-t border-slate-100 flex justify-between items-center gap-4">
+            <div className="max-md:order-first flex md:flex-col max-md:items-center max-md:justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500">
                 Sifariş Statusu
               </span>
               {nextStatuses.length === 0 ? (
@@ -199,12 +200,12 @@ export const OrderDetailsModal = ({
                 </select>
               )}
             </div>
-            <div className="text-right">
-              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
+            <div className="max-md:pt-4 max-md:border-t border-slate-100 max-md:flex max-md:items-center max-md:justify-between md:text-right">
+              <p className="text-xs text-slate-500 font-bold">
                 Ümumi Məbləğ
               </p>
-              <p className="text-3xl font-bold text-slate-900 tracking-tight">
-                {formatPrice(order.totalPrice)} <span className="text-lg">AZN</span>
+              <p className="text-xl md:text-3xl font-bold text-slate-900 md:tracking-tight">
+                {formatPrice(order.totalPrice)} <span className="md:text-lg">AZN</span>
               </p>
             </div>
           </div>

@@ -154,3 +154,158 @@ describe("the panel is in Azerbaijani", () => {
       expect(screen.getByLabelText(label)).toBeTruthy();
   });
 });
+
+describe("on phones", () => {
+  const byRole = (role: string, name: string | RegExp) => screen.getByRole(role, { name });
+  const openForm = async () => {
+    await open("products");
+    fireEvent.click(byRole("button", "Yeni Məhsul"));
+    return within(byRole("dialog", "Yeni Məhsul Əlavə Et"));
+  };
+
+  it("the search of the header has a hint that fits", async () => {
+    vi.stubGlobal("innerWidth", 390);
+    await openLayout();
+
+    expect(screen.getByLabelText("Paneldə axtar").getAttribute("placeholder")).toBe("Axtar...");
+  });
+
+  it("the search of the header names what it finds on wider screens", async () => {
+    await openLayout();
+
+    expect(screen.getByLabelText("Paneldə axtar").getAttribute("placeholder")).toBe("Məhsul, istifadəçi və ya sifariş...");
+  });
+
+  it("the open menu covers the header too", async () => {
+    await openLayout();
+    fireEvent.click(byRole("button", "Menyunu aç"));
+
+    const layer = (element: Element) => Number(/(?:^|\s)z-(\d+)/.exec(element.className)![1]);
+    const backdrop = layer(document.querySelector(".fixed.inset-0")!);
+    expect(backdrop).toBeGreaterThan(layer(byRole("banner", "")));
+    expect(backdrop).toBeLessThan(layer(document.querySelector("aside")!));
+  });
+
+  it.each([
+    ["users", "İstifadəçilər"],
+    ["orders", "Sifarişlər"],
+    ["products", "Məhsullar"],
+    ["dashboard", "İdarə paneli"],
+  ] as const)("the %s page shows its title", async (name, title) => {
+    await open(name);
+
+    expect(screen.getByRole("heading", { level: 1, name: title }).classList).not.toContain("sr-only");
+  });
+
+  it("the button for a new product has a text", async () => {
+    await open("products");
+
+    expect(within(byRole("button", "Yeni Məhsul")).getByText("Yeni")).toBeTruthy();
+  });
+
+  it("a long email can't make the user list wider", async () => {
+    await open("users");
+
+    expect(screen.getByText("aysel@example.com", { exact: false, selector: "p *, p" }).closest("div")!.classList).toContain("min-w-0");
+  });
+
+  it("the save button of the product form doesn't scroll away", async () => {
+    const save = (await openForm()).getByRole("button", { name: "Məhsulu Yarat" });
+
+    expect(save.closest("form")).toBeTruthy();
+    expect(save.closest(".overflow-y-auto")).toBeNull();
+  });
+
+  it("the status of an order comes before its products", async () => {
+    await open("orders");
+    fireEvent.click(byRole("button", "Sifarişə bax"));
+
+    expect(screen.getByLabelText("Sifariş Statusu").parentElement!.className).toContain("max-md:order-first");
+  });
+});
+
+// While a field has the focus, as when Enter sends the form.
+it.each(["Qiymət (AZN)", "Endirimli Qiymət"])("the field %s takes qəpik", async (label) => {
+  await open("products");
+  fireEvent.click(screen.getByRole("button", { name: "Yeni Məhsul" }));
+  const input = screen.getByLabelText<HTMLInputElement>(label);
+
+  input.focus();
+  fireEvent.change(input, { target: { value: "1250.5" } });
+
+  expect(input.validity.valid).toBe(true);
+});
+
+describe("the sales chart", () => {
+  const sales = [
+    { year: 2023, month: 2, total: 700, orders: 5 },
+    { year: 2023, month: 4, total: 1250.5, orders: 7 },
+  ];
+  const stats = answers["/admin/stats"] as { sales: typeof sales };
+  const openChart = async () => {
+    stats.sales = sales;
+    await open("dashboard");
+    fireEvent.change(await screen.findByLabelText("İl"), { target: { value: "2023" } });
+  };
+
+  it("names the amount of the last month with sales", async () => {
+    await openChart();
+
+    expect(screen.getByText("Apr 2023: 1.250,50 AZN")).toBeTruthy();
+  });
+
+  it("names the amount of a month that is pressed", async () => {
+    await openChart();
+    fireEvent.click(screen.getByRole("button", { name: "Fev: 700 AZN" }));
+
+    expect(screen.getByText("Fev 2023: 700 AZN")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fev: 700 AZN" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("forgets the month when the year changes", async () => {
+    await openChart();
+    fireEvent.click(screen.getByRole("button", { name: "Fev: 700 AZN" }));
+    const year = new Date().getFullYear();
+    fireEvent.change(screen.getByLabelText("İl"), { target: { value: String(year) } });
+
+    expect(screen.queryByText(/^Fev \d+: /)).toBeNull();
+  });
+});
+
+describe("only the heads of tables are in capitals", () => {
+  const extra = {
+    settings: async () => (await import("@/pages/admin/Settings/Settings")).SettingsPage,
+    help: async () => (await import("@/pages/admin/HelpCenter/HelpCenter")).HelpCenterPage,
+  };
+  const capitals = () =>
+    [...document.querySelectorAll('[class*="uppercase"]')]
+      // The code of an order is written with capitals everywhere.
+      .filter((element) => !element.closest("thead") && !/^ID: /.test(element.textContent!))
+      .map(({ textContent }) => textContent);
+
+  it.each(["users", "orders", "products", "dashboard"] as const)("on the %s page", async (name) => {
+    await open(name);
+    expect(capitals()).toEqual([]);
+  });
+
+  it.each(["settings", "help"] as const)("on the %s page", async (name) => {
+    const Page = await extra[name]();
+    await show(<Page />);
+    expect(capitals()).toEqual([]);
+  });
+
+  it("in the menu", async () => {
+    await openLayout();
+    expect(capitals()).toEqual([]);
+  });
+
+  it.each([
+    ["products", "Redaktə et"],
+    ["orders", "Sifarişə bax"],
+  ] as const)("in the window of the %s page", async (name, button) => {
+    await open(name);
+    fireEvent.click(screen.getByRole("button", { name: button }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(capitals()).toEqual([]);
+  });
+});

@@ -72,7 +72,7 @@ export const Transactions = () => {
 
   return (
     <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden col-span-12">
-      <div className="p-5 md:p-6 border-b border-slate-50 flex justify-between items-center">
+      <div className="p-4 md:p-6 border-b border-slate-50 flex justify-between items-center">
         <div>
           <h4 className="text-base md:text-lg font-bold text-slate-900 tracking-wide">
             Son Əməliyyatlar
@@ -109,7 +109,7 @@ export const Transactions = () => {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50 text-slate-700">
+          <tbody className="divide-y divide-slate-50 max-md:divide-line text-slate-700">
             {recentOrders.map((order) => (
               <tr
                 key={order._id}
@@ -118,7 +118,10 @@ export const Transactions = () => {
                 <td className="px-6 py-4 text-xs font-bold text-primary">
                   {formatOrderCode(order._id)}
                 </td>
-                <td data-label="Müştəri" className="px-6 py-4">
+                <td
+                  data-label="Müştəri"
+                  className="cell-end max-md:before:hidden px-6 py-4"
+                >
                   <p className="text-sm font-semibold text-slate-800">
                     {order.user?.name || "Silinmiş hesab"}
                   </p>
@@ -126,7 +129,7 @@ export const Transactions = () => {
                 <td data-label="Tarix" className="px-6 text-center py-4 text-xs font-semibold text-slate-500">
                   {formatDate(order.createdAt)}
                 </td>
-                <td data-label="Məbləğ" className="px-6 py-4 text-center font-bold text-sm text-slate-900 whitespace-nowrap">
+                <td data-label="Məbləğ" className="cell-end px-6 py-4 text-center font-bold text-sm text-slate-900 whitespace-nowrap">
                   {formatPrice(order.totalPrice)} AZN
                 </td>
                 <td data-label="Status" className="px-6 py-4 text-center">

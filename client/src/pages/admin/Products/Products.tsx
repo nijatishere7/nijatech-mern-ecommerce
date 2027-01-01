@@ -36,6 +36,7 @@ import {
 // Components
 import { StatCard } from "../StatCard";
 import { EmptyList } from "../EmptyList";
+import { PhoneText } from "../PhoneText";
 import { ProductModal } from "./ProductModal";
 import {
   ErrorMessage,
@@ -106,11 +107,11 @@ export const ProductsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="sr-only">Məhsullar</h1>
+    <div className="space-y-4 md:space-y-6">
+      <h1 className="text-xl font-bold tracking-wide md:sr-only">Məhsullar</h1>
       <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6">
         <StatCard
-          title="Toplam Məhsul"
+          title={<PhoneText short="Cəmi">Toplam Məhsul</PhoneText>}
           value={
             counts &&
             Object.values(counts).reduce((sum, count) => sum + count, 0)
@@ -129,7 +130,7 @@ export const ProductsPage = () => {
         />
       </div>
 
-      <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-4">
+      <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col lg:flex-row items-center gap-3 md:gap-4">
         <div className="relative flex-1 w-full">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
@@ -137,7 +138,7 @@ export const ProductsPage = () => {
           />
           <input
             type="text"
-            placeholder="Məhsul adı və ya brend ilə axtar..."
+            placeholder="Ad və ya brend axtar..."
             aria-label="Məhsul axtar"
             className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
             value={searchText}
@@ -148,7 +149,7 @@ export const ProductsPage = () => {
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <select
             aria-label="Kateqoriyaya görə"
-            className="flex-1 min-w-0 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
+            className="flex-1 min-w-0 lg:flex-none pl-4 py-2.5 bg-slate-50 border border-r-12 border-transparent ring-1 ring-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-primary/40 font-medium md:font-bold text-slate-600 text-base sm:text-sm cursor-pointer hover:bg-slate-100 transition-colors"
             value={filters.category ?? ""}
             onChange={(e) => setFilter("category", e.target.value)}
           >
@@ -163,9 +164,10 @@ export const ProductsPage = () => {
           <button
             onClick={handleAddNew}
             aria-label="Yeni Məhsul"
-            className="btn-primary min-h-10 text-sm shrink-0"
+            className="btn-primary max-sm:px-4 min-h-10 text-sm shrink-0"
           >
             <Plus size={18} />
+            <span className="sm:hidden">Yeni</span>
             <span className="hidden sm:inline">Yeni Məhsul</span>
           </button>
         </div>
@@ -182,7 +184,7 @@ export const ProductsPage = () => {
         />
       ) : (
         <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-x-auto">
-          <table className="card-table w-full text-left">
+          <table className="card-table [--card-columns:3] w-full text-left">
             <thead className="bg-slate-50/50 text-xs font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4">Məhsul / Brend</th>
@@ -193,13 +195,13 @@ export const ProductsPage = () => {
                 <th className="px-6 py-4 text-right">Fəaliyyət</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 text-sm">
+            <tbody className="divide-y divide-slate-50 max-md:divide-line text-sm">
               {data?.products.map((product) => (
                 <tr
                   key={product._id}
                   className="hover:bg-slate-50/50 transition-colors"
                 >
-                  <td className="px-6 py-4">
+                  <td className="max-md:col-span-full px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="size-10 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden">
                         <ProductImage
@@ -214,7 +216,7 @@ export const ProductsPage = () => {
                         </p>
                         <p
                           lang="en"
-                          className="text-xs text-slate-500 uppercase font-mono"
+                          className="text-xs text-slate-500"
                         >
                           {product.brand}
                         </p>
@@ -245,7 +247,7 @@ export const ProductsPage = () => {
                   </td>
                   <td
                     data-label="Stok"
-                    className="px-6 py-4 font-semibold text-slate-600"
+                    className="cell-end px-6 py-4 font-semibold text-slate-600"
                   >
                     {product.stock === 0 ? (
                       <span className="text-red-600">Stokda yoxdur</span>
@@ -265,7 +267,7 @@ export const ProductsPage = () => {
                       "—"
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                  <td className="max-md:col-span-2 px-6 py-4 text-right space-x-2 whitespace-nowrap">
                     <button
                       onClick={() => handleEdit(product)}
                       aria-label="Redaktə et"

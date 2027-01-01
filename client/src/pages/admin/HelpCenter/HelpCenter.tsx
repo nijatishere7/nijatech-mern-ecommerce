@@ -39,7 +39,7 @@ export const HelpCenterPage = () => {
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 mb-4 text-slate-800 font-bold text-sm uppercase tracking-wider">
+        <div className="flex items-center gap-2 mb-4 text-slate-800 font-bold text-sm">
           <HelpCircle size={18} className="text-primary" />
           Tez-tez Verilən Suallar
         </div>
