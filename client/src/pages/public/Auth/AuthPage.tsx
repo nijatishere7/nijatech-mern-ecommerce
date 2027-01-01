@@ -131,7 +131,7 @@ export const AuthPage = () => {
   if (isAuthenticated) return null;
 
   return (
-    <div className="sm:min-h-[85vh] flex items-center justify-center px-4 pt-10 pb-14 sm:py-12">
+    <div className="flex items-center justify-center px-4 pt-1 pb-4">
       <div className="max-w-md w-full space-y-3.5 sm:space-y-8 bg-white p-5 sm:p-10 rounded-panel">
         <div className="flex bg-page p-1 sm:p-1.5 rounded-2xl mb-3.5 sm:mb-8">
           <button
