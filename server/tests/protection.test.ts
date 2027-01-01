@@ -136,6 +136,7 @@ describe("other limits", () => {
     expect(new Set(await repeat(20, send))).toEqual(new Set([400]));
     expectLimited(await send());
     expectLimited(await api().put("/api/auth/profile").set(auth).send({ name: "A" }));
+    expectLimited(await api().delete("/api/auth/profile/avatar").set(auth));
     expect(
       (await api().put("/api/auth/profile").set(sessionOf(await createUser())).send({ name: "A" }))
         .status,

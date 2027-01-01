@@ -9,6 +9,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  removeAvatar,
   updateAvatar,
   resetPassword,
   getUserProfile,
@@ -85,5 +86,6 @@ router.put(
   upload.single("image"),
   updateAvatar,
 );
+router.delete("/profile/avatar", protect, profileLimiter, removeAvatar);
 
 export default router;

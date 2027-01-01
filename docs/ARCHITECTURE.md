@@ -58,7 +58,7 @@ sequenceDiagram
 - The token is only in the cookie, never in a response body, `localStorage` or a header, so a script injected into the page can't steal it. `config/session.ts` sets it: `HttpOnly`, `SameSite=Strict`, `Path=/api`, and `Secure` when `FRONTEND_URL` is HTTPS.
 - Browsers block cookies between different sites, so the client always calls `/api` on the site's own address. Vercel (`client/vercel.json`) or, during development, Vite (`client/vite.config.ts`) forwards the request to the API.
 - **Other sites** can't use a visitor's login: the browser doesn't send them the cookie, and `middlewares/origin.middleware.ts` refuses every change that names another `Origin`.
-- **Logout** (`POST /api/auth/logout`) removes the cookie, because page scripts can't. If the request fails, the user stays signed in and is told so.
+- **Logout** (`POST /api/auth/logout`) removes the cookie, because page scripts can't. If the request fails, the user stays signed in and is told so. The button is on the profile page; the exit button of the admin panel only leads back there and keeps the login.
 
 ### Password reset
 
@@ -88,7 +88,7 @@ Limits live in `middlewares/rateLimit.middleware.ts`; going over one returns `42
 - The site forwards all API requests, so the API sees Vercel's address instead of the visitor's. Vercel adds the secret `API_PROXY_SECRET`; only with it does the API trust the visitor address in `X-Forwarded-For`. **Without the secret on both sides, all visitors share the limits per address.**
 - For requests without the secret, the address comes from `CF-Connecting-IP`, which Cloudflare sets in front of Render. If the API moves to a host without Cloudflare, change `byIp`, because visitors could then fake that header.
 - Counters are kept in memory: they reset on restart and are not shared between several API instances.
-- Pictures: JPG, PNG, WebP, GIF, AVIF or HEIC up to 2 MB. Replacing an avatar deletes the old one from Cloudinary.
+- Pictures: JPG, PNG, WebP, GIF, AVIF or HEIC up to 2 MB. Replacing an avatar, or removing it (`DELETE /api/auth/profile/avatar`), deletes the old one from Cloudinary.
 - `helmet` sets the API's security headers; `client/vercel.json` sets the site's.
 
 ## Order lifecycle

@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 
 // Redux
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { useSearchUsersQuery } from "@/redux/services/userApi";
 import { useSearchOrdersQuery } from "@/redux/services/orderApi";
 import { useGetNotificationsQuery } from "@/redux/services/adminApi";
@@ -10,11 +10,8 @@ import { useSearchProductsQuery } from "@/redux/services/productApi";
 import type { RootState } from "@/redux/store";
 import { useListFilters } from "@/hooks/useListFilters";
 
-// API
-import { signOut } from "@/api/session";
-
 // React Router
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 // Icons
 import {
@@ -36,11 +33,9 @@ import {
   formatOrderCode,
   formatPrice,
 } from "@/utils";
-import { confirmAction } from "@/utils/confirm";
 
 // The children are shown at the start, before the search.
 export const Header = ({ children }: { children?: ReactNode }) => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const searchRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -102,11 +97,6 @@ export const Header = ({ children }: { children?: ReactNode }) => {
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
-
-  const handleLogout = async () => {
-    const isConfirmed = await confirmAction({ title: "Çıxış edilsin?" });
-    if (isConfirmed && (await signOut(dispatch))) navigate("/auth");
-  };
 
   const hasResults =
     products.length > 0 || users.length > 0 || orders.length > 0;
@@ -361,13 +351,15 @@ export const Header = ({ children }: { children?: ReactNode }) => {
             </div>
           </button>
         </div>
-        <button
-          onClick={handleLogout}
-          aria-label="Çıxış"
-          className="p-2.5 hover:text-red-500 transition-colors"
+        {/* Keeps the login. Signing out is on the profile page. */}
+        <Link
+          to="/profile"
+          aria-label="Admin paneldən çıx"
+          title="Admin paneldən çıx"
+          className="p-2.5 hover:text-primary transition-colors"
         >
           <LogOut size={22} />
-        </button>
+        </Link>
       </div>
     </header>
   );

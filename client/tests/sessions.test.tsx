@@ -3,7 +3,7 @@ import { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { ComponentType } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RootState } from "@/redux/store";
@@ -50,6 +50,8 @@ const stubSession = (status: number) => {
   vi.stubGlobal("fetch", fetch);
   return fetch;
 };
+
+const Address = () => <p data-testid="address">{useLocation().pathname}</p>;
 
 const isSignedIn = (store: Store) => store.getState().auth.isAuthenticated;
 
@@ -206,7 +208,7 @@ describe("logout", () => {
   });
 });
 
-describe("sign-out buttons", () => {
+describe("the ways out", () => {
   const openPage = async <Name extends string>(
     importPage: () => Promise<Record<Name, ComponentType>>,
     name: Name,
@@ -216,7 +218,8 @@ describe("sign-out buttons", () => {
     render(
       <Provider store={store}>
         <Toaster />
-        <MemoryRouter>
+        <MemoryRouter initialEntries={["/admin"]}>
+          <Address />
           <Page />
         </MemoryRouter>
       </Provider>,
@@ -224,28 +227,11 @@ describe("sign-out buttons", () => {
     return store;
   };
 
-  const pages: [string, () => Promise<Store>][] = [
-    [
-      "profile",
-      async () => {
-        const store = await openPage(() => import("@/pages/public/Profile"), "ProfilePage");
-        fireEvent.click(screen.getByRole("button", { name: "Çıxış" }));
-        return store;
-      },
-    ],
-    [
-      "admin",
-      async () => {
-        const store = await openPage(
-          () => import("@/components/layouts/AdminLayout/Header/Header"),
-          "Header",
-        );
-        fireEvent.click(document.querySelector(".lucide-log-out")!.closest("button")!);
-        fireEvent.click(await screen.findByText("Bəli"));
-        return store;
-      },
-    ],
-  ];
+  const signOut = async () => {
+    const store = await openPage(() => import("@/pages/public/Profile"), "ProfilePage");
+    fireEvent.click(screen.getByRole("button", { name: "Çıxış" }));
+    return store;
+  };
 
   const stubLogout = (status: number) => {
     const calls: string[] = [];
@@ -261,7 +247,7 @@ describe("sign-out buttons", () => {
     return calls;
   };
 
-  it.each(pages)("%s: ends the session on the server too", async (_name, signOut) => {
+  it("signing out ends the session on the server too", async () => {
     signIn();
     const calls = stubLogout(200);
 
@@ -271,7 +257,7 @@ describe("sign-out buttons", () => {
     expect(calls).toEqual(["POST"]);
   });
 
-  it.each(pages)("%s: stays signed in and says so when that fails", async (_name, signOut) => {
+  it("signing out keeps the login and says so when that fails", async () => {
     signIn();
     stubLogout(500);
 
@@ -279,6 +265,23 @@ describe("sign-out buttons", () => {
 
     expect(await screen.findByText("Çıxış alınmadı. Yenidən cəhd edin.")).toBeTruthy();
     expect(isSignedIn(store)).toBe(true);
+  });
+
+  it("leaving the admin panel opens the profile and keeps the login", async () => {
+    signIn({ ...user, role: "admin" });
+    const calls = stubLogout(200);
+    const store = await openPage(
+      () => import("@/components/layouts/AdminLayout/Header/Header"),
+      "Header",
+    );
+    expect(screen.queryByRole("button", { name: "Çıxış" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("link", { name: "Admin paneldən çıx" }));
+
+    expect(screen.getByTestId("address").textContent).toBe("/profile");
+    expect(calls).toEqual([]);
+    expect(isSignedIn(store)).toBe(true);
+    expect(localStorage.getItem("userInfo")).not.toBeNull();
   });
 });
 
